@@ -1,0 +1,616 @@
+// Service layer: every non-interactive sbx call goes through run(), which uses
+// execFile with an argv array (no shell) and records the call in the activity log.
+
+import { execFile } from 'node:child_process'
+import { existsSync, readFileSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { delimiter, isAbsolute, join } from 'node:path'
+import type {
+  ActivityEntry,
+  Approval,
+  CmdResult,
+  CreateOptions,
+  Health,
+  ListResult,
+  PolicyLog,
+  PolicyMode,
+  PolicyRule,
+  PortMapping,
+  RecreatePlan,
+  Sandbox,
+  SecretEntry,
+  SecretList,
+  SetupCheck,
+  SetupState,
+  UpdateInfo
+} from '@shared/types'
+import { mt } from './i18n'
+import * as v from './validate'
+
+/**
+ * Test-only switches (other sbx path, saved diagnose report, fake winget or update) need
+ * SBXM_TEST_HOOKS=1 and are switched off for good in the packaged app, so an environment
+ * variable can never make an installed copy run a different program.
+ */
+let hooksAllowed = true
+export function allowTestHooks(allowed: boolean): void {
+  hooksAllowed = allowed
+}
+const testHooks = (): boolean => hooksAllowed && process.env.SBXM_TEST_HOOKS === '1'
+
+/** PATH entries that are absolute: a relative one (like ".") would depend on the working folder. */
+function pathDirs(): string[] {
+  return (process.env.PATH ?? '').split(delimiter).filter((d) => d && isAbsolute(d))
+}
+
+const DEFAULT_SBX = join(process.env.LOCALAPPDATA ?? join(homedir(), 'AppData', 'Local'), 'DockerSandboxes', 'bin', 'sbx.exe')
+const MAX_ENTRIES = 400
+const MAX_TEXT = 64 * 1024
+
+/** The per-user install location first (where winget puts it), then absolute PATH entries (machine-wide MSI). */
+export function resolveSbxPath(): string {
+  const override = testHooks() ? process.env.SBXM_SBX_PATH : undefined
+  if (override) return override
+  if (existsSync(DEFAULT_SBX)) return DEFAULT_SBX
+  for (const dir of pathDirs()) {
+    const p = join(dir, 'sbx.exe')
+    if (existsSync(p)) return p
+  }
+  return DEFAULT_SBX
+}
+
+/** winget is an app execution alias in WindowsApps; fall back to PATH. */
+export function resolveWinget(): string | null {
+  const override = testHooks() ? process.env.SBXM_WINGET_PATH : undefined
+  if (override) return existsSync(override) ? override : null
+  const alias = join(process.env.LOCALAPPDATA ?? join(homedir(), 'AppData', 'Local'), 'Microsoft', 'WindowsApps', 'winget.exe')
+  if (existsSync(alias)) return alias
+  for (const dir of pathDirs()) {
+    const p = join(dir, 'winget.exe')
+    if (existsSync(p)) return p
+  }
+  return null
+}
+
+const POLICY_MODES: PolicyMode[] = ['balanced', 'allow-all', 'deny-all']
+
+type Listener = (e: ActivityEntry) => void
+
+export class SbxService {
+  private path = resolveSbxPath()
+
+  /** Resolved again while sbx is missing, so a fresh installation is picked up without restarting. */
+  get sbxPath(): string {
+    if (!existsSync(this.path)) this.path = resolveSbxPath()
+    return this.path
+  }
+  private entries: ActivityEntry[] = []
+  private nextId = 1
+  private listeners = new Set<Listener>()
+  private agentCache: string[] | null = null
+  private serviceCache: string[] | null = null
+
+  // ---------- activity log ----------
+
+  onActivity(l: Listener): () => void {
+    this.listeners.add(l)
+    return () => this.listeners.delete(l)
+  }
+
+  activity(): ActivityEntry[] {
+    return this.entries
+  }
+
+  clearActivity(): void {
+    this.entries = []
+  }
+
+  record(entry: Omit<ActivityEntry, 'id'>): ActivityEntry {
+    const e: ActivityEntry = { ...entry, id: this.nextId++ }
+    e.stdout = clip(e.stdout)
+    e.stderr = clip(e.stderr)
+    this.entries.push(e)
+    if (this.entries.length > MAX_ENTRIES) this.entries.splice(0, this.entries.length - MAX_ENTRIES)
+    this.emit(e)
+    return e
+  }
+
+  update(e: ActivityEntry): void {
+    this.emit(e)
+  }
+
+  private emit(e: ActivityEntry): void {
+    for (const l of this.listeners) l(e)
+  }
+
+  // ---------- low level ----------
+
+  /** Runs sbx without prompts. See exec for the options. */
+  run(args: string[], opts: ExecOptions = {}): Promise<CmdResult> {
+    return this.exec(this.sbxPath, ['--no-input', ...args], opts)
+  }
+
+  /**
+   * Runs a program with an argv array (never a shell) and records it in the activity log.
+   * input is written to stdin: secret values travel that way, never in argv or the log.
+   * quiet keeps stdout out of the log, for answers that list credentials.
+   */
+  private exec(file: string, argv: string[], opts: ExecOptions = {}): Promise<CmdResult> {
+    const started = Date.now()
+    const isSbx = file === this.sbxPath
+    return new Promise((resolve) => {
+      const child = execFile(
+        file,
+        argv,
+        {
+          windowsHide: true,
+          maxBuffer: 64 * 1024 * 1024,
+          timeout: opts.timeoutMs ?? 0,
+          env: { ...process.env, NO_COLOR: '1' }
+        },
+        (err, stdout, stderr) => {
+          let code: number | null = 0
+          let error: string | undefined
+          if (err) {
+            const e = err as NodeJS.ErrnoException & { code?: unknown; killed?: boolean }
+            if (typeof e.code === 'number') code = e.code
+            else {
+              code = null
+              error = e.code === 'ENOENT' ? mt('sbx.notFoundAt', { path: file }) : e.killed ? mt('sbx.timeout') : e.message
+            }
+          }
+          const res: CmdResult = { ok: !err, code, stdout: String(stdout ?? ''), stderr: String(stderr ?? '') + (error ? `${error}\n` : ''), error }
+          this.record({
+            ts: new Date(started).toISOString(),
+            kind: 'cmd',
+            args: isSbx ? argv : [file, ...argv],
+            code,
+            stdout: opts.quiet ? mt('sbx.redacted') : res.stdout,
+            stderr: res.stderr,
+            durationMs: Date.now() - started,
+            background: !!opts.background
+          })
+          resolve(res)
+        }
+      )
+      if (opts.input !== undefined) child.stdin?.end(opts.input)
+    })
+  }
+
+  private async json<T>(args: string[], background = false): Promise<{ ok: boolean; data?: T; error?: string; res: CmdResult }> {
+    const res = await this.run(args, { background })
+    if (!res.ok) return { ok: false, error: errText(res), res }
+    try {
+      return { ok: true, data: JSON.parse(res.stdout || 'null') as T, res }
+    } catch {
+      return { ok: false, error: mt('sbx.notJson'), res }
+    }
+  }
+
+  // ---------- health + list ----------
+
+  async health(background = false): Promise<Health> {
+    if (!existsSync(this.sbxPath)) {
+      return { kind: 'missing', sbxPath: this.sbxPath, detail: mt('sbx.missingDetail') }
+    }
+    const r = await this.json<{ client?: { version?: string }; server?: { state?: string; version?: string } }>(['version', '--json'], background)
+    if (!r.ok || !r.data) {
+      if (r.res.error) return { kind: 'missing', sbxPath: this.sbxPath, detail: r.res.error }
+      return { kind: 'daemon-down', sbxPath: this.sbxPath, detail: r.error ?? mt('sbx.unknownError') }
+    }
+    if (r.data.server?.state !== 'running') {
+      return { kind: 'daemon-down', sbxPath: this.sbxPath, detail: mt('sbx.daemonState', { state: r.data.server?.state ?? mt('sbx.unknown') }) }
+    }
+    return { kind: 'ok', sbxPath: this.sbxPath, version: r.data.client?.version ?? '?' }
+  }
+
+  async list(background = false): Promise<ListResult> {
+    if (!existsSync(this.sbxPath)) return { health: await this.health(background), sandboxes: [] }
+    const r = await this.json<Partial<Sandbox>[]>(['ls', '--json'], background)
+    if (!r.ok || !Array.isArray(r.data)) {
+      const h = await this.health(background)
+      return { health: h.kind === 'ok' ? { kind: 'error', sbxPath: this.sbxPath, detail: r.error ?? mt('sbx.lsFailed') } : h, sandboxes: [] }
+    }
+    const sandboxes: Sandbox[] = r.data.map((s) => ({
+      name: String(s.name ?? ''),
+      id: String(s.id ?? ''),
+      agent: String(s.agent ?? ''),
+      status: String(s.status ?? 'unknown'),
+      created_at: s.created_at,
+      last_used_at: s.last_used_at,
+      workspaces: s.workspaces ?? [],
+      mounts: s.mounts ?? [],
+      ports: (s.ports as PortMapping[] | undefined) ?? [],
+      cpus: typeof s.cpus === 'number' ? s.cpus : undefined,
+      memory: s.memory !== undefined && s.memory !== null && s.memory !== '' ? String(s.memory) : undefined
+    }))
+    sandboxes.sort((a, b) => a.name.localeCompare(b.name))
+    return { health: { kind: 'ok', sbxPath: this.sbxPath, version: '' }, sandboxes }
+  }
+
+  async statusOf(name: string): Promise<string | null> {
+    const l = await this.list(true)
+    return l.sandboxes.find((s) => s.name === name)?.status ?? null
+  }
+
+  /** Agents named in `sbx create --help`. Only a successful answer is cached, so installing sbx later is picked up. */
+  async agents(): Promise<string[]> {
+    if (this.agentCache) return this.agentCache
+    const list = parseNameList((await this.run(['create', '--help'], { background: true })).stdout, 'Available agents:')
+    if (!list.length) return ['claude', 'codex', 'copilot', 'shell']
+    this.agentCache = list
+    return list
+  }
+
+  /** Services `sbx secret set` accepts for local sandboxes (the list before the --cloud section of its help). */
+  async secretServices(): Promise<string[]> {
+    if (this.serviceCache) return this.serviceCache
+    const list = parseNameList((await this.run(['secret', 'set', '--help'], { background: true })).stdout, 'Available services:')
+    if (list.length) this.serviceCache = list
+    return list
+  }
+
+  // ---------- secrets ----------
+
+  /** Stored credentials without their values: sbx shows only masks or an OAuth marker, and even those stay here. */
+  async secretList(): Promise<SecretList> {
+    const res = await this.run(['secret', 'ls', '--json'], { background: true, quiet: true })
+    let data: { secrets?: { scope?: string; type?: string; name?: string; secret?: string }[] } | null = null
+    try {
+      data = res.ok ? JSON.parse(res.stdout || 'null') : null
+    } catch {
+      return { ok: false, secrets: [], error: mt('sbx.notJson') }
+    }
+    if (!res.ok) return { ok: false, secrets: [], error: errText(res) }
+    const r = { data }
+    const secrets: SecretEntry[] = (r.data?.secrets ?? [])
+      .filter((s) => s.type === 'service' && typeof s.name === 'string')
+      .map((s) => {
+        const scope = String(s.scope ?? 'global')
+        return {
+          service: String(s.name),
+          sandbox: scope === 'global' ? undefined : scope.replace(/^sandbox:/, ''),
+          oauth: /oauth/i.test(String(s.secret ?? ''))
+        }
+      })
+    return { ok: true, secrets }
+  }
+
+  async secretSet(service: unknown, value: unknown, sandbox?: string, replace = false): Promise<CmdResult> {
+    const args = ['secret', 'set', v.secretService(service, await this.secretServices())]
+    if (sandbox) args.push('--sandbox', v.sandboxName(sandbox))
+    if (replace) args.push('--force')
+    return this.run(args, { input: v.secretValue(value) })
+  }
+
+  async secretRemove(service: unknown, sandbox?: string): Promise<CmdResult> {
+    const args = ['secret', 'rm', v.secretService(service, await this.secretServices())]
+    if (sandbox) args.push('--sandbox', v.sandboxName(sandbox))
+    args.push('--force')
+    return this.run(args)
+  }
+
+  async templates(): Promise<string[]> {
+    const r = await this.json<{ repository?: string; tag?: string }[]>(['template', 'ls', '--json'], true)
+    if (!r.ok || !Array.isArray(r.data)) return []
+    return r.data
+      .filter((t) => t.repository && t.tag && t.tag !== '<none>')
+      .map((t) => `${String(t.repository).replace(/^docker\.io\/library\//, '')}:${t.tag}`)
+  }
+
+  // ---------- lifecycle ----------
+
+  inspect(name: string) {
+    return this.json<Record<string, unknown>>(['inspect', v.sandboxName(name), '--json']).then((r) => ({ ...r.res, data: r.data, ok: r.ok }))
+  }
+
+  start(name: string): Promise<CmdResult> {
+    return this.run(['run', '--name', v.sandboxName(name), '-d'])
+  }
+
+  stop(name: string): Promise<CmdResult> {
+    return this.run(['stop', v.sandboxName(name)])
+  }
+
+  remove(name: string): Promise<CmdResult> {
+    return this.run(['rm', v.sandboxName(name), '--force'])
+  }
+
+  async create(o: CreateOptions): Promise<CmdResult> {
+    const args = ['create', '--name', v.sandboxName(o.name), '--no-progress']
+    const c = v.cpus(o.cpus)
+    if (c !== undefined) args.push('--cpus', String(c))
+    const m = v.memory(o.memory)
+    if (m) args.push('--memory', m)
+    for (const p of o.ports ?? []) if (p.trim()) args.push('--publish', v.portSpec(p))
+    const t = v.template(o.template)
+    if (t) args.push('--template', t)
+    args.push(v.agentName(o.agent, await this.agents()))
+    if (o.workspace) args.push(v.workspace(o.workspace))
+    for (const w of o.extraWorkspaces ?? []) {
+      if (!w.trim()) continue
+      if (!o.workspace) throw new v.ValidationError(mt('v.extraNeedsMain'))
+      args.push(v.extraWorkspace(w))
+    }
+    return this.run(args, { timeoutMs: 15 * 60 * 1000 })
+  }
+
+  /** First-run checks: is sbx installed, signed in, policy initialized … (from `sbx diagnose --json`). */
+  async setupCheck(): Promise<SetupState> {
+    const base = { sbxPath: this.sbxPath, winget: resolveWinget() }
+    if (!existsSync(base.sbxPath)) return { ...base, sbxFound: false, checks: [] }
+    let text: string
+    const fake = testHooks() ? process.env.SBXM_DIAG_FILE : undefined
+    if (fake) {
+      // Test hook: read a saved diagnose report instead of asking sbx.
+      text = readFileSync(fake, 'utf8')
+    } else {
+      const r = await this.run(['diagnose', '--format', 'json'], { timeoutMs: 120000 })
+      text = r.stdout
+      if (!text.trim()) return { ...base, sbxFound: true, checks: [], error: errText(r) }
+    }
+    try {
+      const j = JSON.parse(text) as { checks?: SetupCheck[] }
+      return { ...base, sbxFound: true, checks: Array.isArray(j.checks) ? j.checks : [] }
+    } catch {
+      return { ...base, sbxFound: true, checks: [], error: mt('sbx.diagNotJson') }
+    }
+  }
+
+  /** One-time setup of the global network policy; refused when a policy already exists. */
+  async policyInit(mode: unknown): Promise<CmdResult> {
+    if (!POLICY_MODES.includes(mode as PolicyMode)) throw new v.ValidationError(mt('v.policyMode'))
+    if (testHooks() && process.env.SBXM_DIAG_FILE) throw new v.ValidationError(mt('sbx.testMode'))
+    const state = await this.setupCheck()
+    const check = state.checks.find((c) => c.id === 'global-network-policy')
+    if (!check) throw new v.ValidationError(mt('sbx.noPolicyStatus'))
+    if (check.status === 'pass') throw new v.ValidationError(mt('sbx.policyExists', { message: check.message }))
+    return this.run(['policy', 'init', mode as PolicyMode])
+  }
+
+  diagnose(): Promise<CmdResult> {
+    return this.run(['diagnose'], { timeoutMs: 120000 })
+  }
+
+  daemonStart(): Promise<CmdResult> {
+    return this.run(['daemon', 'start', '--detach'], { timeoutMs: 120000 })
+  }
+
+  /** Collects what `inspect`, `ls`, `port ls` and `policy ls` say about a sandbox. */
+  async recreatePlan(name: string): Promise<{ ok: boolean; plan?: RecreatePlan; error?: string }> {
+    v.sandboxName(name)
+    // biome-ignore lint/suspicious/noExplicitAny: `sbx inspect --json` has no published schema; fields are read defensively below.
+    const ins = await this.json<Record<string, any>>(['inspect', name, '--json'])
+    if (!ins.ok || !ins.data) return { ok: false, error: ins.error }
+    const lst = await this.list()
+    const sb = lst.sandboxes.find((s) => s.name === name)
+    if (!sb) return { ok: false, error: mt('sbx.notInLs') }
+    const d = ins.data
+    const notes: string[] = []
+
+    const mounts: { host_path: string; container_target: string; read_only: boolean }[] = d.host_mounts ?? []
+    const ws = sb.workspaces.length ? sb.workspaces : d.workspace ? [String(d.workspace)] : []
+    // sbx ls lists extra workspaces as PATH[:TARGET][:ro]; look the host path up in inspect.host_mounts.
+    const mountSpec = (entry: string, primary: boolean): string => {
+      let host = entry.replace(/:ro$/i, '')
+      const t = host.lastIndexOf(':/')
+      if (t > 2) host = host.slice(0, t)
+      const m = mounts.find((x) => x.host_path.toLowerCase() === host.toLowerCase())
+      if (!m) return primary ? host : entry
+      const def = defaultTarget(host)
+      let spec = host
+      if (!primary && m.container_target && m.container_target !== def) spec += `:${m.container_target}`
+      if (!primary && m.read_only) spec += ':ro'
+      if (primary && (m.read_only || (m.container_target && m.container_target !== def))) {
+        notes.push(mt('plan.primaryMount', { target: m.container_target, ro: m.read_only ? mt('plan.readOnly') : '' }))
+      }
+      return spec
+    }
+
+    const ports = sb.ports.map((p) => {
+      const proto = p.protocol && p.protocol !== 'tcp4' ? `/${p.protocol}` : ''
+      const ip = p.host_ip && p.host_ip !== '127.0.0.1' && p.host_ip !== '::1' ? (p.host_ip.includes(':') ? `[${p.host_ip}]:` : `${p.host_ip}:`) : ''
+      return p.host_port ? `${ip}${p.host_port}:${p.sandbox_port}${proto}` : `${p.sandbox_port}${proto}`
+    })
+
+    const pol = await this.policyList(name)
+    const rules = pol.rules
+      .filter(
+        (r) =>
+          r.scope === `sandbox:${name}` &&
+          r.resource_type === 'network' &&
+          r.provenance?.created_via === 'added' &&
+          (r.decision === 'allow' || r.decision === 'deny')
+      )
+      .map((r) => ({ decision: r.decision as 'allow' | 'deny', resources: r.resources.join(',') }))
+
+    if (sb.cpus === undefined || sb.memory === undefined) {
+      notes.push(mt('plan.cpuMem'))
+    }
+    notes.push(mt('plan.notCarried'))
+    if (Array.isArray(d.kits) && d.kits.length > 1) notes.push(mt('plan.kits', { n: d.kits.length }))
+    if (rules.length) notes.push(mt('plan.rules', { n: rules.length }))
+    const own = (await this.secretList()).secrets.filter((s) => s.sandbox === name).map((s) => s.service)
+    if (own.length) notes.push(mt('plan.secrets', { services: own.join(', ') }))
+
+    return {
+      ok: true,
+      plan: {
+        create: {
+          name,
+          agent: String(d.agent ?? sb.agent),
+          workspace: ws[0] ? mountSpec(ws[0], true) : undefined,
+          extraWorkspaces: ws.slice(1).map((w) => mountSpec(w, false)),
+          ports,
+          cpus: sb.cpus,
+          memory: sb.memory,
+          template: undefined
+        },
+        rules,
+        notes
+      }
+    }
+  }
+
+  async recreate(name: string, plan: RecreatePlan): Promise<CmdResult> {
+    v.sandboxName(name)
+    if (plan.create.name !== name) throw new v.ValidationError(mt('v.planName'))
+    // Validate everything before deleting anything.
+    v.agentName(plan.create.agent, await this.agents())
+    if (plan.create.workspace) v.workspace(plan.create.workspace)
+    for (const w of plan.create.extraWorkspaces) v.extraWorkspace(w)
+    for (const p of plan.create.ports) v.portSpec(p)
+    v.cpus(plan.create.cpus)
+    v.memory(plan.create.memory)
+    for (const r of plan.rules) {
+      v.decision(r.decision)
+      v.resources(r.resources)
+    }
+
+    const rm = await this.remove(name)
+    if (!rm.ok) return { ...rm, stderr: `${mt('recreate.rmFailed')}\n${rm.stderr}` }
+    const cr = await this.create(plan.create)
+    if (!cr.ok) return { ...cr, stderr: `${mt('recreate.createFailed')}\n${cr.stderr}` }
+    let out = cr.stdout
+    for (const r of plan.rules) {
+      const pr = await this.policyAdd(r.decision, r.resources, name)
+      out += pr.stdout
+      if (!pr.ok) return { ...pr, stdout: out, stderr: `${mt('recreate.ruleFailed', { rule: `${r.decision} ${r.resources}` })}\n${pr.stderr}` }
+    }
+    return { ...cr, stdout: out }
+  }
+
+  // ---------- updates ----------
+
+  /**
+   * Asks winget whether a newer Docker Sandboxes is available. sbx has no update command or
+   * notice of its own; winget (which installs it) knows the latest version. Read-only: nothing
+   * is installed here, and no agreement is accepted on the user's behalf.
+   */
+  async updateCheck(): Promise<UpdateInfo> {
+    const checkedAt = new Date().toISOString()
+    const h = await this.health(true)
+    const current = h.kind === 'ok' ? h.version.replace(/^v/, '') : undefined
+    if (h.kind === 'missing') return { state: 'unknown', checkedAt, error: h.detail }
+    const fake = testHooks() ? process.env.SBXM_FAKE_UPDATE : undefined
+    if (fake !== undefined) {
+      return fake ? { state: 'available', current, latest: fake, checkedAt } : { state: 'current', current, checkedAt }
+    }
+    const winget = resolveWinget()
+    if (!winget) return { state: 'unmanaged', current, checkedAt }
+    const flags = ['--id', 'Docker.sbx', '--exact', '--disable-interactivity']
+    const opts = { background: true, timeoutMs: 90_000 }
+    const installed = await this.exec(winget, ['list', ...flags], opts)
+    if (!hasPackageLine(installed.stdout)) {
+      return installed.ok || installed.code !== null
+        ? { state: 'unmanaged', current, checkedAt }
+        : { state: 'unknown', current, checkedAt, error: errText(installed) }
+    }
+    const up = await this.exec(winget, ['list', ...flags, '--upgrade-available'], opts)
+    const latest = parseUpgrade(up.stdout)
+    if (latest) return { state: 'available', current, latest, checkedAt }
+    if (up.ok) return { state: 'current', current, checkedAt }
+    return { state: 'unknown', current, checkedAt, error: errText(up) }
+  }
+
+  // ---------- policies ----------
+
+  async policyList(sandbox?: string): Promise<{ ok: boolean; rules: PolicyRule[]; error?: string }> {
+    const args = ['policy', 'ls']
+    if (sandbox) args.push(v.sandboxName(sandbox))
+    args.push('--json')
+    const r = await this.json<{ rules?: PolicyRule[] }>(args)
+    return { ok: r.ok, rules: r.data?.rules ?? [], error: r.error }
+  }
+
+  policyAdd(decision: 'allow' | 'deny', resources: string, sandbox?: string): Promise<CmdResult> {
+    const args = ['policy', v.decision(decision), 'network']
+    if (sandbox) args.push('--sandbox', v.sandboxName(sandbox))
+    args.push(v.resources(resources))
+    return this.run(args)
+  }
+
+  policyRemove(id: string, sandbox?: string): Promise<CmdResult> {
+    const args = ['policy', 'rm', 'network', '--id', v.id(id), '--force']
+    if (sandbox) args.push('--sandbox', v.sandboxName(sandbox))
+    return this.run(args)
+  }
+
+  async policyLog(sandbox?: string): Promise<{ ok: boolean; log: PolicyLog; error?: string }> {
+    const args = ['policy', 'log']
+    if (sandbox) args.push(v.sandboxName(sandbox))
+    args.push('--json', '--limit', '200')
+    const r = await this.json<PolicyLog>(args)
+    return { ok: r.ok, log: { allowed: r.data?.allowed ?? [], blocked: r.data?.blocked ?? [] }, error: r.error }
+  }
+
+  async approvals(): Promise<{ ok: boolean; approvals: Approval[]; error?: string }> {
+    const r = await this.json<Approval[]>(['policy', 'approval', 'ls', '--json'])
+    return { ok: r.ok, approvals: Array.isArray(r.data) ? r.data : [], error: r.error }
+  }
+
+  approvalRespond(id: string, option: string): Promise<CmdResult> {
+    return this.run(['policy', 'approval', 'respond', v.id(id), '--option', v.id(option)])
+  }
+
+  // ---------- ports ----------
+
+  async portList(name: string): Promise<{ ok: boolean; ports: PortMapping[]; error?: string }> {
+    const r = await this.json<PortMapping[]>(['port', 'ls', v.sandboxName(name), '--json'])
+    return { ok: r.ok, ports: Array.isArray(r.data) ? r.data : [], error: r.error }
+  }
+
+  portPublish(name: string, spec: string): Promise<CmdResult> {
+    return this.run(['port', 'publish', v.sandboxName(name), v.portSpec(spec)])
+  }
+
+  portUnpublish(name: string, spec: string): Promise<CmdResult> {
+    return this.run(['port', 'unpublish', v.sandboxName(name), v.portSpec(spec)])
+  }
+}
+
+interface ExecOptions {
+  background?: boolean
+  timeoutMs?: number
+  input?: string
+  quiet?: boolean
+}
+
+const hasPackageLine = (out: string): boolean => /(^|\s)Docker\.sbx(\s|$)/im.test(out)
+
+/**
+ * The available version from `winget list --upgrade-available` for Docker.sbx, or null.
+ * The table is localized, so only the row is used: its version columns are installed, then available.
+ */
+export function parseUpgrade(out: string): string | null {
+  const line = out.split(/\r?\n/).find((l) => /(^|\s)Docker\.sbx(\s|$)/i.test(l))
+  const versions = line?.match(/\b\d+(?:\.\d+)+\b/g) ?? []
+  return versions.length >= 2 ? versions[versions.length - 1] : null
+}
+
+/** Reads "Label: a, b, c" from help text. */
+export function parseNameList(text: string, label: string): string[] {
+  const i = text.indexOf(label)
+  if (i < 0) return []
+  return text
+    .slice(i + label.length)
+    .split('\n')[0]
+    .split(',')
+    .map((s) => s.trim())
+    .filter((s) => /^[a-z0-9][a-z0-9-]*$/.test(s))
+}
+
+function clip(s: string): string {
+  return s.length > MAX_TEXT ? `${s.slice(0, MAX_TEXT)}\n${mt('sbx.truncated', { n: s.length - MAX_TEXT })}` : s
+}
+
+function errText(r: CmdResult): string {
+  return (r.stderr || r.stdout || r.error || mt('sbx.exitCode', { code: String(r.code) })).trim()
+}
+
+/** sbx mounts C:\foo\bar at /c/foo/bar unless a target is given. */
+export function defaultTarget(host: string): string {
+  const m = /^([A-Za-z]):[\\/](.*)$/.exec(host)
+  if (!m) return host
+  return `/${m[1].toLowerCase()}/${m[2].replace(/\\/g, '/')}`.replace(/\/$/, '')
+}

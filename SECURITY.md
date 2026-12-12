@@ -1,0 +1,72 @@
+# Security policy
+
+## Reporting a vulnerability
+
+Please report security problems privately through GitHub's
+"Report a vulnerability" button (Security tab of this repository) instead of opening a public issue.
+Include the version, what you did and what happened. You should get an answer within a week.
+
+Problems in Docker Sandboxes (`sbx`) itself are not part of this project; please report them to
+Docker, Inc. directly.
+
+## Supported versions
+
+Only the latest release receives fixes.
+
+## Scope
+
+In scope: anything in this repository, for example a way to make the app run a command the user did
+not ask for, to pass unvalidated input to `sbx`, or to reach Node.js from the user interface.
+
+## Security model
+
+The app is a front end for `sbx`. It adds no service, no network listener and no stored data of
+its own beyond UI settings (language, theme, view) in the Electron profile.
+
+**Renderer.** Context isolation, the Chromium sandbox and web security are on; Node.js integration,
+webviews and (in the installed app) developer tools are off. The Content Security Policy allows only
+the app's own scripts and no network connections (`connect-src 'none'`, no objects, frames,
+workers or forms). Every web contents is denied new windows, navigation, redirects and webviews.
+Only clipboard access is granted (for the terminals); camera, microphone, location, notifications
+and devices are refused.
+
+**IPC.** The preload exposes a fixed API, never `ipcRenderer` itself. The main process accepts calls
+only from its own window and validates every argument before it becomes an `sbx` argument:
+names, agents and services against `sbx`'s own lists; paths must be existing local folders
+(network and device paths are refused before they are touched, because even checking one makes
+Windows sign in to that server); ports, templates, resources and IDs against strict patterns.
+
+**Processes.** `sbx` and `winget` run through `execFile` with an argument array, never a shell.
+`sbx` is looked up at its per-user install location first, then only in absolute `PATH` entries.
+Secret values travel to `sbx` on stdin, never in arguments; the activity log, which lives in memory
+only, never shows them, nor the output of `sbx secret ls`.
+
+**Links.** Only `https` links, and `http` to a port on this PC, are handed to the default browser;
+links with embedded credentials and every other scheme (`file:`, `ms-settings:` …) are refused,
+including links that programs in a sandbox print in a terminal.
+
+**Installed app.** The UI is served read-only from a private `app://ui` origin instead of `file://`.
+Electron fuses switch off `ELECTRON_RUN_AS_NODE`, `NODE_OPTIONS`, `--inspect` and the extra rights of
+`file://` pages, and the app only loads its own integrity-checked `app.asar`. The app quits when started with remote
+debugging. Test switches (`SBXM_*` environment variables) work only in development builds.
+
+**Warnings, not blocks.** Mounting a whole drive, the user folder, Windows or program folders, or
+folders such as `.ssh` or `AppData`, and publishing a port on all network interfaces, show a
+warning before a sandbox is created.
+
+**Updates of Docker Sandboxes.** The app asks winget whether a newer `sbx` exists. The update itself
+runs visibly in a terminal tab, so winget's prompts and agreements stay with the user.
+
+**Updates of the app.** If enabled in the settings (default), the main process reads the public
+metadata of the latest GitHub release of the repository named in `package.json`, without cookies or
+tokens, and shows a link to the release page. The app never downloads or starts an installer.
+
+**Supply chain.** CI fails when a shipped dependency has a known vulnerability
+(`npm audit --omit=dev`); Dependabot proposes updates weekly; releases come with `SHA256SUMS.txt`.
+
+### Known gaps
+
+- Releases are only signed when a certificate is configured (see CONTRIBUTING.md); without one,
+  Windows SmartScreen warns on first start. Organizations should sign with their own certificate.
+- Build tooling (electron-builder and its dependencies) has known advisories in `npm audit`;
+  none of these packages are part of the shipped app (`npm audit --omit=dev` is clean).

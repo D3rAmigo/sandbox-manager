@@ -1,0 +1,151 @@
+# Sandbox Manager
+
+A Windows desktop app for managing [Docker Sandboxes](https://docs.docker.com/ai/sandboxes/)
+(microVMs for AI coding agents, CLI `sbx`). Create, start, stop, recreate and delete sandboxes,
+open agent and shell terminals, and manage network rules, ports and approvals, without typing
+`sbx` commands.
+
+[Deutsch](README.de.md)
+
+> **Not affiliated with Docker, Inc.** Sandbox Manager is an independent open-source project. It is
+> not made, endorsed or supported by Docker, Inc. "Docker" and "Docker Sandboxes" are trademarks of
+> Docker, Inc. and are used here only to say which software this app works with.
+
+## Features
+
+- **Setup guide** on first start (and any time from the sidebar or Settings). It walks through
+  installing Docker Sandboxes, signing in to Docker and choosing a network policy, checks each step
+  live with `sbx diagnose`, then gives a short tour of the app. "Show me" jumps to the page being
+  explained; the guide waits as a small button and comes back when an install or sign-in tab ends.
+- **Setup checklist**: if something is still missing, the overview shows what and offers one button
+  per step:
+  - Install: `winget install --id Docker.sbx --exact --source winget` in a terminal tab (winget asks
+    there before accepting Docker's license).
+  - Sign in: `sbx login` in a terminal tab. Links in terminals are clickable and open your browser.
+  - Network policy: `sbx policy init balanced|allow-all|deny-all`. Only offered while no global policy
+    exists; an existing policy is never overwritten.
+- **Overview** of all sandboxes as cards or a list (name, agent, status, workspaces, ports, created,
+  last used), refreshed every 4 seconds without flicker, with search.
+- **Terminals**, as many tabs as you like, for different sandboxes: start or continue the agent,
+  bash shell (also as root), or your own command. Closing a tab never stops the sandbox.
+- **Lifecycle**: start, stop, delete (type the name to confirm) and recreate (reads the current
+  settings and rules, shows the plan, then `sbx rm` + `sbx create` and re-adds the rules).
+- **All sbx agents**, not just Claude: Codex (OpenAI), GitHub Copilot, Cursor, Devin, Docker Agent,
+  Droid (Factory), Kiro, OpenCode and a plain shell. The new-sandbox dialog explains each agent, which
+  access it needs and whether that access is already stored. **Start agent with options** passes
+  arguments after `--`, for example `--model opus` for Claude Code.
+- **Access** page: store, replace and remove API keys and tokens with `sbx secret` (for all sandboxes
+  or one), and sign in to OpenAI for Codex in the browser. Keys go to sbx on stdin; the app never
+  stores, shows or logs them.
+- **Status menu** in the title bar: Docker sign-in, sbx version and daemon, and whether a newer
+  Docker Sandboxes is available (asked from winget; the update runs visibly in a terminal tab).
+- **Warnings** before mounting a whole drive, the user folder, system folders or folders such as
+  `.ssh`, and before publishing a port on all network interfaces.
+- **App updates**: a new release on GitHub shows up in the status menu with a link to it (can be
+  switched off in the settings; nothing is downloaded automatically).
+- **Hardened** Electron setup; see [SECURITY.md](SECURITY.md) for the security model.
+- **New sandbox** dialog: name, agent, workspace folder, extra workspaces (read-only or with a target
+  path), CPUs, memory, ports and an optional template.
+- **Network**: per-sandbox and global policy rules, port publishing, pending approvals and the
+  policy log. Global changes need an extra confirmation.
+- **Activity**: every `sbx` command the app ran, with output, duration and exit code.
+- English and German (follows Windows, switchable in Settings), dark and light theme.
+
+## Install
+
+Download one of the two files from the releases:
+
+- `SandboxManager-Setup-<version>.exe`: installer, per user, no admin rights. If Docker Sandboxes is
+  missing, it offers to install it with winget (you accept Docker's license there).
+- `SandboxManager-<version>-portable.exe`: runs without installing.
+
+Requirements: Windows 10/11 x64 and Docker Sandboxes (`sbx`), which the installer or the app can
+install for you. Signing in needs a Docker account. The executables are not code-signed yet, so
+SmartScreen may warn on first start.
+
+sbx is looked up in this order: environment variable `SBXM_SBX_PATH`, `sbx.exe` on `PATH`,
+`%LOCALAPPDATA%\DockerSandboxes\bin\sbx.exe`.
+
+## Security model
+
+- Every `sbx` call goes through `execFile` with an argument array, never a shell. Every value that
+  becomes an argument is validated first (`src/main/validate.ts`), and values that could be read as a
+  flag are refused.
+- The renderer runs with `contextIsolation`, without Node integration, in Chromium's sandbox, and
+  cannot navigate or open windows. It only sees the small `window.sbxm` API from the preload script,
+  and the main process ignores IPC from any other sender.
+- Links open in the default browser only for `https:` URLs.
+- The app never runs `sbx logout` and never overwrites an existing global network policy.
+
+See [SECURITY.md](SECURITY.md) for reporting vulnerabilities.
+
+## Develop
+
+Requires Node.js 22 or newer and npm. No build tools or admin rights are needed; `@lydell/node-pty`
+ships prebuilt ConPTY binaries.
+
+```powershell
+npm install
+npm run dev              # development mode with hot reload
+npm run check            # typecheck, lint (Biome) and tests (Vitest)
+npm run build            # check, compile, portable EXE + installer into dist\
+npm run build:portable   # only the portable EXE
+npm run icon             # rebuild build\icon.png and build\icon.ico from build\icon.svg
+```
+
+`scripts/package.js` runs electron-builder with its download caches under `.cache\` so packaging
+installs nothing outside the project. `scripts/notices.js` writes `THIRD_PARTY_NOTICES.txt` (licenses
+of all bundled packages), which ships with the app and opens from Settings.
+
+| Path | Contents |
+| --- | --- |
+| `src/main/sbx.ts` | Service layer: all non-interactive sbx calls, JSON parsing, activity log |
+| `src/main/validate.ts` | Validation of every value that becomes an sbx argument |
+| `src/main/pty.ts` | Terminals: `sbx run` / `sbx exec` in ConPTY via node-pty |
+| `src/main/index.ts` | Window, IPC, security settings |
+| `src/preload/index.ts` | The `window.sbxm` API |
+| `src/renderer/` | React UI; `components/Guide.tsx` is the setup guide |
+| `src/shared/i18n/` | Translations: `de.ts` is the reference, `en.ts` must have the same keys |
+| `build/installer.nsh` | Installer page "Docker Sandboxes" (German and English) |
+| `test/` | Vitest tests |
+
+### Translations
+
+Add a key to `src/shared/i18n/de.ts` and `en.ts` (TypeScript and a test fail if one is missing or the
+`{placeholders}` differ). `**bold**` and `` `code` `` are rendered in the UI. To add a language, add a
+dictionary, register it in `src/shared/i18n/index.ts` and extend `resolveLang`.
+
+### Test hooks
+
+For testing the setup flow without touching a real installation, start the app with
+`SBXM_TEST_HOOKS=1` and any of:
+
+| Variable | Effect |
+| --- | --- |
+| `SBXM_SBX_PATH` | Path to the sbx executable (also works without test hooks), e.g. a missing file to simulate "not installed" |
+| `SBXM_WINGET_PATH` | A stand-in for winget (for example a `.cmd` that only prints) |
+| `SBXM_DIAG_FILE` | A saved `sbx diagnose --format json` report used instead of running diagnose; `sbx policy init` is refused in this mode |
+
+## Known limitations
+
+- Model choice through sbx itself (`sbx run --model/--provider`, including local models) is an
+  experimental sbx feature that needs global `sbx settings` and recreates the container; the app does
+  not use it. Choose the model inside the agent or with **Start agent with options**.
+
+- **sbx auto-stop**: a sandbox started by an attached session stops 30 seconds after the last session
+  disconnects. The app therefore starts a stopped sandbox detached (`sbx run -d`) before opening a
+  terminal, so closing the tab keeps it running. If it was already running because of a session
+  outside the app, it stops when that session ends. This is sbx behavior.
+- **Recreate** keeps agent, workspaces, ports, CPUs/memory (when sbx reports them) and hand-made VM
+  network rules. It does not keep environment variables, secrets, kits/mixins, clone mode, template
+  or protocol details of rules. The dialog shows what it will use.
+- Local sandboxes only; cloud sandboxes are not supported.
+- Rules can only be removed as a whole. Default and organization rules are read-only.
+- The real first-time install of sbx via winget and `sbx login` from the app were tested only with
+  stand-ins (see Test hooks), not end to end.
+- Windows only.
+
+## License
+
+[MIT](LICENSE). Docker Sandboxes itself is not part of this project and has its own license from
+Docker, Inc.

@@ -1,0 +1,15 @@
+// Runs electron-builder with its download caches inside the project folder,
+// so packaging installs nothing outside it. Usage: node scripts/package.js [targets...]
+const { spawnSync } = require('node:child_process')
+const path = require('node:path')
+
+const root = path.join(__dirname, '..')
+const env = {
+  ...process.env,
+  ELECTRON_BUILDER_CACHE: path.join(root, '.cache', 'electron-builder'),
+  ELECTRON_CACHE: path.join(root, '.cache', 'electron')
+}
+const targets = process.argv.slice(2)
+const cli = path.join(root, 'node_modules', 'electron-builder', 'cli.js')
+const r = spawnSync(process.execPath, [cli, '--win', ...(targets.length ? targets : ['portable', 'nsis'])], { cwd: root, env, stdio: 'inherit' })
+process.exit(r.status ?? 1)

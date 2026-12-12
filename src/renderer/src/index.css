@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+@custom-variant light (&:where(.light, .light *));
+
+:root {
+  --bg: #1c1c1f;
+  --surface: #25252a;
+  --surface-2: #2d2d33;
+  --surface-3: #36363d;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.14);
+  --fg: #ececef;
+  --muted: #9b9ba5;
+  --accent: #4cc2ff;
+  --accent-fg: #001a2a;
+  --ok: #6ccb5f;
+  --bad: #ff8a95;
+  --warn: #f5c542;
+  --term-bg: #121215;
+  color-scheme: dark;
+}
+.light {
+  --bg: #f3f3f3;
+  --surface: #ffffff;
+  --surface-2: #f6f6f8;
+  --surface-3: #ececf0;
+  --line: rgba(0, 0, 0, 0.08);
+  --line-strong: rgba(0, 0, 0, 0.16);
+  --fg: #1b1b1f;
+  --muted: #5e5e68;
+  --accent: #0067c0;
+  --accent-fg: #ffffff;
+  --ok: #0f7b0f;
+  --bad: #c42b1c;
+  --warn: #9d5d00;
+  --term-bg: #121215;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-ok: var(--ok);
+  --color-bad: var(--bad);
+  --color-warn: var(--warn);
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, monospace;
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  overflow: hidden;
+}
+.selectable, pre, code, input, textarea { user-select: text; }
+.drag { -webkit-app-region: drag; }
+.no-drag { -webkit-app-region: no-drag; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 10px; border: 3px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-track { background: transparent; }
+
+@keyframes fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: none; } }
+.anim-fade { animation: fade-in 180ms ease-out; }
+.anim-pop { animation: pop-in 160ms ease-out; }
+
+.xterm { padding: 8px 0 0 10px; height: 100%; }
+.xterm-viewport::-webkit-scrollbar-thumb { background: rgba(255,255,255,.18); background-clip: content-box; }

@@ -1,0 +1,562 @@
+import { agentInfo, agentLabel } from '@shared/agents'
+import { portExposed, workspaceRisk } from '@shared/security'
+import type { CmdResult, RecreatePlan, SecretEntry } from '@shared/types'
+import { FolderOpen, Plus, RotateCcw, ShieldAlert, SquareTerminal, Stethoscope, Trash2, TriangleAlert, X } from 'lucide-react'
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from 'react'
+import { Rich, useI18n } from '../i18n'
+import { useStore } from '../store'
+import { api, resultText } from '../util'
+import { AgentPicker } from './Agents'
+import { Button, Callout, Dialog, Field, IconButton, inputCls, Spinner } from './ui'
+
+type DialogState =
+  | { kind: 'create' }
+  | { kind: 'delete'; name: string }
+  | { kind: 'recreate'; name: string }
+  | { kind: 'custom'; name: string }
+  | { kind: 'agentArgs'; name: string; agent: string }
+  | { kind: 'output'; title: string; result: CmdResult }
+  | { kind: 'confirm'; title: string; body: ReactNode; confirmLabel: string; danger?: boolean; typed?: string; onConfirm: () => void }
+
+interface DialogApi {
+  open: (d: DialogState) => void
+  close: () => void
+}
+
+const Ctx = createContext<DialogApi | null>(null)
+export const useDialogs = (): DialogApi => useContext(Ctx)!
+
+export function DialogsProvider({ children }: { children: ReactNode }) {
+  const [d, setD] = useState<DialogState | null>(null)
+  const close = useCallback(() => setD(null), [])
+  return (
+    <Ctx.Provider value={{ open: setD, close }}>
+      {children}
+      {d?.kind === 'create' && <CreateDialog onClose={close} />}
+      {d?.kind === 'delete' && <DeleteDialog name={d.name} onClose={close} />}
+      {d?.kind === 'recreate' && <RecreateDialog name={d.name} onClose={close} />}
+      {d?.kind === 'custom' && <CustomCommandDialog name={d.name} onClose={close} />}
+      {d?.kind === 'agentArgs' && <AgentArgsDialog name={d.name} agent={d.agent} onClose={close} />}
+      {d?.kind === 'output' && <OutputDialog title={d.title} result={d.result} onClose={close} />}
+      {d?.kind === 'confirm' && <ConfirmDialog {...d} onClose={close} />}
+    </Ctx.Provider>
+  )
+}
+
+// ---------------------------------------------------------------------------
+
+/** Warnings for settings that weaken the sandbox; they never block. */
+export function RiskNote({ notes }: { notes: string[] }) {
+  if (!notes.length) return null
+  return (
+    <div className="mt-2">
+      <Callout tone="warn" icon={<TriangleAlert className="size-4 text-warn" />}>
+        {notes.map((n) => (
+          <p key={n} className="text-[12.5px]">
+            {n}
+          </p>
+        ))}
+      </Callout>
+    </div>
+  )
+}
+
+function ListEditor({ values, onChange, placeholder, pick }: { values: string[]; onChange: (v: string[]) => void; placeholder: string; pick?: boolean }) {
+  const { t } = useI18n()
+  return (
+    <div className="space-y-1.5">
+      {values.map((v, i) => (
+        <div key={i} className="flex gap-1.5">
+          <input
+            className={`${inputCls} font-mono text-[12.5px]`}
+            value={v}
+            placeholder={placeholder}
+            onChange={(e) => onChange(values.map((x, j) => (j === i ? e.target.value : x)))}
+          />
+          {pick && (
+            <IconButton
+              title={t('list.pickFolder')}
+              onClick={async () => {
+                const p = await api.pickFolder()
+                if (p) onChange(values.map((x, j) => (j === i ? p + (x.endsWith(':ro') ? ':ro' : '') : x)))
+              }}
+            >
+              <FolderOpen className="size-4" />
+            </IconButton>
+          )}
+          {pick && (
+            <label className="flex shrink-0 items-center gap-1 text-[12px] text-muted" title={t('list.readOnly')}>
+              <input
+                type="checkbox"
+                checked={v.endsWith(':ro')}
+                onChange={(e) => onChange(values.map((x, j) => (j === i ? (e.target.checked ? `${x.replace(/:ro$/, '')}:ro` : x.replace(/:ro$/, '')) : x)))}
+              />
+              :ro
+            </label>
+          )}
+          <IconButton title={t('common.remove')} onClick={() => onChange(values.filter((_, j) => j !== i))}>
+            <X className="size-4" />
+          </IconButton>
+        </div>
+      ))}
+      <Button size="sm" variant="subtle" icon={<Plus className="size-3.5" />} onClick={() => onChange([...values, ''])}>
+        {t('common.add')}
+      </Button>
+    </div>
+  )
+}
+
+function CreateDialog({ onClose }: { onClose: () => void }) {
+  const { act, go, sandboxes } = useStore()
+  const { t } = useI18n()
+  const [agents, setAgents] = useState<string[]>([])
+  const [secrets, setSecrets] = useState<SecretEntry[]>([])
+  const [templates, setTemplates] = useState<string[]>([])
+  const [name, setName] = useState('')
+  const [agent, setAgent] = useState('claude')
+  const [workspace, setWorkspace] = useState('')
+  const [extra, setExtra] = useState<string[]>([])
+  const [cpus, setCpus] = useState('')
+  const [memory, setMemory] = useState('')
+  const [ports, setPorts] = useState<string[]>([])
+  const [template, setTemplate] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const [home, setHome] = useState('')
+  const risk = (p: string) => {
+    const r = p.trim() && home ? workspaceRisk(p, home) : null
+    return r ? `${p.trim()}: ${t(`risk.${r}`)}` : null
+  }
+  const wsRisks = [risk(workspace)].filter((x): x is string => !!x)
+  const extraRisks = extra.map(risk).filter((x): x is string => !!x)
+  const portRisks = ports.filter((p) => p.trim() && portExposed(p)).map((p) => t('risk.port', { spec: p.trim() }))
+
+  useEffect(() => {
+    void api.agents().then(setAgents)
+    void api.appInfo().then((i) => setHome(i.home))
+    void api.secretList().then((r) => setSecrets(r.secrets))
+    void api.templates().then(setTemplates)
+  }, [])
+
+  const nameTaken = sandboxes.some((s) => s.name === name)
+  const submit = async () => {
+    setErr('')
+    setBusy(true)
+    const r = await act(
+      'create',
+      t('create.label', { name }),
+      () =>
+        api.create({
+          name: name.trim(),
+          agent,
+          workspace: workspace.trim() || undefined,
+          extraWorkspaces: extra.filter((x) => x.trim()),
+          cpus: cpus ? Number(cpus) : undefined,
+          memory: memory.trim() || undefined,
+          ports: ports.filter((x) => x.trim()),
+          template: template.trim() || undefined
+        }),
+      t('create.ok', { name })
+    )
+    setBusy(false)
+    if (r.ok) {
+      onClose()
+      go({ page: 'detail', name: name.trim() })
+    } else setErr(resultText(r))
+  }
+
+  return (
+    <Dialog
+      title={t('create.title')}
+      icon={<Plus className="size-4 text-accent" />}
+      onClose={busy ? () => {} : onClose}
+      width="max-w-2xl"
+      footer={
+        <>
+          <Button onClick={onClose} disabled={busy}>
+            {t('common.cancel')}
+          </Button>
+          <Button variant="primary" busy={busy} disabled={!name.trim() || nameTaken} onClick={submit}>
+            {busy ? t('create.busy') : t('create.submit')}
+          </Button>
+        </>
+      }
+    >
+      <div className="grid grid-cols-2 gap-4">
+        <div className="col-span-2">
+          <Field label={t('create.name')} hint={nameTaken ? <span className="text-bad">{t('create.nameTaken')}</span> : t('create.nameHint')}>
+            <input autoFocus className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder={t('create.namePlaceholder')} />
+          </Field>
+        </div>
+        <div className="col-span-2">
+          <div className="mb-1 text-[12.5px] font-medium text-fg">{t('create.agent')}</div>
+          <AgentPicker agents={agents.length ? agents : [agent]} value={agent} onChange={setAgent} secrets={secrets} />
+        </div>
+        <div className="col-span-2">
+          <Field label={t('create.workspace')} hint={t('create.workspaceHint')}>
+            <div className="flex gap-1.5">
+              <input
+                className={`${inputCls} font-mono text-[12.5px]`}
+                value={workspace}
+                onChange={(e) => setWorkspace(e.target.value)}
+                placeholder={t('create.workspacePlaceholder')}
+              />
+              <Button icon={<FolderOpen className="size-4" />} onClick={async () => setWorkspace((await api.pickFolder()) ?? workspace)}>
+                {t('create.pick')}
+              </Button>
+            </div>
+          </Field>
+          <RiskNote notes={wsRisks} />
+        </div>
+        <div className="col-span-2">
+          <Field label={t('create.extra')} hint={t('create.extraHint')}>
+            <ListEditor values={extra} onChange={setExtra} placeholder={t('create.extraPlaceholder')} pick />
+          </Field>
+          <RiskNote notes={extraRisks} />
+        </div>
+        <Field label={t('create.cpus')} hint={t('create.cpusHint')}>
+          <input className={inputCls} type="number" min={0} value={cpus} onChange={(e) => setCpus(e.target.value)} placeholder={t('common.auto')} />
+        </Field>
+        <Field label={t('create.memory')} hint={t('create.memoryHint')}>
+          <input className={inputCls} value={memory} onChange={(e) => setMemory(e.target.value)} placeholder={t('common.auto')} />
+        </Field>
+        <div className="col-span-2">
+          <Field label={t('create.ports')} hint={t('create.portsHint')}>
+            <ListEditor values={ports} onChange={setPorts} placeholder="8080:80" />
+          </Field>
+          <RiskNote notes={portRisks} />
+        </div>
+        <div className="col-span-2">
+          <Field label={t('create.template')} hint={t('create.templateHint')}>
+            <input
+              className={`${inputCls} font-mono text-[12.5px]`}
+              list="sbxm-templates"
+              value={template}
+              onChange={(e) => setTemplate(e.target.value)}
+              placeholder={t('create.templatePlaceholder')}
+            />
+            <datalist id="sbxm-templates">
+              {templates.map((t) => (
+                <option key={t} value={t} />
+              ))}
+            </datalist>
+          </Field>
+        </div>
+      </div>
+      {busy && (
+        <div className="mt-4 flex items-center gap-2 text-[13px] text-muted">
+          <Spinner /> {t('create.downloading')}
+        </div>
+      )}
+      {err && (
+        <div className="mt-4">
+          <Callout tone="bad" icon={<TriangleAlert className="size-4 text-bad" />}>
+            <pre className="whitespace-pre-wrap font-mono text-[12px]">{err}</pre>
+          </Callout>
+        </div>
+      )}
+    </Dialog>
+  )
+}
+
+// ---------------------------------------------------------------------------
+
+function TypeToConfirm({ name, value, onChange }: { name: string; value: string; onChange: (v: string) => void }) {
+  const { t } = useI18n()
+  return (
+    <Field label={t('confirm.typeName', { name })}>
+      <input autoFocus className={`${inputCls} font-mono`} value={value} onChange={(e) => onChange(e.target.value)} placeholder={name} spellCheck={false} />
+    </Field>
+  )
+}
+
+function DeleteDialog({ name, onClose }: { name: string; onClose: () => void }) {
+  const { act, go, view } = useStore()
+  const { t } = useI18n()
+  const [typed, setTyped] = useState('')
+  const [busy, setBusy] = useState(false)
+  return (
+    <Dialog
+      title={t('delete.title', { name })}
+      icon={<Trash2 className="size-4 text-bad" />}
+      onClose={busy ? () => {} : onClose}
+      footer={
+        <>
+          <Button onClick={onClose} disabled={busy}>
+            {t('common.cancel')}
+          </Button>
+          <Button
+            variant="danger"
+            busy={busy}
+            disabled={typed !== name}
+            onClick={async () => {
+              setBusy(true)
+              const r = await act(`sb:${name}`, t('delete.label', { name }), () => api.remove(name), t('delete.ok', { name }))
+              setBusy(false)
+              if (r.ok) {
+                onClose()
+                if (view.page === 'detail') go({ page: 'overview' })
+              }
+            }}
+          >
+            {t('delete.submit')}
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-4">
+        <Callout tone="bad" icon={<TriangleAlert className="size-4 text-bad" />}>
+          <Rich text={t('delete.warning')} />
+        </Callout>
+        <TypeToConfirm name={name} value={typed} onChange={setTyped} />
+      </div>
+    </Dialog>
+  )
+}
+
+function RecreateDialog({ name, onClose }: { name: string; onClose: () => void }) {
+  const { act } = useStore()
+  const { t } = useI18n()
+  const [plan, setPlan] = useState<RecreatePlan | null>(null)
+  const [err, setErr] = useState('')
+  const [typed, setTyped] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [cpus, setCpus] = useState('')
+  const [memory, setMemory] = useState('')
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: read the plan once per sandbox; a language switch must not reset the form.
+  useEffect(() => {
+    void api.recreatePlan(name).then((r) => {
+      if (r.ok && r.plan) {
+        setPlan(r.plan)
+        if (r.plan.create.cpus !== undefined) setCpus(String(r.plan.create.cpus))
+        if (r.plan.create.memory) setMemory(r.plan.create.memory)
+      } else setErr(r.error ?? t('recreate.readFailed'))
+    })
+  }, [name])
+
+  const c = plan?.create
+  return (
+    <Dialog
+      title={t('recreate.title', { name })}
+      icon={<RotateCcw className="size-4 text-warn" />}
+      onClose={busy ? () => {} : onClose}
+      width="max-w-2xl"
+      footer={
+        <>
+          <Button onClick={onClose} disabled={busy}>
+            {t('common.cancel')}
+          </Button>
+          <Button
+            variant="danger"
+            busy={busy}
+            disabled={!plan || typed !== name}
+            onClick={async () => {
+              if (!plan) return
+              setBusy(true)
+              const p: RecreatePlan = { ...plan, create: { ...plan.create, cpus: cpus ? Number(cpus) : undefined, memory: memory.trim() || undefined } }
+              const r = await act(`sb:${name}`, t('recreate.label', { name }), () => api.recreate(name, p), t('recreate.ok', { name }))
+              setBusy(false)
+              if (r.ok) onClose()
+              else setErr(resultText(r))
+            }}
+          >
+            {busy ? t('recreate.busy') : t('recreate.submit')}
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-4">
+        <Callout tone="bad" icon={<TriangleAlert className="size-4 text-bad" />}>
+          <Rich text={t('recreate.warning')} />
+        </Callout>
+        {!plan && !err && (
+          <div className="flex items-center gap-2 text-muted">
+            <Spinner /> {t('recreate.reading')}
+          </div>
+        )}
+        {c && (
+          <div className="rounded-lg border border-line bg-surface-2 p-3 text-[13px]">
+            <dl className="grid grid-cols-[130px_1fr] gap-x-3 gap-y-1.5">
+              <dt className="text-muted">{t('create.agent')}</dt>
+              <dd>{agentLabel(c.agent)}</dd>
+              <dt className="text-muted">{t('recreate.workspace')}</dt>
+              <dd className="font-mono text-[12px] break-all">{c.workspace ?? t('recreate.noWorkspace')}</dd>
+              <dt className="text-muted">{t('recreate.extra')}</dt>
+              <dd className="font-mono text-[12px] break-all">{c.extraWorkspaces.join('\n') || '–'}</dd>
+              <dt className="text-muted">{t('create.ports')}</dt>
+              <dd className="font-mono text-[12px]">{c.ports.join(', ') || '–'}</dd>
+              <dt className="text-muted">{t('recreate.rules')}</dt>
+              <dd className="font-mono text-[12px]">{plan!.rules.map((r) => `${r.decision} ${r.resources}`).join('\n') || '–'}</dd>
+            </dl>
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              <Field label={t('recreate.cpus')}>
+                <input className={inputCls} type="number" min={0} value={cpus} onChange={(e) => setCpus(e.target.value)} placeholder={t('common.auto')} />
+              </Field>
+              <Field label={t('recreate.memory')}>
+                <input className={inputCls} value={memory} onChange={(e) => setMemory(e.target.value)} placeholder={t('common.auto')} />
+              </Field>
+            </div>
+          </div>
+        )}
+        {plan?.notes.length ? (
+          <ul className="list-disc space-y-1 pl-5 text-[12.5px] text-muted">
+            {plan.notes.map((n) => (
+              <li key={n}>{n}</li>
+            ))}
+          </ul>
+        ) : null}
+        {err && (
+          <Callout tone="bad" icon={<TriangleAlert className="size-4 text-bad" />}>
+            <pre className="whitespace-pre-wrap font-mono text-[12px]">{err}</pre>
+          </Callout>
+        )}
+        {plan && <TypeToConfirm name={name} value={typed} onChange={setTyped} />}
+      </div>
+    </Dialog>
+  )
+}
+
+function CustomCommandDialog({ name, onClose }: { name: string; onClose: () => void }) {
+  const { openTerminal } = useStore()
+  const { t } = useI18n()
+  const [cmd, setCmd] = useState('')
+  const run = () => {
+    if (!cmd.trim()) return
+    onClose()
+    void openTerminal(name, 'custom', cmd)
+  }
+  return (
+    <Dialog
+      title={t('custom.title', { name })}
+      icon={<SquareTerminal className="size-4 text-accent" />}
+      onClose={onClose}
+      footer={
+        <>
+          <Button onClick={onClose}>{t('common.cancel')}</Button>
+          <Button variant="primary" disabled={!cmd.trim()} onClick={run}>
+            {t('custom.run')}
+          </Button>
+        </>
+      }
+    >
+      <Field label={t('custom.label')} hint={<Rich text={t('custom.hint', { name })} />}>
+        <input
+          autoFocus
+          className={`${inputCls} font-mono`}
+          value={cmd}
+          onChange={(e) => setCmd(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && run()}
+          placeholder="htop"
+          spellCheck={false}
+        />
+      </Field>
+    </Dialog>
+  )
+}
+
+function AgentArgsDialog({ name, agent, onClose }: { name: string; agent: string; onClose: () => void }) {
+  const { openTerminal } = useStore()
+  const { t } = useI18n()
+  const example = agentInfo(agent)?.argsExample
+  const [args, setArgs] = useState('')
+  const run = () => {
+    if (!args.trim()) return
+    onClose()
+    void openTerminal(name, 'agent-args', args)
+  }
+  const hintVars = { agent: agentLabel(agent), name, example: example ?? '' }
+  return (
+    <Dialog
+      title={t('args.title', { name })}
+      icon={<SquareTerminal className="size-4 text-accent" />}
+      onClose={onClose}
+      footer={
+        <>
+          <Button onClick={onClose}>{t('common.cancel')}</Button>
+          <Button variant="primary" disabled={!args.trim()} onClick={run}>
+            {t('args.run')}
+          </Button>
+        </>
+      }
+    >
+      <Field label={t('args.label')} hint={<Rich text={example ? t('args.hint', hintVars) : t('args.hintNoExample', hintVars)} />}>
+        <input
+          autoFocus
+          className={`${inputCls} font-mono`}
+          value={args}
+          onChange={(e) => setArgs(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && run()}
+          placeholder={example ?? '--help'}
+          spellCheck={false}
+        />
+      </Field>
+    </Dialog>
+  )
+}
+
+function OutputDialog({ title, result, onClose }: { title: string; result: CmdResult; onClose: () => void }) {
+  const { t } = useI18n()
+  return (
+    <Dialog
+      title={title}
+      icon={<Stethoscope className="size-4 text-accent" />}
+      onClose={onClose}
+      width="max-w-4xl"
+      footer={<Button onClick={onClose}>{t('common.close')}</Button>}
+    >
+      <div className="mb-2 text-[12px] text-muted">{t('common.exitCode', { code: result.code ?? '–' })}</div>
+      <pre className="selectable max-h-[60vh] overflow-auto rounded-lg bg-[var(--term-bg)] p-3 font-mono text-[12px] leading-relaxed text-[#e6e6e6] whitespace-pre-wrap">
+        {(result.stdout + (result.stderr ? `\n${result.stderr}` : '')).trim() || t('common.noOutput')}
+      </pre>
+    </Dialog>
+  )
+}
+
+function ConfirmDialog({
+  title,
+  body,
+  confirmLabel,
+  danger,
+  typed,
+  onConfirm,
+  onClose
+}: {
+  title: string
+  body: ReactNode
+  confirmLabel: string
+  danger?: boolean
+  typed?: string
+  onConfirm: () => void
+  onClose: () => void
+}) {
+  const [typedText, setTypedText] = useState('')
+  const { t } = useI18n()
+  return (
+    <Dialog
+      title={title}
+      icon={<ShieldAlert className={danger ? 'size-4 text-bad' : 'size-4 text-warn'} />}
+      onClose={onClose}
+      footer={
+        <>
+          <Button onClick={onClose}>{t('common.cancel')}</Button>
+          <Button
+            variant={danger ? 'danger' : 'primary'}
+            disabled={!!typed && typedText !== typed}
+            onClick={() => {
+              onClose()
+              onConfirm()
+            }}
+          >
+            {confirmLabel}
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-4">
+        {body}
+        {typed && <TypeToConfirm name={typed} value={typedText} onChange={setTypedText} />}
+      </div>
+    </Dialog>
+  )
+}

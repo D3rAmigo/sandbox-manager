@@ -1,0 +1,67 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+- Agent picker with notes for every sbx agent (Codex, Copilot, Cursor, Devin, Docker Agent, Droid,
+  Kiro, OpenCode, Shell): maker, models, required access and whether it is stored.
+- Access page for `sbx secret`: store, replace and remove keys (global or per sandbox), OpenAI sign-in.
+- "Start agent with options" passes arguments to the agent, for example `--model`.
+- Status menu in the title bar: Docker sign-in, sbx version and daemon, and sbx updates from
+  winget with an "Update" button; sign-in is checked again when the window gets focus.
+- The status menu also shows new releases of the app itself (GitHub), with a link to the release
+  page; can be switched off in the settings.
+- Release workflow (draft release with SHA256 checksums, optional code signing), Dependabot.
+- Warnings for risky workspaces (drive, user folder, system or credential folders) and for ports
+  published on all network interfaces.
+- Guide step "Agents & access"; recreate warns about access stored for that sandbox.
+
+### Fixed
+- The agent list is no longer stuck on a fallback when sbx was installed after the app started.
+- A slow background refresh can no longer overwrite newer sandbox data.
+- Errors thrown by an action now show a message instead of failing silently.
+- Late output of closed terminal tabs is dropped instead of kept in memory.
+
+### Security
+- Test switches (`SBXM_*`) are ignored by the installed app; `sbx` is no longer looked up in
+  relative `PATH` entries.
+- Network and device paths are refused before they are touched.
+- Electron fuses, no remote debugging, developer tools or app menu in the installed app; all
+  permissions except the clipboard are refused; no webviews, new windows or redirects.
+- Stricter Content Security Policy and one link check for buttons, window requests and terminal
+  links (https, or http to a local port, without credentials).
+- `sbx secret ls` output no longer appears in the activity log.
+- The UI is served from a private `app://` origin; the `file://` fuse is off.
+- CI fails on known vulnerabilities in shipped dependencies.
+
+Note: language, theme and guide progress are stored per origin, so they are asked again once after
+this update.
+
+### Changed
+- A second start focuses the running window instead of opening another one.
+- The built app's Content Security Policy allows no network connections from the UI.
+- Dialogs and terminal tabs are announced correctly to screen readers; longer active-page marker.
+
+## [1.1.0] - 2026-12-12
+
+### Added
+- Setup guide: installs Docker Sandboxes, signs in, sets the network policy and tours the app.
+  Opens on first start; available from the sidebar and Settings.
+- English and German user interface, following the Windows language and switchable in Settings.
+- Settings page: language, theme, guide, Docker Sandboxes path and version, license, third-party notices.
+- Installer page "Docker Sandboxes" in English and German; the installer language follows Windows.
+- MIT license, third-party notices, tests (Vitest), linting (Biome) and a CI workflow.
+
+### Changed
+- Portable executable renamed to `SandboxManager-<version>-portable.exe`; app id `dev.sandboxmanager.app`.
+- Test-only environment variables `SBXM_DIAG_FILE` and `SBXM_WINGET_PATH` now require `SBXM_TEST_HOOKS=1`.
+
+## [1.0.0] - 2026-12-12
+
+### Added
+- First version: overview, terminals, lifecycle, recreate, network rules, ports, approvals, policy
+  log, activity log, setup checklist and installer step for Docker Sandboxes.
