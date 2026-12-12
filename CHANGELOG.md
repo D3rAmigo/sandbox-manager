@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-12
+
 ### Added
 - Agent picker with notes for every sbx agent (Codex, Copilot, Cursor, Devin, Docker Agent, Droid,
   Kiro, OpenCode, Shell): maker, models, required access and whether it is stored.
@@ -65,3 +67,6 @@ this update.
 ### Added
 - First version: overview, terminals, lifecycle, recreate, network rules, ports, approvals, policy
   log, activity log, setup checklist and installer step for Docker Sandboxes.
+
+[Unreleased]: https://github.com/D3rAmigo/sandbox-manager/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v1.2.0
