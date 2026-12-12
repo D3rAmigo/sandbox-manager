@@ -43,8 +43,10 @@ open agent and shell terminals, and manage network rules, ports and approvals, w
   and Linux; the update runs visibly in a terminal tab with winget, Homebrew or apt).
 - **Warnings** before mounting a whole drive, the user folder, system folders or folders such as
   `.ssh`, and before publishing a port on all network interfaces.
-- **App updates**: a new release on GitHub shows up in the status menu with a link to it (can be
-  switched off in the settings; nothing is downloaded automatically).
+- **App updates**: a new release on GitHub shows up in the status menu. The Windows installer and the
+  Linux deb install it on a click ("Install update": download, checksum check, install, restart);
+  the portable exe and macOS get a link to the release page. Nothing is downloaded before you click;
+  the check can be switched off in the settings.
 - **Hardened** Electron setup; see [SECURITY.md](SECURITY.md) for the security model.
 - **New sandbox** dialog: name, agent, workspace folder, extra workspaces (read-only or with a target
   path), CPUs, memory, ports and an optional template.

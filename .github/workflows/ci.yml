@@ -48,6 +48,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - name: Update files
+        shell: bash
+        # The app's own updater reads latest*.yml from the release; make sure every system writes its file.
+        run: ls dist/*.yml && case "$RUNNER_OS" in Windows) test -f dist/latest.yml ;; Linux) ls dist/latest-linux*.yml ;; esac
       - name: Start test (Linux)
         if: runner.os == 'Linux'
         run: |

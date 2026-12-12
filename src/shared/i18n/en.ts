@@ -567,6 +567,20 @@ export const en: Record<keyof typeof de, string> = {
   'status.appAvailable': 'Version {latest} of the app is out (installed: {current}).',
   'status.appDownload': 'Open download page',
   'status.appCurrent': 'Version {current}, up to date.',
+  'status.appManual': 'This copy does not update itself: get the new version from the download page.',
+  'update.notSupported': 'This copy of the app cannot update itself.',
+  'update.busy': 'An update is already being installed.',
+  'update.none': 'No newer version for this system was found.',
+  'update.testMode': 'Test mode: nothing was installed.',
+  'status.appInstall': 'Install update',
+  'status.appInstallHint':
+    'Downloads the update from GitHub, checks its checksum, installs it and restarts the app. Open terminal tabs are closed; sandboxes keep running.',
+  'status.appInstallHint@linux':
+    'Downloads the update from GitHub, checks its checksum and installs the package; Ubuntu asks for your password for that. Then the app restarts. Open terminal tabs are closed; sandboxes keep running.',
+  'status.appDownloading': 'Downloading … {percent} %',
+  'status.appInstalling': 'Installing, the app restarts in a moment …',
+  'status.appWhatsNew': 'What’s new',
+  'status.appManual@mac': 'On a Mac you install updates yourself: download the DMG and replace the app in Applications.',
   'settings.appUpdates': 'App updates',
   'settings.appUpdatesHint': 'Check GitHub twice a day for a new version of the app. Only public release data is fetched; nothing is downloaded.',
 

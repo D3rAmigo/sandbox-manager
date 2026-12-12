@@ -64,7 +64,11 @@ agreements stay with the user. The app offers it only when that package manager 
 
 **Updates of the app.** If enabled in the settings (default), the main process reads the public
 metadata of the latest GitHub release of the repository named in `package.json`, without cookies or
-tokens, and shows a link to the release page. The app never downloads or starts an installer.
+tokens, and shows it in the status menu. Only when the user clicks "Install update" (Windows
+installer, Linux deb) does electron-updater download the package from that release, check it
+against the SHA-512 in the release's `latest.yml`, install it (silently on Windows, with a pkexec
+password prompt on Linux) and restart. Nothing is downloaded or installed in the background, and
+prereleases and downgrades are refused. The portable exe and macOS only get a link.
 
 **Supply chain.** CI fails when a shipped dependency has a known vulnerability
 (`npm audit --omit=dev`); Dependabot proposes updates weekly; releases come with `SHA256SUMS.txt`.
@@ -73,6 +77,10 @@ tokens, and shows a link to the release page. The app never downloads or starts 
 
 - Releases are only signed when a certificate is configured (see CONTRIBUTING.md); without one,
   Windows SmartScreen warns on first start. Organizations should sign with their own certificate.
+- The app update is only as trustworthy as the GitHub account and its release workflow: the
+  checksum in `latest.yml` comes from the same release. Once the Windows build is signed, set
+  `win.publisherName` so the updater also refuses installers without that publisher's signature.
+  Protect the publishing account with two-factor authentication.
 - The macOS app is signed ad hoc, not with an Apple Developer ID, and not notarized: Gatekeeper
   asks before the first start, and the signature does not name a publisher. Linux packages are
   not signed; check them against `SHA256SUMS.txt`.

@@ -190,10 +190,18 @@ export interface AppUpdateInfo {
   state: 'current' | 'available' | 'unknown' | 'off'
   current: string
   latest?: string
-  /** Release page on github.com; opened in the browser, never downloaded by the app. */
+  /** Release page on github.com, opened in the browser. */
   url?: string
   checkedAt: string
   error?: string
+  /** This copy can download and install the update itself (Windows installer, Linux deb). */
+  canInstall?: boolean
+}
+
+/** Progress of an app update the user started. */
+export interface AppUpdateProgress {
+  phase: 'download' | 'install'
+  percent: number
 }
 
 /**
@@ -227,6 +235,9 @@ export interface SbxmApi {
   setupCheck(): Promise<SetupState>
   updateCheck(): Promise<UpdateInfo>
   appUpdateCheck(): Promise<AppUpdateInfo>
+  /** Downloads and installs the app update, then restarts. Only after the user clicked. */
+  appUpdateInstall(): Promise<{ ok: boolean; error?: string }>
+  onAppUpdateProgress(cb: (p: AppUpdateProgress) => void): () => void
   policyInit(mode: PolicyMode): Promise<CmdResult>
   openExternal(url: string): void
   setLanguage(lang: 'de' | 'en'): void

@@ -573,6 +573,20 @@ export const de = {
   'status.appAvailable': 'Version {latest} der App ist erschienen (installiert: {current}).',
   'status.appDownload': 'Download-Seite öffnen',
   'status.appCurrent': 'Version {current}, aktuell.',
+  'status.appManual': 'Diese Kopie aktualisiert sich nicht selbst: Lade die neue Version von der Download-Seite.',
+  'update.notSupported': 'Diese Kopie der App kann sich nicht selbst aktualisieren.',
+  'update.busy': 'Ein Update wird bereits installiert.',
+  'update.none': 'Für dieses System wurde keine neuere Version gefunden.',
+  'update.testMode': 'Testmodus: Es wurde nichts installiert.',
+  'status.appInstall': 'Update installieren',
+  'status.appInstallHint':
+    'Lädt das Update von GitHub, prüft seine Prüfsumme, installiert es und startet die App neu. Offene Terminal-Tabs werden dabei geschlossen; Sandboxes laufen weiter.',
+  'status.appInstallHint@linux':
+    'Lädt das Update von GitHub, prüft seine Prüfsumme und installiert das Paket; dafür fragt Ubuntu nach deinem Passwort. Danach startet die App neu. Offene Terminal-Tabs werden geschlossen; Sandboxes laufen weiter.',
+  'status.appDownloading': 'Wird heruntergeladen … {percent} %',
+  'status.appInstalling': 'Wird installiert, die App startet gleich neu …',
+  'status.appWhatsNew': 'Was ist neu',
+  'status.appManual@mac': 'Auf dem Mac installierst du Updates selbst: die DMG laden und die App in „Programme“ ersetzen.',
   'settings.appUpdates': 'App-Updates',
   'settings.appUpdatesHint':
     'Zweimal am Tag bei GitHub nachsehen, ob es eine neue Version der App gibt. Dabei werden nur öffentliche Release-Daten abgerufen; heruntergeladen wird nichts.',

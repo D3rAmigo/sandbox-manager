@@ -1,3 +1,4 @@
+import type { AppUpdateProgress } from '@shared/types'
 import { AppWindow, Boxes, Download, RefreshCw, UserRound } from 'lucide-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { useI18n } from '../i18n'
@@ -30,6 +31,19 @@ export function StatusMenu() {
   const { health, setup, setupChecking, checkSetup, update, updateChecking, checkUpdate, appUpdate, openTerminal, act, refresh } = useStore()
   const { t, lang } = useI18n()
   const [open, setOpen] = useState(false)
+  // App update the user started: progress while it downloads, an error if it failed.
+  const [installing, setInstalling] = useState<AppUpdateProgress | null>(null)
+  const [installError, setInstallError] = useState('')
+  useEffect(() => api.onAppUpdateProgress(setInstalling), [])
+  const installUpdate = async () => {
+    setInstallError('')
+    setInstalling({ phase: 'download', percent: 0 })
+    const r = await api.appUpdateInstall()
+    if (!r.ok) {
+      setInstalling(null)
+      setInstallError(r.error ?? t('status.unknown'))
+    }
+  }
   const box = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -166,14 +180,47 @@ export function StatusMenu() {
                 {appUpdate.state === 'available' ? (
                   <>
                     <p>{t('status.appAvailable', { latest: appUpdate.latest ?? '?', current: appUpdate.current })}</p>
-                    {appUpdate.url && (
-                      <button
-                        type="button"
-                        className={cx(small, 'border-accent bg-accent text-white hover:bg-accent/90')}
-                        onClick={() => api.openExternal(appUpdate.url ?? '')}
-                      >
-                        {t('status.appDownload')}
-                      </button>
+                    {appUpdate.canInstall ? (
+                      installing ? (
+                        <div className="space-y-1.5" role="status">
+                          <p>{installing.phase === 'install' ? t('status.appInstalling') : t('status.appDownloading', { percent: installing.percent })}</p>
+                          <div className="h-1.5 overflow-hidden rounded-full bg-surface-3">
+                            <div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${installing.percent}%` }} />
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          <p>{t('status.appInstallHint')}</p>
+                          {installError && <p className="text-bad">{installError}</p>}
+                          <div className="flex gap-2">
+                            <button
+                              type="button"
+                              className={cx(small, 'border-accent bg-accent text-white hover:bg-accent/90')}
+                              onClick={() => void installUpdate()}
+                            >
+                              {t('status.appInstall')}
+                            </button>
+                            {appUpdate.url && (
+                              <button type="button" className={small} onClick={() => api.openExternal(appUpdate.url ?? '')}>
+                                {t('status.appWhatsNew')}
+                              </button>
+                            )}
+                          </div>
+                        </>
+                      )
+                    ) : (
+                      <>
+                        <p>{t('status.appManual')}</p>
+                        {appUpdate.url && (
+                          <button
+                            type="button"
+                            className={cx(small, 'border-accent bg-accent text-white hover:bg-accent/90')}
+                            onClick={() => api.openExternal(appUpdate.url ?? '')}
+                          >
+                            {t('status.appDownload')}
+                          </button>
+                        )}
+                      </>
                     )}
                   </>
                 ) : (

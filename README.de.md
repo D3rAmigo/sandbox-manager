@@ -35,8 +35,10 @@ löschen, Agent- und Shell-Terminals öffnen, Netzwerkregeln, Ports und Approval
   das Update läuft sichtbar im Terminal-Tab mit winget, Homebrew oder apt).
 - **Warnungen** vor dem Einbinden ganzer Laufwerke, des Benutzerordners, von Systemordnern oder
   Ordnern wie `.ssh` und vor Port-Freigaben ins ganze Netzwerk.
-- **App-Updates**: Eine neue Version auf GitHub erscheint im Statusmenü mit Link zur Download-Seite
-  (abschaltbar in den Einstellungen; heruntergeladen wird nichts automatisch).
+- **App-Updates**: Eine neue Version auf GitHub erscheint im Statusmenü. Windows-Installer und
+  Linux-Paket installieren sie per Klick („Update installieren“: laden, Prüfsumme prüfen, installieren,
+  neu starten); die portable EXE und der Mac bekommen einen Link zur Download-Seite. Vor dem Klick
+  wird nichts heruntergeladen; die Prüfung lässt sich in den Einstellungen abschalten.
 - **Gehärtetes** Electron-Setup; das Sicherheitsmodell steht in [SECURITY.md](SECURITY.md).
 - **Lebenszyklus**: Starten, Stoppen, Löschen (Name zur Bestätigung eintippen), Neu erstellen.
 - **Netzwerk**: VM- und globale Regeln, Port-Freigaben, offene Approvals, Policy-Log.

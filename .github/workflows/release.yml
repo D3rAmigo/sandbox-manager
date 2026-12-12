@@ -14,10 +14,11 @@ jobs:
     strategy:
       matrix:
         include:
-          - { os: windows-latest, name: windows, files: 'dist/*.exe' }
+          # latest*.yml and the blockmap are what the app's own updater reads (Windows installer, Linux deb).
+          - { os: windows-latest, name: windows, files: "dist/*.exe\ndist/*.exe.blockmap\ndist/latest.yml" }
           - { os: macos-latest, name: macos-arm64, files: "dist/*.dmg\ndist/*.zip" }
-          - { os: ubuntu-24.04, name: linux-x64, files: 'dist/*.deb' }
-          - { os: ubuntu-24.04-arm, name: linux-arm64, files: 'dist/*.deb' }
+          - { os: ubuntu-24.04, name: linux-x64, files: "dist/*.deb\ndist/latest-linux*.yml" }
+          - { os: ubuntu-24.04-arm, name: linux-arm64, files: "dist/*.deb\ndist/latest-linux*.yml" }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7

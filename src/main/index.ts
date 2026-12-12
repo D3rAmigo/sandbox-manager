@@ -6,7 +6,7 @@ import { hostOf, type Lang, resolveLang, setHost } from '@shared/i18n'
 import { externalUrlAllowed } from '@shared/security'
 import type { AppInfo } from '@shared/types'
 import { app, BrowserWindow, dialog, type IpcMainInvokeEvent, ipcMain, Menu, protocol, session, shell } from 'electron'
-import { appUpdateCheck, latestSbxRelease } from './appUpdate'
+import { appUpdateCheck, installAppUpdate, latestSbxRelease } from './appUpdate'
 import { setMainLang } from './i18n'
 import { PtyManager } from './pty'
 import { allowTestHooks, SbxService } from './sbx'
@@ -169,6 +169,13 @@ function registerIpc(): void {
   handle('sbx:setupCheck', () => sbx.setupCheck())
   handle('sbx:updateCheck', () => sbx.updateCheck(latestSbxRelease))
   handle('app:updateCheck', () => appUpdateCheck(!app.isPackaged && process.env.SBXM_TEST_HOOKS === '1'))
+  handle('app:updateInstall', () =>
+    installAppUpdate(
+      !app.isPackaged && process.env.SBXM_TEST_HOOKS === '1',
+      (p) => send('app:updateProgress', p),
+      () => ptys?.closeAll()
+    )
+  )
   handle('policy:init', (mode: unknown) => sbx.policyInit(mode))
   handle('sbx:agents', () => sbx.agents())
   handle('sbx:templates', () => sbx.templates())
