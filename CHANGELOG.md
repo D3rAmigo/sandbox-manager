@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-12
+
 ### Added
 - "Install update" in the status menu: the Windows installer and the Linux deb download a new
   release, check it and install it on a click, then restart (electron-updater). The portable exe and
@@ -91,6 +93,7 @@ this update.
 - First version: overview, terminals, lifecycle, recreate, network rules, ports, approvals, policy
   log, activity log, setup checklist and installer step for Docker Sandboxes.
 
-[Unreleased]: https://github.com/D3rAmigo/sandbox-manager/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/D3rAmigo/sandbox-manager/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v1.4.0
 [1.3.0]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v1.3.0
 [1.2.0]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v1.2.0
