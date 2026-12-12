@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sandbox Manager – desktop app for Docker Sandboxes (sbx)</title>
+  <meta name="description" content="Free, open-source desktop app for Docker Sandboxes (sbx) on Windows, macOS and Linux. Create and manage sandboxes for AI coding agents like Claude Code, Codex and Copilot, open agent terminals, store access keys and control network rules – without typing sbx commands.">
+  <link rel="canonical" href="https://d3ramigo.github.io/sandbox-manager/">
+  <link rel="icon" type="image/png" href="icon.png">
+  <meta name="theme-color" content="#1c1c1f">
+  <!-- Google Search Console: paste the verification tag here, e.g.
+       <meta name="google-site-verification" content="…"> -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Sandbox Manager – desktop app for Docker Sandboxes">
+  <meta property="og:description" content="Manage Docker Sandboxes (sbx) for AI coding agents on Windows, macOS and Linux. Free and open source.">
+  <meta property="og:url" content="https://d3ramigo.github.io/sandbox-manager/">
+  <meta property="og:image" content="https://d3ramigo.github.io/sandbox-manager/images/overview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Sandbox Manager",
+    "description": "Desktop app for Docker Sandboxes (sbx): sandboxes for AI coding agents, agent terminals, access keys and network rules.",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Windows 11, macOS 14+ (Apple silicon), Ubuntu 24.04+",
+    "license": "https://opensource.org/licenses/MIT",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "downloadUrl": "https://github.com/D3rAmigo/sandbox-manager/releases/latest",
+    "codeRepository": "https://github.com/D3rAmigo/sandbox-manager",
+    "screenshot": "https://d3ramigo.github.io/sandbox-manager/images/overview.png"
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #161618; --surface: #1f1f23; --surface-2: #26262b; --line: #34343a;
+      --fg: #ececef; --muted: #a1a1aa; --accent: #38bdf8; --accent-ink: #04111a; --ok: #4ade80;
+    }
+    * { box-sizing: border-box; }
+    html { color-scheme: dark; }
+    body {
+      margin: 0; background: var(--bg); color: var(--fg);
+      font: 16px/1.6 "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+    }
+    a { color: var(--accent); }
+    code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: .92em; background: var(--surface-2); padding: .1em .35em; border-radius: 4px; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    header { border-bottom: 1px solid var(--line); }
+    header .wrap { display: flex; align-items: center; gap: 12px; height: 60px; }
+    header img { width: 28px; height: 28px; }
+    header strong { font-size: 17px; }
+    header nav { margin-left: auto; display: flex; gap: 20px; font-size: 14px; }
+    header nav a { color: var(--muted); text-decoration: none; }
+    header nav a:hover { color: var(--fg); }
+    .hero { padding: 72px 0 40px; text-align: center; }
+    .hero h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.15; margin: 0 0 16px; letter-spacing: -.02em; }
+    .hero p { color: var(--muted); font-size: 19px; max-width: 720px; margin: 0 auto 28px; }
+    .buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; border-radius: 8px; font-weight: 600; text-decoration: none; border: 1px solid var(--line); color: var(--fg); background: var(--surface); }
+    .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .btn:hover { filter: brightness(1.1); }
+    .platforms { margin-top: 14px; color: var(--muted); font-size: 14px; }
+    .shot { margin: 40px auto 0; border-radius: 12px; border: 1px solid var(--line); overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+    .shot img { display: block; width: 100%; height: auto; }
+    section { padding: 64px 0; border-top: 1px solid var(--line); }
+    h2 { font-size: 28px; margin: 0 0 8px; letter-spacing: -.01em; }
+    .lead { color: var(--muted); margin: 0 0 32px; max-width: 760px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+    .card h3 { margin: 0 0 6px; font-size: 16px; }
+    .card p { margin: 0; color: var(--muted); font-size: 15px; }
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; margin-top: 48px; }
+    .split.flip > :first-child { order: 2; }
+    .split img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); }
+    .split h3 { font-size: 22px; margin: 0 0 8px; }
+    .split p { color: var(--muted); margin: 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+    .note { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; padding: 14px 18px; color: var(--muted); font-size: 15px; margin-top: 24px; }
+    footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--muted); font-size: 14px; }
+    @media (max-width: 760px) { .split, .split.flip { grid-template-columns: 1fr; } .split.flip > :first-child { order: 0; } header nav { display: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <img src="icon.png" alt="" width="28" height="28">
+      <strong>Sandbox Manager</strong>
+      <nav>
+        <a href="#features">Features</a>
+        <a href="#download">Download</a>
+        <a href="#security">Security</a>
+        <a href="https://github.com/D3rAmigo/sandbox-manager">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap hero">
+      <h1>A desktop app for Docker Sandboxes</h1>
+      <p>Run AI coding agents like Claude Code, Codex or Copilot in isolated microVMs – and manage them with a few clicks instead of <code>sbx</code> commands. Free and open source.</p>
+      <div class="buttons">
+        <a class="btn primary" href="https://github.com/D3rAmigo/sandbox-manager/releases/latest">Download</a>
+        <a class="btn" href="https://github.com/D3rAmigo/sandbox-manager">Source on GitHub</a>
+      </div>
+      <div class="platforms">Windows 11 · macOS 14+ (Apple silicon) · Ubuntu 24.04+ (x64, arm64)</div>
+      <div class="shot"><img src="images/overview.png" width="1400" height="886" alt="Sandbox Manager showing four sandboxes with their agents, status and workspaces"></div>
+    </div>
+
+    <section id="features">
+      <div class="wrap">
+        <h2>Everything sbx does, in one window</h2>
+        <p class="lead">Sandbox Manager is a front end for <a href="https://docs.docker.com/ai/sandboxes/">Docker Sandboxes</a> (<code>sbx</code>). Every button runs an <code>sbx</code> command you could also type yourself, and the activity log shows each one.</p>
+        <div class="grid">
+          <div class="card"><h3>Setup guide</h3><p>Installs Docker Sandboxes, signs you in to Docker and sets a network policy, checking each step live.</p></div>
+          <div class="card"><h3>All agents</h3><p>Claude Code, Codex, GitHub Copilot, Cursor, Devin, Docker Agent, Droid, Kiro, OpenCode or a plain shell.</p></div>
+          <div class="card"><h3>Terminals</h3><p>As many agent and shell tabs as you like. Closing a tab never stops the sandbox.</p></div>
+          <div class="card"><h3>Access keys</h3><p>Store API keys for all sandboxes or one. They go to sbx on stdin and are never shown or logged.</p></div>
+          <div class="card"><h3>Network rules</h3><p>Allow or deny hosts per sandbox or globally, answer approvals, publish ports, read the policy log.</p></div>
+          <div class="card"><h3>Safe defaults</h3><p>Warnings before mounting your home folder, system folders or <code>.ssh</code>, or opening a port to the network.</p></div>
+        </div>
+
+        <div class="split">
+          <div><img src="images/create.png" width="1400" height="886" alt="New sandbox dialog with the agent picker" loading="lazy"></div>
+          <div><h3>New sandbox in seconds</h3><p>Pick a name, an agent and a project folder. The dialog explains each agent, which access it needs and whether that access is already stored. Extra read-only folders, CPUs, memory and ports are optional.</p></div>
+        </div>
+        <div class="split flip">
+          <div><img src="images/terminal.png" width="1400" height="886" alt="Terminal tab with a shell inside a sandbox" loading="lazy"></div>
+          <div><h3>Agents and shells in tabs</h3><p>Start or continue the agent, open bash (also as root) or run a single command. Links in the terminal open in your browser.</p></div>
+        </div>
+        <div class="split">
+          <div><img src="images/network.png" width="1400" height="886" alt="Network page with a pending approval, sandbox rules and global rules" loading="lazy"></div>
+          <div><h3>See and control network access</h3><p>Pending approvals, rules per sandbox and global rules in one place. Global changes need an extra confirmation.</p></div>
+        </div>
+        <div class="split flip">
+          <div><img src="images/status.png" width="1400" height="886" alt="Status menu with Docker sign-in, sbx version and updates" loading="lazy"></div>
+          <div><h3>Status and updates at a glance</h3><p>Docker sign-in, sbx version and daemon, and updates of Docker Sandboxes and the app itself. The Windows installer and the Linux package update on a click.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="download">
+      <div class="wrap">
+        <h2>Download</h2>
+        <p class="lead">Get the files for your system from the <a href="https://github.com/D3rAmigo/sandbox-manager/releases/latest">latest release</a>. The app needs Docker Sandboxes, which it can install for you on Windows and macOS.</p>
+        <table>
+          <thead><tr><th>System</th><th>File</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>Windows 11 (x64)</td><td><code>SandboxManager-Setup-&lt;version&gt;.exe</code><br><code>SandboxManager-&lt;version&gt;-portable.exe</code></td><td>Installer per user, no admin rights; or portable. Not code-signed yet: SmartScreen asks once.</td></tr>
+            <tr><td>macOS 14+ (Apple silicon)</td><td><code>SandboxManager-&lt;version&gt;-mac-arm64.dmg</code></td><td>Not notarized: allow it once under System Settings → Privacy &amp; Security.</td></tr>
+            <tr><td>Ubuntu 24.04+ (x64, arm64)</td><td><code>SandboxManager-&lt;version&gt;-linux-&lt;arch&gt;.deb</code></td><td><code>sudo apt install ./SandboxManager-….deb</code></td></tr>
+          </tbody>
+        </table>
+        <div class="note">Every release lists SHA-256 checksums in <code>SHA256SUMS.txt</code>.</div>
+      </div>
+    </section>
+
+    <section id="security">
+      <div class="wrap">
+        <h2>Security</h2>
+        <p class="lead">The app runs only <code>sbx</code> (and the package manager that installs it), always with an argument list, never through a shell. Its window is locked down: no Node.js in the page, a strict content security policy, no navigation, no remote debugging in installed builds, Electron fuses set. Details are in <a href="https://github.com/D3rAmigo/sandbox-manager/blob/main/SECURITY.md">SECURITY.md</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p><strong>Not affiliated with Docker, Inc.</strong> Sandbox Manager is an independent open-source project (MIT license). “Docker” and “Docker Sandboxes” are trademarks of Docker, Inc. and are used here only to say which software this app works with.</p>
+      <p><a href="https://github.com/D3rAmigo/sandbox-manager">GitHub</a> · <a href="https://github.com/D3rAmigo/sandbox-manager/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/D3rAmigo/sandbox-manager/issues">Report a problem</a></p>
+    </div>
+  </footer>
+</body>
+</html>
