@@ -42,4 +42,19 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create $env:GITHUB_REF_NAME dist/*.exe dist/SHA256SUMS.txt --draft --title "Sandbox Manager $env:GITHUB_REF_NAME" --notes "See CHANGELOG.md."
+          # Release notes: this version's section of CHANGELOG.md, plus how to check the downloads.
+          $v = $env:GITHUB_REF_NAME.TrimStart('v')
+          $lines = @(Get-Content CHANGELOG.md -Encoding utf8)
+          $start = [Array]::FindIndex($lines, [Predicate[string]]{ param($l) $l.StartsWith("## [$v]") })
+          if ($start -lt 0) { throw "No CHANGELOG.md section for $v" }
+          $end = [Array]::FindIndex($lines, $start + 1, [Predicate[string]]{ param($l) $l.StartsWith('## ') })
+          if ($end -lt 0) { $end = $lines.Length }
+          $body = $lines[($start + 1)..($end - 1)] | Where-Object { $_ -notmatch '^\[.+\]: ' }
+          $extra = @(
+            '',
+            '**Not affiliated with Docker, Inc.** Requires Docker Sandboxes (sbx) on Windows; the setup guide installs it with winget.',
+            '',
+            'Check a download in PowerShell: (Get-FileHash <file> -Algorithm SHA256).Hash must match SHA256SUMS.txt.'
+          )
+          (@($body) + $extra) -join "`n" | Set-Content release-notes.md -Encoding utf8
+          gh release create $env:GITHUB_REF_NAME dist/*.exe dist/SHA256SUMS.txt --draft --title "Sandbox Manager $env:GITHUB_REF_NAME" --notes-file release-notes.md
