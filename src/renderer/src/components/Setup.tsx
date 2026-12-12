@@ -58,18 +58,21 @@ export function InstallActions({ onLeave }: { onLeave?: () => void }) {
       <Button size="sm" variant="subtle" icon={<BookOpen className="size-3.5" />} onClick={() => api.openExternal(SBX_DOCS)}>
         {t('setup.docs')}
       </Button>
-      <Button
-        size="sm"
-        variant="primary"
-        disabled={!installer}
-        icon={<Download className="size-3.5" />}
-        onClick={() => {
-          onLeave?.()
-          void openTerminal('', 'install-sbx')
-        }}
-      >
-        {t('setup.install')}
-      </Button>
+      {/* Linux has no install the app runs for you (it needs sudo and Docker's setup script). */}
+      {api.platform !== 'linux' && (
+        <Button
+          size="sm"
+          variant="primary"
+          disabled={!installer}
+          icon={<Download className="size-3.5" />}
+          onClick={() => {
+            onLeave?.()
+            void openTerminal('', 'install-sbx')
+          }}
+        >
+          {t('setup.install')}
+        </Button>
+      )}
     </>
   )
 }
