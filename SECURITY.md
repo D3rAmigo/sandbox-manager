@@ -71,7 +71,10 @@ password prompt on Linux) and restart. Nothing is downloaded or installed in the
 prereleases and downgrades are refused. The portable exe and macOS only get a link.
 
 **Supply chain.** CI fails when a shipped dependency has a known vulnerability
-(`npm audit --omit=dev`); Dependabot proposes updates weekly; releases come with `SHA256SUMS.txt`.
+(`npm audit --omit=dev`); Dependabot proposes updates weekly and raises security alerts; releases
+come with `SHA256SUMS.txt`. The repository protects `main` against deletion and force pushes,
+protects release tags (`v*`) against deletion and moving, uses immutable releases (published
+files cannot be replaced) and lets workflows use only GitHub's own actions.
 
 ### Known gaps
 
