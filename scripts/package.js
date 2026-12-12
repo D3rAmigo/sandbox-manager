@@ -18,5 +18,9 @@ if (fetched.status !== 0) process.exit(fetched.status ?? 1)
 
 const targets = process.argv.slice(2)
 const cli = path.join(root, 'node_modules', 'electron-builder', 'cli.js')
-const r = spawnSync(process.execPath, [cli, '--win', ...(targets.length ? targets : ['portable', 'nsis']), '--publish', 'never'], { cwd: root, env, stdio: 'inherit' })
+const r = spawnSync(process.execPath, [cli, '--win', ...(targets.length ? targets : ['portable', 'nsis']), '--publish', 'never'], {
+  cwd: root,
+  env,
+  stdio: 'inherit'
+})
 process.exit(r.status ?? 1)
