@@ -11,8 +11,8 @@ All notable changes to this project are documented here. The format follows
 ### Added
 - "Install update" in the status menu: the Windows installer and the Linux deb download a new
   release, check it and install it on a click, then restart (electron-updater). The portable exe and
-  macOS keep the link to the release page. Works from the next release on: 1.3.0 and older only show
-  the link.
+  macOS keep the link to the release page. 1.3.0 and older do not have this yet: install 1.4.0 from
+  the release page once, later versions then install from the app.
 
 ## [1.3.0] - 2026-12-12
 
