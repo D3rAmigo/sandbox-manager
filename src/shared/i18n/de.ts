@@ -426,6 +426,7 @@ export const de = {
   'sbx.timeout': 'Zeitüberschreitung',
   'sbx.notJson': 'Antwort von sbx war kein JSON',
   'sbx.missingDetail': 'sbx.exe wurde weder im PATH noch am Standardort gefunden.',
+  'sbx.noRelease': 'Keine Release-Daten von Docker (GitHub docker/sbx-releases).',
   'sbx.unknownError': 'unbekannter Fehler',
   'sbx.daemonState': 'Daemon-Status: {state}',
   'sbx.unknown': 'unbekannt',
@@ -574,5 +575,39 @@ export const de = {
   'status.appCurrent': 'Version {current}, aktuell.',
   'settings.appUpdates': 'App-Updates',
   'settings.appUpdatesHint':
-    'Zweimal am Tag bei GitHub nachsehen, ob es eine neue Version der App gibt. Dabei werden nur öffentliche Release-Daten abgerufen; heruntergeladen wird nichts.'
+    'Zweimal am Tag bei GitHub nachsehen, ob es eine neue Version der App gibt. Dabei werden nur öffentliche Release-Daten abgerufen; heruntergeladen wird nichts.',
+
+  // macOS and Linux: "key@mac" / "key@linux" replace "key" there (see translate).
+  'create.workspacePlaceholder@mac': '/Users/…/projekt',
+  'create.workspacePlaceholder@linux': '/home/…/projekt',
+  'create.extraPlaceholder@mac': '/Users/…/docs',
+  'create.extraPlaceholder@linux': '/home/…/docs',
+  'setup.installHint@mac':
+    'Installiert über Homebrew (`brew install docker/tap/sbx`) in einem Terminal-Tab, so wie Docker es beschreibt. Danach prüft die App automatisch weiter.',
+  'setup.installHint@linux':
+    'Unter Linux (unterstützt: Ubuntu 24.04 oder neuer) installierst du Docker Sandboxes selbst im Terminal: `curl -fsSL https://get.docker.com | sudo REPO_ONLY=1 sh`, danach `sudo apt install docker-sbx`. Für lokale Sandboxes muss KVM aktiv und dein Benutzer in der Gruppe `kvm` sein. Klicke danach „Erneut prüfen“.',
+  'setup.noWinget@mac':
+    'Homebrew wurde nicht gefunden. Installiere Homebrew (https://brew.sh) oder Docker Sandboxes nach der Anleitung und klicke danach „Erneut prüfen“.',
+  'setup.noWinget@linux':
+    'Unter Linux (unterstützt: Ubuntu 24.04 oder neuer) installierst du Docker Sandboxes selbst im Terminal: `curl -fsSL https://get.docker.com | sudo REPO_ONLY=1 sh`, danach `sudo apt install docker-sbx`. Für lokale Sandboxes muss KVM aktiv und dein Benutzer in der Gruppe `kvm` sein. Klicke danach „Erneut prüfen“.',
+  'settings.langSystem@mac': 'Wie macOS ({lang})',
+  'settings.langSystem@linux': 'Wie das System ({lang})',
+  'wiz.install.p1@mac':
+    'Ohne `sbx` kann die App nichts verwalten. Docker Sandboxes ist ein eigenes Programm von Docker, Inc. mit eigenen Lizenzbedingungen. Die App liefert es nicht mit, sondern installiert auf Wunsch das offizielle Paket über Homebrew. Docker Sandboxes braucht einen Mac mit Apple-Chip und macOS 14 oder neuer.',
+  'wiz.install.p1@linux':
+    'Ohne `sbx` kann die App nichts verwalten. Docker Sandboxes ist ein eigenes Programm von Docker, Inc. mit eigenen Lizenzbedingungen. Die App liefert es nicht mit.',
+  'wiz.install.how@mac':
+    '„Jetzt installieren“ öffnet einen Terminal-Tab mit `brew install docker/tap/sbx`. Wenn der Tab endet, kommst du automatisch hierher zurück.',
+  'sbx.missingDetail@mac': 'sbx wurde weder im PATH noch unter /opt/homebrew/bin gefunden.',
+  'sbx.missingDetail@linux': 'sbx wurde weder im PATH noch unter /usr/bin gefunden.',
+  'pty.noWinget@mac': 'Homebrew wurde nicht gefunden. Docker Sandboxes bitte nach https://docs.docker.com/ai/sandboxes/ installieren.',
+  'pty.noWinget@linux': 'Docker Sandboxes bitte nach https://docs.docker.com/ai/sandboxes/ installieren.',
+  'status.updateHint@mac': 'Läuft mit Homebrew in einem Terminal-Tab. Sichere vorher die Arbeit in laufenden Sandboxes.',
+  'status.updateHint@linux': 'Läuft mit apt in einem Terminal-Tab; sudo fragt dort nach deinem Passwort. Sichere vorher die Arbeit in laufenden Sandboxes.',
+  'status.unmanaged@mac': 'Nicht mit Homebrew installiert. Aktualisiere sbx so, wie du es installiert hast.',
+  'status.unmanaged@linux': 'Nicht als Paket docker-sbx installiert. Aktualisiere sbx so, wie du es installiert hast.',
+  'risk.root@mac': 'Das ist das ganze Dateisystem. Der Agent könnte alles darauf lesen und ändern.',
+  'risk.root@linux': 'Das ist das ganze Dateisystem. Der Agent könnte alles darauf lesen und ändern.',
+  'risk.system@mac': 'Das ist ein System- oder Programmordner von macOS. Änderungen daran können macOS oder Programme beschädigen.',
+  'risk.system@linux': 'Das ist ein Systemordner. Änderungen daran können das System oder Programme beschädigen.'
 }

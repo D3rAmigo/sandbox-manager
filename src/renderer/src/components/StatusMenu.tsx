@@ -118,7 +118,7 @@ export function StatusMenu() {
                 {t('status.daemonStart')}
               </button>
             )}
-            {health.kind === 'missing' && setup?.winget && (
+            {health.kind === 'missing' && setup?.installer && (
               <button type="button" className={small} onClick={() => void openTerminal('', 'install-sbx').then(() => setOpen(false))}>
                 {t('status.install')}
               </button>
@@ -135,15 +135,17 @@ export function StatusMenu() {
             ) : update.state === 'available' ? (
               <>
                 <p>{t('status.available', { latest: update.latest ?? '?', current: update.current ?? '?' })}</p>
-                <p>{t('status.updateHint')}</p>
+                <p>{update.managed ? t('status.updateHint') : t('status.unmanaged')}</p>
                 <div className="flex gap-2">
-                  <button
-                    type="button"
-                    className={cx(small, 'border-accent bg-accent text-white hover:bg-accent/90')}
-                    onClick={() => void openTerminal('', 'update-sbx').then(() => setOpen(false))}
-                  >
-                    {t('status.update')}
-                  </button>
+                  {update.managed && (
+                    <button
+                      type="button"
+                      className={cx(small, 'border-accent bg-accent text-white hover:bg-accent/90')}
+                      onClick={() => void openTerminal('', 'update-sbx').then(() => setOpen(false))}
+                    >
+                      {t('status.update')}
+                    </button>
+                  )}
                   <button type="button" className={small} onClick={() => api.openExternal('https://docs.docker.com/ai/sandboxes/release-notes/')}>
                     {t('status.releaseNotes')}
                   </button>

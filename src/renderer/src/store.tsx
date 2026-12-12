@@ -24,6 +24,17 @@ export interface GuideState {
   open: boolean
   minimized: boolean
   step: number
+  /** The furthest step reached; the steps before it count as read. Kept across starts. */
+  reached: number
+}
+
+const readReached = (): number => Math.max(0, Number(localStorage.getItem('guideReached')) || 0)
+
+/** Moves to a step and remembers how far the user got. */
+function toStep(g: GuideState, step: number): GuideState {
+  const reached = Math.max(g.reached, step)
+  if (reached !== g.reached) localStorage.setItem('guideReached', String(reached))
+  return { ...g, step, reached }
 }
 
 export interface TermTab extends TerminalInfo {
@@ -97,7 +108,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [appUpdate, setAppUpdate] = useState<AppUpdateInfo | null>(null)
   const [appUpdatesOn, setAppUpdatesOnState] = useState(() => localStorage.getItem('appUpdates') !== 'off')
   // The guide opens by itself on the very first start.
-  const [guide, setGuide] = useState<GuideState>(() => ({ open: !localStorage.getItem('guideDone'), minimized: false, step: 0 }))
+  const [guide, setGuide] = useState<GuideState>(() => ({ open: !localStorage.getItem('guideDone'), minimized: false, step: 0, reached: readReached() }))
   const lastJson = useRef('')
   const termsRef = useRef<TermTab[]>([])
   termsRef.current = terms
@@ -277,8 +288,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [refresh, checkSetup, checkUpdate]
   )
 
-  const openGuide = useCallback((step = 0) => setGuide({ open: true, minimized: false, step }), [])
-  const setGuideStep = useCallback((step: number) => setGuide((g) => ({ ...g, step })), [])
+  const openGuide = useCallback((step = 0) => setGuide((g) => toStep({ ...g, open: true, minimized: false }, step)), [])
+  const setGuideStep = useCallback((step: number) => setGuide((g) => toStep(g, step)), [])
   const minimizeGuide = useCallback(() => setGuide((g) => ({ ...g, minimized: true })), [])
   const closeGuide = useCallback(() => {
     localStorage.setItem('guideDone', '1')

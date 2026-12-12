@@ -30,11 +30,19 @@ export function agentName(v: unknown, allowed: string[]): string {
   return v
 }
 
-function existingDir(p: string): string {
+/** Windows needs a drive letter (C:\…); macOS and Linux an absolute path (/…). */
+export function hostPathShape(p: string, platform: string = process.platform): 'ok' | 'unc' | 'relative' {
   // Network and device paths are refused before touching them: even checking whether
   // \\server\share exists makes Windows sign in to that server with the user's account.
-  if (/^[\\/]{2}/.test(p)) fail(mt('v.noUnc', { path: p }))
-  if (!/^[A-Za-z]:[\\/]/.test(p) || !isAbsolute(p) || p.startsWith('-')) fail(mt('v.notAbsolute', { path: p }))
+  if (/^[\\/]{2}/.test(p)) return 'unc'
+  const absolute = platform === 'win32' ? /^[A-Za-z]:[\\/]/.test(p) : p.startsWith('/') && !p.includes('\0')
+  return absolute ? 'ok' : 'relative'
+}
+
+function existingDir(p: string): string {
+  const shape = hostPathShape(p)
+  if (shape === 'unc') fail(mt('v.noUnc', { path: p }))
+  if (shape !== 'ok' || !isAbsolute(p) || p.startsWith('-')) fail(mt('v.notAbsolute', { path: p }))
   if (!existsSync(p) || !statSync(p).isDirectory()) fail(mt('v.noDir', { path: p }))
   return p
 }
@@ -44,7 +52,7 @@ export function workspace(v: unknown): string {
   return existingDir(v.trim())
 }
 
-/** Extra workspace: PATH[:TARGET][:ro] with a Windows host path. */
+/** Extra workspace: PATH[:TARGET][:ro] with a host path (C:\… on Windows, /… elsewhere). */
 export function extraWorkspace(v: unknown): string {
   if (typeof v !== 'string' || !v.trim()) fail(mt('v.workspaceEmpty'))
   let s = v.trim()
@@ -55,7 +63,8 @@ export function extraWorkspace(v: unknown): string {
   }
   let target = ''
   const idx = s.lastIndexOf(':/')
-  if (idx > 2) {
+  // On Windows the drive letter's colon (C:/) is not a target separator.
+  if (idx > (process.platform === 'win32' ? 2 : 0)) {
     target = s.slice(idx + 1)
     s = s.slice(0, idx)
     if (!/^\/[^:]*$/.test(target)) fail(mt('v.badTarget', { target }))

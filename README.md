@@ -1,6 +1,6 @@
 # Sandbox Manager
 
-A Windows desktop app for managing [Docker Sandboxes](https://docs.docker.com/ai/sandboxes/)
+A desktop app for Windows, macOS and Linux for managing [Docker Sandboxes](https://docs.docker.com/ai/sandboxes/)
 (microVMs for AI coding agents, CLI `sbx`). Create, start, stop, recreate and delete sandboxes,
 open agent and shell terminals, and manage network rules, ports and approvals, without typing
 `sbx` commands.
@@ -19,8 +19,9 @@ open agent and shell terminals, and manage network rules, ports and approvals, w
   explained; the guide waits as a small button and comes back when an install or sign-in tab ends.
 - **Setup checklist**: if something is still missing, the overview shows what and offers one button
   per step:
-  - Install: `winget install --id Docker.sbx --exact --source winget` in a terminal tab (winget asks
-    there before accepting Docker's license).
+  - Install: on Windows `winget install --id Docker.sbx --exact --source winget` in a terminal tab
+    (winget asks there before accepting Docker's license); on macOS `brew trust docker/tap` and
+    `brew install docker/tap/sbx`; on Linux the guide shows Docker's install commands to run yourself.
   - Sign in: `sbx login` in a terminal tab. Links in terminals are clickable and open your browser.
   - Network policy: `sbx policy init balanced|allow-all|deny-all`. Only offered while no global policy
     exists; an existing policy is never overwritten.
@@ -38,7 +39,8 @@ open agent and shell terminals, and manage network rules, ports and approvals, w
   or one), and sign in to OpenAI for Codex in the browser. Keys go to sbx on stdin; the app never
   stores, shows or logs them.
 - **Status menu** in the title bar: Docker sign-in, sbx version and daemon, and whether a newer
-  Docker Sandboxes is available (asked from winget; the update runs visibly in a terminal tab).
+  Docker Sandboxes is available (asked from winget on Windows, from Docker's GitHub releases on macOS
+  and Linux; the update runs visibly in a terminal tab with winget, Homebrew or apt).
 - **Warnings** before mounting a whole drive, the user folder, system folders or folders such as
   `.ssh`, and before publishing a port on all network interfaces.
 - **App updates**: a new release on GitHub shows up in the status menu with a link to it (can be
@@ -49,22 +51,43 @@ open agent and shell terminals, and manage network rules, ports and approvals, w
 - **Network**: per-sandbox and global policy rules, port publishing, pending approvals and the
   policy log. Global changes need an extra confirmation.
 - **Activity**: every `sbx` command the app ran, with output, duration and exit code.
-- English and German (follows Windows, switchable in Settings), dark and light theme.
+- English and German (follows the system, switchable in Settings), dark and light theme.
 
 ## Install
 
-Download one of the two files from the releases:
+Download from the [releases](https://github.com/D3rAmigo/sandbox-manager/releases). The app needs
+Docker Sandboxes (`sbx`) and runs where it runs: Windows 11 x64, macOS 14+ on Apple silicon, and
+Ubuntu 24.04+ (x64 or arm64). Signing in needs a Docker account.
+
+**Windows**
 
 - `SandboxManager-Setup-<version>.exe`: installer, per user, no admin rights. If Docker Sandboxes is
   missing, it offers to install it with winget (you accept Docker's license there).
 - `SandboxManager-<version>-portable.exe`: runs without installing.
 
-Requirements: Windows 10/11 x64 and Docker Sandboxes (`sbx`), which the installer or the app can
-install for you. Signing in needs a Docker account. The executables are not code-signed yet, so
-SmartScreen may warn on first start.
+The executables are not code-signed yet, so SmartScreen may warn on first start ("More info", then
+"Run anyway").
 
-sbx is looked up in this order: environment variable `SBXM_SBX_PATH`, `sbx.exe` on `PATH`,
-`%LOCALAPPDATA%\DockerSandboxes\bin\sbx.exe`.
+**macOS (Apple silicon)**
+
+Open `SandboxManager-<version>-mac-arm64.dmg` and drag the app to Applications. It is signed ad hoc
+but not notarized by Apple (that needs a paid Apple Developer ID), so macOS refuses the first start:
+open System Settings → Privacy & Security and click "Open Anyway" next to Sandbox Manager. The app
+can install Docker Sandboxes with Homebrew if it is missing.
+
+**Linux (Ubuntu 24.04+)**
+
+```sh
+sudo apt install ./SandboxManager-<version>-linux-<arch>.deb
+```
+
+The package sets up Electron's sandbox (an AppArmor profile on Ubuntu 24.04). Install Docker
+Sandboxes as Docker describes it (`curl -fsSL https://get.docker.com | sudo REPO_ONLY=1 sh`, then
+`sudo apt install docker-sbx`); local sandboxes need KVM and your user in the `kvm` group.
+
+**Where sbx is looked up:** the documented install location first (Windows
+`%LOCALAPPDATA%\DockerSandboxes\bin\sbx.exe`, macOS `/opt/homebrew/bin/sbx` or
+`/usr/local/bin/sbx`, Linux `/usr/bin/sbx` or `/usr/local/bin/sbx`), then `PATH`.
 
 ## Security model
 
@@ -122,8 +145,8 @@ For testing the setup flow without touching a real installation, start the app w
 
 | Variable | Effect |
 | --- | --- |
-| `SBXM_SBX_PATH` | Path to the sbx executable (also works without test hooks), e.g. a missing file to simulate "not installed" |
-| `SBXM_WINGET_PATH` | A stand-in for winget (for example a `.cmd` that only prints) |
+| `SBXM_SBX_PATH` | Path to the sbx executable, e.g. a missing file to simulate "not installed" |
+| `SBXM_INSTALLER_PATH` | A stand-in for winget or Homebrew (for example a `.cmd` that only prints) |
 | `SBXM_DIAG_FILE` | A saved `sbx diagnose --format json` report used instead of running diagnose; `sbx policy init` is refused in this mode |
 
 ## Known limitations
@@ -143,7 +166,9 @@ For testing the setup flow without touching a real installation, start the app w
 - Rules can only be removed as a whole. Default and organization rules are read-only.
 - The real first-time install of sbx via winget and `sbx login` from the app were tested only with
   stand-ins (see Test hooks), not end to end.
-- Windows only.
+- macOS and Linux builds are built and start-tested on GitHub's runners (without sbx); working with
+  real sandboxes there has not been tested yet. Intel Macs are not supported, because Docker
+  Sandboxes needs Apple silicon.
 
 ## License
 

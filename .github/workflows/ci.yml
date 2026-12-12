@@ -10,7 +10,12 @@ permissions:
 
 jobs:
   check:
-    runs-on: windows-latest
+    # Types, lint and tests on every system the app ships for.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -24,9 +29,17 @@ jobs:
       - run: npm run compile
 
   package:
-    # Builds unsigned executables so every change is known to package; not a release.
+    # Builds unsigned packages so every change is known to package and start; not a release.
     needs: check
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, name: windows, files: 'dist/*.exe' }
+          - { os: macos-latest, name: macos-arm64, files: "dist/*.dmg\ndist/*.zip" }
+          - { os: ubuntu-24.04, name: linux-x64, files: 'dist/*.deb' }
+          - { os: ubuntu-24.04-arm, name: linux-arm64, files: 'dist/*.deb' }
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -35,8 +48,43 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - name: Start test (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          # Installs the .deb like a user would (its script sets up Electron's sandbox), starts the
+          # app on a virtual screen and checks that it is still running after 20 seconds.
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb imagemagick ./dist/*.deb
+          cat > smoke.sh <<'EOF'
+          sandbox-manager > app.log 2>&1 &
+          pid=$!
+          sleep 20
+          import -window root smoke.png
+          kill -0 "$pid" || { cat app.log; exit 1; }
+          kill "$pid"
+          EOF
+          xvfb-run -a -s "-screen 0 1400x900x24" bash smoke.sh
+      - name: Start test (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          app="$(ls -d dist/mac*/*.app | head -1)"
+          codesign --verify --deep --strict "$app"
+          "$app/Contents/MacOS/Sandbox Manager" > app.log 2>&1 &
+          pid=$!
+          sleep 20
+          screencapture -x smoke.png || true
+          kill -0 "$pid" || { cat app.log; exit 1; }
+          kill "$pid"
       - uses: actions/upload-artifact@v7
         with:
-          name: sandbox-manager-windows
-          path: dist/*.exe
+          name: sandbox-manager-${{ matrix.name }}
+          path: ${{ matrix.files }}
           if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: always() && runner.os != 'Windows'
+        with:
+          name: start-test-${{ matrix.name }}
+          path: |
+            smoke.png
+            app.log
+          if-no-files-found: ignore

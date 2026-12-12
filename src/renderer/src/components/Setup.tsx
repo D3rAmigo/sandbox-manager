@@ -18,7 +18,7 @@ export function useSetupStatus() {
   return {
     known: !!setup,
     sbxFound,
-    winget: !!setup?.winget,
+    installer: !!setup?.installer,
     authOk: sbxFound && passed(auth),
     authHint: auth?.hint,
     policyOk: sbxFound && passed(policy),
@@ -48,11 +48,11 @@ export function RecheckButton() {
   )
 }
 
-/** "Instructions" and "Install now" (winget in a terminal tab). onLeave runs before the terminal page opens. */
+/** "Instructions" and "Install now" (winget or Homebrew in a terminal tab). onLeave runs before the terminal page opens. */
 export function InstallActions({ onLeave }: { onLeave?: () => void }) {
   const { openTerminal } = useStore()
   const { t } = useI18n()
-  const { winget } = useSetupStatus()
+  const { installer } = useSetupStatus()
   return (
     <>
       <Button size="sm" variant="subtle" icon={<BookOpen className="size-3.5" />} onClick={() => api.openExternal(SBX_DOCS)}>
@@ -61,7 +61,7 @@ export function InstallActions({ onLeave }: { onLeave?: () => void }) {
       <Button
         size="sm"
         variant="primary"
-        disabled={!winget}
+        disabled={!installer}
         icon={<Download className="size-3.5" />}
         onClick={() => {
           onLeave?.()
@@ -146,7 +146,7 @@ export function SetupPanel() {
       </div>
 
       <Step done={st.sbxFound} title={st.sbxFound ? t('setup.sbxOk') : t('setup.sbxMissing')} action={<InstallActions />}>
-        <Rich text={st.winget ? t('setup.installHint') : t('setup.noWinget')} />
+        <Rich text={st.installer ? t('setup.installHint') : t('setup.noWinget')} />
       </Step>
 
       {st.sbxFound && (

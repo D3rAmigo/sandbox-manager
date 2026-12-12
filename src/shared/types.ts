@@ -149,8 +149,8 @@ export interface SetupCheck {
 export interface SetupState {
   sbxFound: boolean
   sbxPath: string
-  /** Path of winget.exe, if available (used to install Docker Sandboxes). */
-  winget: string | null
+  /** winget on Windows, Homebrew on macOS, if found (installs Docker Sandboxes); null on Linux. */
+  installer: string | null
   checks: SetupCheck[]
   error?: string
 }
@@ -181,12 +181,10 @@ export interface AppInfo {
   noticesAvailable: boolean
   /** The user's home folder, to warn before it or a folder above it is mounted into a sandbox. */
   home: string
+  /** process.platform of the main process. */
+  platform: string
 }
 
-/**
- * Whether a newer Docker Sandboxes is available (from winget).
- * unmanaged: sbx was not installed with winget, so the app cannot tell or update it.
- */
 /** A newer release of this app on GitHub. off: no repository configured, so the app never asks. */
 export interface AppUpdateInfo {
   state: 'current' | 'available' | 'unknown' | 'off'
@@ -198,16 +196,24 @@ export interface AppUpdateInfo {
   error?: string
 }
 
+/**
+ * Whether a newer Docker Sandboxes is available (winget on Windows, Docker's GitHub releases elsewhere).
+ * unmanaged: Windows only; sbx was not installed with winget, so the app cannot tell or update it.
+ */
 export interface UpdateInfo {
   state: 'current' | 'available' | 'unmanaged' | 'unknown'
   current?: string
   latest?: string
+  /** The app can run the update (winget, Homebrew or apt installed this sbx). */
+  managed?: boolean
   checkedAt: string
   error?: string
 }
 
 /** The API the preload script exposes as window.sbxm. */
 export interface SbxmApi {
+  /** process.platform, for texts and the title bar layout. */
+  readonly platform: string
   list(background?: boolean): Promise<ListResult>
   inspect(name: string): Promise<CmdResult & { data?: Record<string, unknown> }>
   start(name: string): Promise<CmdResult>

@@ -4,9 +4,18 @@
 export type WorkspaceRisk = 'root' | 'home' | 'system' | 'secrets'
 
 const norm = (p: string): string => p.trim().replace(/\//g, '\\').replace(/\\+$/, '').toLowerCase()
+/** macOS and Linux: case kept (Linux is case-sensitive), trailing slashes dropped, "/" stays "/". */
+const normPosix = (p: string): string =>
+  p
+    .trim()
+    .replace(/\/+/g, '/')
+    .replace(/(.)\/$/, '$1')
 
 /** Folders whose files the agent should not be able to read or change without a good reason. */
 const SECRET_DIRS = ['.ssh', '.aws', '.azure', '.kube', '.docker', '.gnupg', '.config\\gh', 'appdata']
+/** macOS and Linux: ~/.config and ~/.local/share hold tokens, keyrings and browser profiles; ~/Library on macOS too. */
+const SECRET_DIRS_POSIX = ['.ssh', '.aws', '.azure', '.kube', '.docker', '.gnupg', '.config', '.local/share', '.password-store', '.mozilla', 'Library']
+const SYSTEM_POSIX = /^\/(etc|usr|bin|sbin|lib|lib32|lib64|libx32|boot|dev|proc|sys|var|opt|srv|snap|root|System|Library|Applications|private|cores)(\/|$)/
 
 /**
  * Why mounting this host folder into a sandbox is risky, or null.
@@ -14,6 +23,7 @@ const SECRET_DIRS = ['.ssh', '.aws', '.azure', '.kube', '.docker', '.gnupg', '.c
  * secrets: a folder that usually holds keys, tokens or browser profiles.
  */
 export function workspaceRisk(path: string, home: string): WorkspaceRisk | null {
+  if (home.startsWith('/')) return posixRisk(path, home)
   // Extra workspaces may carry :TARGET and :ro after the host path.
   const host = path.replace(/:ro$/i, '').replace(/(?<=.{3}):\/.*$/, '')
   const p = norm(host)
@@ -24,6 +34,19 @@ export function workspaceRisk(path: string, home: string): WorkspaceRisk | null 
   if (/^[a-z]:\\(windows|program files|program files \(x86\)|programdata)(\\|$)/.test(p)) return 'system'
   const rel = h && p.startsWith(`${h}\\`) ? p.slice(h.length + 1) : ''
   if (rel && SECRET_DIRS.some((d) => rel === d || rel.startsWith(`${d}\\`))) return 'secrets'
+  return null
+}
+
+/** workspaceRisk for macOS and Linux, where the home folder is /Users/<name> or /home/<name>. */
+function posixRisk(path: string, home: string): WorkspaceRisk | null {
+  const p = normPosix(path.replace(/:ro$/i, '').replace(/(?<=.):\/.*$/, ''))
+  const h = normPosix(home)
+  if (!p) return null
+  if (p === '/') return 'root'
+  if (p === h || h.startsWith(`${p}/`)) return 'home'
+  if (SYSTEM_POSIX.test(p)) return 'system'
+  const rel = p.startsWith(`${h}/`) ? p.slice(h.length + 1) : ''
+  if (rel && SECRET_DIRS_POSIX.some((d) => rel === d || rel.startsWith(`${d}/`))) return 'secrets'
   return null
 }
 

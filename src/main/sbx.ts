@@ -4,7 +4,8 @@
 import { execFile } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { delimiter, isAbsolute, join } from 'node:path'
+import { delimiter, dirname, isAbsolute, join } from 'node:path'
+import { type Host, hostOf } from '@shared/i18n'
 import type {
   ActivityEntry,
   Approval,
@@ -24,6 +25,7 @@ import type {
   SetupState,
   UpdateInfo
 } from '@shared/types'
+import { isNewer } from '@shared/version'
 import { mt } from './i18n'
 import * as v from './validate'
 
@@ -43,33 +45,85 @@ function pathDirs(): string[] {
   return (process.env.PATH ?? '').split(delimiter).filter((d) => d && isAbsolute(d))
 }
 
-const DEFAULT_SBX = join(process.env.LOCALAPPDATA ?? join(homedir(), 'AppData', 'Local'), 'DockerSandboxes', 'bin', 'sbx.exe')
 const MAX_ENTRIES = 400
 const MAX_TEXT = 64 * 1024
 
-/** The per-user install location first (where winget puts it), then absolute PATH entries (machine-wide MSI). */
+export const HOST: Host = hostOf(process.platform)
+const localAppData = (): string => process.env.LOCALAPPDATA ?? join(homedir(), 'AppData', 'Local')
+
+/**
+ * Where Docker's documented installs put sbx: winget per user on Windows, Homebrew on macOS
+ * (Apple silicon, then Intel prefix) and the docker-sbx package on Linux. Apps started from
+ * Finder or a desktop menu get a short PATH, so these are checked before PATH.
+ */
+export function sbxCandidates(host: Host = HOST): string[] {
+  if (host === 'win') return [join(localAppData(), 'DockerSandboxes', 'bin', 'sbx.exe')]
+  if (host === 'mac') return ['/opt/homebrew/bin/sbx', '/usr/local/bin/sbx']
+  return ['/usr/bin/sbx', '/usr/local/bin/sbx']
+}
+
+/** Then absolute PATH entries (for example the machine-wide MSI on Windows). */
 export function resolveSbxPath(): string {
   const override = testHooks() ? process.env.SBXM_SBX_PATH : undefined
   if (override) return override
-  if (existsSync(DEFAULT_SBX)) return DEFAULT_SBX
+  const known = sbxCandidates()
+  const found = known.find((p) => existsSync(p))
+  if (found) return found
+  const exe = HOST === 'win' ? 'sbx.exe' : 'sbx'
   for (const dir of pathDirs()) {
-    const p = join(dir, 'sbx.exe')
+    const p = join(dir, exe)
     if (existsSync(p)) return p
   }
-  return DEFAULT_SBX
+  return known[0]
 }
 
-/** winget is an app execution alias in WindowsApps; fall back to PATH. */
-export function resolveWinget(): string | null {
-  const override = testHooks() ? process.env.SBXM_WINGET_PATH : undefined
+/**
+ * The package manager that installs and updates Docker Sandboxes here: winget on Windows
+ * (an app execution alias in WindowsApps, else PATH), Homebrew on macOS. Linux has none the
+ * app runs for you: the documented install needs sudo and Docker's setup script.
+ */
+export function resolveInstaller(): string | null {
+  const override = testHooks() ? process.env.SBXM_INSTALLER_PATH : undefined
   if (override) return existsSync(override) ? override : null
-  const alias = join(process.env.LOCALAPPDATA ?? join(homedir(), 'AppData', 'Local'), 'Microsoft', 'WindowsApps', 'winget.exe')
-  if (existsSync(alias)) return alias
+  if (HOST === 'linux') return null
+  const known = HOST === 'win' ? [join(localAppData(), 'Microsoft', 'WindowsApps', 'winget.exe')] : ['/opt/homebrew/bin/brew', '/usr/local/bin/brew']
+  const found = known.find((p) => existsSync(p))
+  if (found) return found
+  const exe = HOST === 'win' ? 'winget.exe' : 'brew'
   for (const dir of pathDirs()) {
-    const p = join(dir, 'winget.exe')
+    const p = join(dir, exe)
     if (existsSync(p)) return p
   }
   return null
+}
+
+/**
+ * How this sbx can be updated from the app, or null: Homebrew when sbx lives in Homebrew's
+ * prefix, apt when it is the docker-sbx package. Windows asks winget instead (see updateCheck).
+ */
+export function updateManager(sbxPath: string, host: Host = HOST): 'brew' | 'apt' | null {
+  if (host === 'mac') {
+    const brew = resolveInstaller()
+    return brew && sbxPath.startsWith(`${dirname(dirname(brew))}/`) ? 'brew' : null
+  }
+  if (host === 'linux') {
+    return sbxPath === '/usr/bin/sbx' && existsSync('/usr/bin/apt-get') && existsSync('/var/lib/dpkg/info/docker-sbx.list') ? 'apt' : null
+  }
+  return null
+}
+
+/**
+ * Environment for sbx, the installers and terminal tabs. On macOS and Linux an app started
+ * from the desktop has a short PATH; Homebrew and sbx may need its own folders on it.
+ */
+export function childEnv(extra: Record<string, string> = {}): Record<string, string> {
+  const env = { ...process.env, ...extra } as Record<string, string>
+  if (HOST === 'win') return env
+  const dirs = (env.PATH ?? '').split(delimiter).filter(Boolean)
+  const want = HOST === 'mac' ? ['/opt/homebrew/bin', '/opt/homebrew/sbin', '/usr/local/bin'] : ['/usr/local/bin', '/usr/bin', '/bin']
+  for (const d of want) if (!dirs.includes(d)) dirs.push(d)
+  env.PATH = dirs.join(delimiter)
+  return env
 }
 
 const POLICY_MODES: PolicyMode[] = ['balanced', 'allow-all', 'deny-all']
@@ -146,7 +200,7 @@ export class SbxService {
           windowsHide: true,
           maxBuffer: 64 * 1024 * 1024,
           timeout: opts.timeoutMs ?? 0,
-          env: { ...process.env, NO_COLOR: '1' }
+          env: childEnv({ NO_COLOR: '1' })
         },
         (err, stdout, stderr) => {
           let code: number | null = 0
@@ -337,7 +391,7 @@ export class SbxService {
 
   /** First-run checks: is sbx installed, signed in, policy initialized … (from `sbx diagnose --json`). */
   async setupCheck(): Promise<SetupState> {
-    const base = { sbxPath: this.sbxPath, winget: resolveWinget() }
+    const base = { sbxPath: this.sbxPath, installer: resolveInstaller() }
     if (!existsSync(base.sbxPath)) return { ...base, sbxFound: false, checks: [] }
     let text: string
     const fake = testHooks() ? process.env.SBXM_DIAG_FILE : undefined
@@ -483,20 +537,31 @@ export class SbxService {
   // ---------- updates ----------
 
   /**
-   * Asks winget whether a newer Docker Sandboxes is available. sbx has no update command or
-   * notice of its own; winget (which installs it) knows the latest version. Read-only: nothing
-   * is installed here, and no agreement is accepted on the user's behalf.
+   * Whether a newer Docker Sandboxes is available. sbx has no update command or notice of its
+   * own. On Windows winget (which installs it) knows the latest version; on macOS and Linux the
+   * latest release on Docker's GitHub (docker/sbx-releases) is compared with `sbx version`.
+   * Read-only: nothing is installed here, and no agreement is accepted on the user's behalf.
    */
-  async updateCheck(): Promise<UpdateInfo> {
+  async updateCheck(latestRelease?: () => Promise<string | null>): Promise<UpdateInfo> {
     const checkedAt = new Date().toISOString()
     const h = await this.health(true)
     const current = h.kind === 'ok' ? h.version.replace(/^v/, '') : undefined
     if (h.kind === 'missing') return { state: 'unknown', checkedAt, error: h.detail }
     const fake = testHooks() ? process.env.SBXM_FAKE_UPDATE : undefined
     if (fake !== undefined) {
-      return fake ? { state: 'available', current, latest: fake, checkedAt } : { state: 'current', current, checkedAt }
+      return fake ? { state: 'available', current, latest: fake, checkedAt, managed: true } : { state: 'current', current, checkedAt, managed: true }
     }
-    const winget = resolveWinget()
+    if (HOST !== 'win') {
+      const managed = updateManager(this.sbxPath) !== null
+      try {
+        const latest = latestRelease ? await latestRelease() : null
+        if (!latest || !current) return { state: 'unknown', current, checkedAt, managed, error: latest ? undefined : mt('sbx.noRelease') }
+        return isNewer(latest, current) ? { state: 'available', current, latest, checkedAt, managed } : { state: 'current', current, checkedAt, managed }
+      } catch (e) {
+        return { state: 'unknown', current, checkedAt, managed, error: e instanceof Error ? e.message : String(e) }
+      }
+    }
+    const winget = resolveInstaller()
     if (!winget) return { state: 'unmanaged', current, checkedAt }
     const flags = ['--id', 'Docker.sbx', '--exact', '--disable-interactivity']
     const opts = { background: true, timeoutMs: 90_000 }
@@ -508,8 +573,8 @@ export class SbxService {
     }
     const up = await this.exec(winget, ['list', ...flags, '--upgrade-available'], opts)
     const latest = parseUpgrade(up.stdout)
-    if (latest) return { state: 'available', current, latest, checkedAt }
-    if (up.ok) return { state: 'current', current, checkedAt }
+    if (latest) return { state: 'available', current, latest, checkedAt, managed: true }
+    if (up.ok) return { state: 'current', current, checkedAt, managed: true }
     return { state: 'unknown', current, checkedAt, error: errText(up) }
   }
 
@@ -608,7 +673,7 @@ function errText(r: CmdResult): string {
   return (r.stderr || r.stdout || r.error || mt('sbx.exitCode', { code: String(r.code) })).trim()
 }
 
-/** sbx mounts C:\foo\bar at /c/foo/bar unless a target is given. */
+/** sbx mounts C:\foo\bar at /c/foo/bar unless a target is given; on macOS and Linux at the same path. */
 export function defaultTarget(host: string): string {
   const m = /^([A-Za-z]):[\\/](.*)$/.exec(host)
   if (!m) return host

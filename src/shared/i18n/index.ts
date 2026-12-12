@@ -20,8 +20,23 @@ export function localeOf(lang: Lang): string {
   return lang === 'de' ? 'de-DE' : 'en-US'
 }
 
+/** The system the app runs on. Texts about installing, paths and the window differ per system. */
+export type Host = 'win' | 'mac' | 'linux'
+
+export function hostOf(platform: string): Host {
+  return platform === 'win32' ? 'win' : platform === 'darwin' ? 'mac' : 'linux'
+}
+
+let host: Host = 'win'
+/** Set once at start (main process and renderer): picks the "key@mac" or "key@linux" variant of a text. */
+export function setHost(h: Host): void {
+  host = h
+}
+
 export function translate(lang: Lang, key: MessageKey, params?: Params): string {
-  const text = dictionaries[lang][key] ?? dictionaries.en[key] ?? key
+  const variant = host === 'win' ? undefined : (`${key}@${host}` as MessageKey)
+  const dict = dictionaries[lang]
+  const text = (variant && (dict[variant] ?? dictionaries.en[variant])) || (dict[key] ?? dictionaries.en[key] ?? key)
   if (!params) return text
   return text.replace(/\{(\w+)\}/g, (m, p: string) => (p in params ? String(params[p]) : m))
 }

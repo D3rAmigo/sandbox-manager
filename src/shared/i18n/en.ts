@@ -422,6 +422,7 @@ export const en: Record<keyof typeof de, string> = {
   'sbx.timeout': 'Timed out',
   'sbx.notJson': 'The answer from sbx was not JSON',
   'sbx.missingDetail': 'sbx.exe was found neither in PATH nor in its default location.',
+  'sbx.noRelease': 'No release data from Docker (GitHub docker/sbx-releases).',
   'sbx.unknownError': 'unknown error',
   'sbx.daemonState': 'Daemon state: {state}',
   'sbx.unknown': 'unknown',
@@ -567,5 +568,38 @@ export const en: Record<keyof typeof de, string> = {
   'status.appDownload': 'Open download page',
   'status.appCurrent': 'Version {current}, up to date.',
   'settings.appUpdates': 'App updates',
-  'settings.appUpdatesHint': 'Check GitHub twice a day for a new version of the app. Only public release data is fetched; nothing is downloaded.'
+  'settings.appUpdatesHint': 'Check GitHub twice a day for a new version of the app. Only public release data is fetched; nothing is downloaded.',
+
+  // macOS and Linux: "key@mac" / "key@linux" replace "key" there (see translate).
+  'create.workspacePlaceholder@mac': '/Users/…/project',
+  'create.workspacePlaceholder@linux': '/home/…/project',
+  'create.extraPlaceholder@mac': '/Users/…/docs',
+  'create.extraPlaceholder@linux': '/home/…/docs',
+  'setup.installHint@mac':
+    'Installs via Homebrew (`brew install docker/tap/sbx`) in a terminal tab, as Docker describes it. The app checks again automatically afterwards.',
+  'setup.installHint@linux':
+    'On Linux (supported: Ubuntu 24.04 or later) you install Docker Sandboxes yourself in a terminal: `curl -fsSL https://get.docker.com | sudo REPO_ONLY=1 sh`, then `sudo apt install docker-sbx`. Local sandboxes need KVM turned on and your user in the `kvm` group. Then click “Check again”.',
+  'setup.noWinget@mac': 'Homebrew was not found. Install Homebrew (https://brew.sh) or Docker Sandboxes using the instructions, then click “Check again”.',
+  'setup.noWinget@linux':
+    'On Linux (supported: Ubuntu 24.04 or later) you install Docker Sandboxes yourself in a terminal: `curl -fsSL https://get.docker.com | sudo REPO_ONLY=1 sh`, then `sudo apt install docker-sbx`. Local sandboxes need KVM turned on and your user in the `kvm` group. Then click “Check again”.',
+  'settings.langSystem@mac': 'Same as macOS ({lang})',
+  'settings.langSystem@linux': 'Same as the system ({lang})',
+  'wiz.install.p1@mac':
+    'Without `sbx` the app cannot manage anything. Docker Sandboxes is a separate program by Docker, Inc. with its own license terms. The app does not ship it; on request it installs the official package via Homebrew. Docker Sandboxes needs a Mac with Apple silicon and macOS 14 or later.',
+  'wiz.install.p1@linux':
+    'Without `sbx` the app cannot manage anything. Docker Sandboxes is a separate program by Docker, Inc. with its own license terms. The app does not ship it.',
+  'wiz.install.how@mac':
+    '“Install now” opens a terminal tab running `brew install docker/tap/sbx`. When the tab ends, you are brought back here automatically.',
+  'sbx.missingDetail@mac': 'sbx was found neither in PATH nor in /opt/homebrew/bin.',
+  'sbx.missingDetail@linux': 'sbx was found neither in PATH nor in /usr/bin.',
+  'pty.noWinget@mac': 'Homebrew was not found. Please install Docker Sandboxes as described at https://docs.docker.com/ai/sandboxes/.',
+  'pty.noWinget@linux': 'Please install Docker Sandboxes as described at https://docs.docker.com/ai/sandboxes/.',
+  'status.updateHint@mac': 'Runs Homebrew in a terminal tab. Save your work in running sandboxes first.',
+  'status.updateHint@linux': 'Runs apt in a terminal tab; sudo asks for your password there. Save your work in running sandboxes first.',
+  'status.unmanaged@mac': 'Not installed with Homebrew. Update sbx the way you installed it.',
+  'status.unmanaged@linux': 'Not installed as the docker-sbx package. Update sbx the way you installed it.',
+  'risk.root@mac': 'This is the whole file system. The agent could read and change everything on it.',
+  'risk.root@linux': 'This is the whole file system. The agent could read and change everything on it.',
+  'risk.system@mac': 'This is a macOS system or program folder. Changes to it can break macOS or programs.',
+  'risk.system@linux': 'This is a system folder. Changes to it can break the system or programs.'
 }

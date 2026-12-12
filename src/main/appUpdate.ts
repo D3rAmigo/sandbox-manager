@@ -28,19 +28,29 @@ export async function appUpdateCheck(testHooks: boolean): Promise<AppUpdateInfo>
   const fake = testHooks ? process.env.SBXM_FAKE_APP_UPDATE : undefined
   if (fake) return { state: 'available', current, latest: fake, url: `https://github.com/${r}/releases/tag/v${fake}`, checkedAt }
   try {
-    // Only public metadata of the latest published release; no account, cookie or token is sent.
-    const res = await net.fetch(`https://api.github.com/repos/${r}/releases/latest`, {
-      headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'Sandbox-Manager' },
-      credentials: 'omit',
-      signal: AbortSignal.timeout(15_000)
-    })
-    if (!res.ok) return { state: 'unknown', current, checkedAt, error: `GitHub: HTTP ${res.status}` }
-    const j = (await res.json()) as { tag_name?: unknown; html_url?: unknown; draft?: unknown; prerelease?: unknown }
-    const latest = tagVersion(j.tag_name)
-    const url = typeof j.html_url === 'string' && j.html_url.startsWith(`https://github.com/${r}/releases/`) ? j.html_url : undefined
-    if (!latest || !url || j.draft || j.prerelease) return { state: 'unknown', current, checkedAt, error: 'GitHub: unexpected answer' }
+    const { latest, url } = await latestRelease(r)
     return isNewer(latest, current) ? { state: 'available', current, latest, url, checkedAt } : { state: 'current', current, latest, checkedAt }
   } catch (err) {
     return { state: 'unknown', current, checkedAt, error: err instanceof Error ? err.message : String(err) }
   }
+}
+
+/** Latest Docker Sandboxes release (macOS and Linux; Windows asks winget). */
+export async function latestSbxRelease(): Promise<string> {
+  return (await latestRelease('docker/sbx-releases')).latest
+}
+
+/** Only public metadata of the latest published release; no account, cookie or token is sent. */
+async function latestRelease(r: string): Promise<{ latest: string; url: string }> {
+  const res = await net.fetch(`https://api.github.com/repos/${r}/releases/latest`, {
+    headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'Sandbox-Manager' },
+    credentials: 'omit',
+    signal: AbortSignal.timeout(15_000)
+  })
+  if (!res.ok) throw new Error(`GitHub: HTTP ${res.status}`)
+  const j = (await res.json()) as { tag_name?: unknown; html_url?: unknown; draft?: unknown; prerelease?: unknown }
+  const latest = tagVersion(j.tag_name)
+  const url = typeof j.html_url === 'string' && j.html_url.startsWith(`https://github.com/${r}/releases/`) ? j.html_url : undefined
+  if (!latest || !url || j.draft || j.prerelease) throw new Error('GitHub: unexpected answer')
+  return { latest, url }
 }

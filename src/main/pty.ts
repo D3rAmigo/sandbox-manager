@@ -1,11 +1,11 @@
-// Interactive terminals: sbx run / sbx exec inside a ConPTY via node-pty.
+// Interactive terminals: sbx run / sbx exec in a pseudo terminal via node-pty (ConPTY on Windows).
 // Each tab is one sbx client process; closing a tab kills only that client.
 
 import { homedir } from 'node:os'
 import { type IPty, spawn } from '@lydell/node-pty'
 import type { TerminalInfo, TerminalRequest } from '@shared/types'
 import { mt } from './i18n'
-import { resolveWinget, type SbxService } from './sbx'
+import { childEnv, HOST, resolveInstaller, resolveSbxPath, type SbxService, updateManager } from './sbx'
 import * as v from './validate'
 
 interface Session {
@@ -27,17 +27,15 @@ export class PtyManager {
     if (req.kind === 'login') return { args: ['login'], title: mt('pty.login'), global: true }
     // OpenAI sign-in for Codex: sbx opens the browser on this PC and stores the result as a global secret.
     if (req.kind === 'openai-oauth') return { args: ['secret', 'set', 'openai', '--oauth'], title: mt('pty.openaiOauth'), global: true }
-    if (req.kind === 'install-sbx') {
-      const winget = resolveWinget()
-      if (!winget) throw new Error(mt('pty.noWinget'))
-      // Interactive on purpose: winget asks in the tab before accepting Docker's license.
-      return { file: winget, args: ['install', '--id', 'Docker.sbx', '--exact', '--source', 'winget'], title: mt('pty.install'), global: true }
-    }
-    if (req.kind === 'update-sbx') {
-      const winget = resolveWinget()
-      if (!winget) throw new Error(mt('pty.noWinget'))
-      // Interactive like the installation: winget shows what it does and asks before agreements.
-      return { file: winget, args: ['upgrade', '--id', 'Docker.sbx', '--exact', '--source', 'winget'], title: mt('pty.update'), global: true }
+    if (req.kind === 'install-sbx' || req.kind === 'update-sbx') {
+      const cmd = installCommand(
+        req.kind === 'install-sbx' ? 'install' : 'update',
+        HOST,
+        resolveInstaller(),
+        req.kind === 'update-sbx' ? updateManager(resolveSbxPath()) : null
+      )
+      if (!cmd) throw new Error(mt('pty.noWinget'))
+      return { ...cmd, title: mt(req.kind === 'install-sbx' ? 'pty.install' : 'pty.update'), global: true }
     }
     const name = v.sandboxName(req.sandbox)
     switch (req.kind) {
@@ -82,7 +80,7 @@ export class PtyManager {
       cols,
       rows,
       cwd: homedir(),
-      env: { ...process.env, TERM: 'xterm-256color', COLORTERM: 'truecolor' } as Record<string, string>,
+      env: childEnv({ TERM: 'xterm-256color', COLORTERM: 'truecolor' }),
       useConpty: true
     })
     const info: TerminalInfo = { id, title }
@@ -139,6 +137,38 @@ export class PtyManager {
   closeAll(): void {
     for (const id of [...this.sessions.keys()]) this.close(id)
   }
+}
+
+/**
+ * The documented commands that install or update Docker Sandboxes, run interactively in a tab
+ * so the user sees them and answers license or sudo prompts there. Fixed text only: nothing the
+ * user typed ends up in the shell line on macOS and Linux.
+ * Windows: winget. macOS: Homebrew from Docker's tap. Linux: only updates of the docker-sbx package.
+ */
+export function installCommand(
+  what: 'install' | 'update',
+  host: 'win' | 'mac' | 'linux',
+  installer: string | null,
+  manager: 'brew' | 'apt' | null
+): { file: string; args: string[] } | null {
+  if (host === 'win') {
+    if (!installer) return null
+    return { file: installer, args: [what === 'install' ? 'install' : 'upgrade', '--id', 'Docker.sbx', '--exact', '--source', 'winget'] }
+  }
+  if (host === 'mac') {
+    if (!installer || (what === 'update' && manager !== 'brew')) return null
+    const brew = shellQuote(installer)
+    const line = what === 'install' ? `${brew} trust docker/tap && ${brew} install docker/tap/sbx` : `${brew} upgrade docker/tap/sbx`
+    return { file: '/bin/sh', args: ['-c', line] }
+  }
+  if (what === 'update' && manager === 'apt') {
+    return { file: '/bin/sh', args: ['-c', 'sudo apt-get update && sudo apt-get install --only-upgrade docker-sbx'] }
+  }
+  return null
+}
+
+function shellQuote(s: string): string {
+  return `'${s.replace(/'/g, "'\\''")}'`
 }
 
 function clamp(n: unknown, min: number, max: number, def: number): number {

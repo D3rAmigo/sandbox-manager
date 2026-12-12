@@ -1,16 +1,24 @@
 name: Release
 
-# Push a tag like v1.2.0 (matching "version" in package.json) to build a draft release.
+# Push a tag like v1.2.0 (matching "version" in package.json) to build a draft release
+# with the Windows, macOS and Linux packages.
 on:
   push:
     tags: ['v*']
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  release:
-    runs-on: windows-latest
+  build:
+    strategy:
+      matrix:
+        include:
+          - { os: windows-latest, name: windows, files: 'dist/*.exe' }
+          - { os: macos-latest, name: macos-arm64, files: "dist/*.dmg\ndist/*.zip" }
+          - { os: ubuntu-24.04, name: linux-x64, files: 'dist/*.deb' }
+          - { os: ubuntu-24.04-arm, name: linux-arm64, files: 'dist/*.deb' }
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -20,43 +28,60 @@ jobs:
       - run: npm ci
       - run: npm audit --omit=dev --audit-level=low
       - name: Tag matches package.json
-        shell: pwsh
+        shell: bash
         run: |
-          $v = (Get-Content package.json -Raw | ConvertFrom-Json).version
-          if ("v$v" -ne $env:GITHUB_REF_NAME) { throw "Tag $env:GITHUB_REF_NAME does not match version $v" }
-      # Signing is optional: without the two secrets the executables are built unsigned.
+          v="$(node -p "require('./package.json').version")"
+          [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "Tag $GITHUB_REF_NAME does not match version $v"; exit 1; }
+      # Windows signing is optional: without the two secrets the executables are built unsigned.
       # WIN_CSC_LINK is the base64 of a .pfx code-signing certificate, WIN_CSC_KEY_PASSWORD its password.
+      # macOS is signed ad hoc (no Apple Developer ID), Linux packages are not signed.
       - name: Build
         run: npm run build
         env:
           WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
           WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.name }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          path: dist
+          merge-multiple: true
       - name: Checksums
-        shell: pwsh
-        run: |
-          # LF line endings, so `sha256sum -c SHA256SUMS.txt` works too.
-          $sums = Get-ChildItem dist -Filter *.exe | ForEach-Object {
-            "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)"
-          }
-          [IO.File]::WriteAllText("$PWD/dist/SHA256SUMS.txt", (($sums -join "`n") + "`n"))
+        working-directory: dist
+        run: sha256sum -- * > SHA256SUMS.txt && cat SHA256SUMS.txt
       - name: Draft release
-        shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           # Release notes: this version's section of CHANGELOG.md, plus how to check the downloads.
-          $v = $env:GITHUB_REF_NAME.TrimStart('v')
-          $lines = @(Get-Content CHANGELOG.md -Encoding utf8)
-          $start = [Array]::FindIndex($lines, [Predicate[string]]{ param($l) $l.StartsWith("## [$v]") })
-          if ($start -lt 0) { throw "No CHANGELOG.md section for $v" }
-          $end = [Array]::FindIndex($lines, $start + 1, [Predicate[string]]{ param($l) $l.StartsWith('## ') })
-          if ($end -lt 0) { $end = $lines.Length }
-          $body = $lines[($start + 1)..($end - 1)] | Where-Object { $_ -notmatch '^\[.+\]: ' }
-          $extra = @(
-            '',
-            '**Not affiliated with Docker, Inc.** Requires Docker Sandboxes (sbx) on Windows; the setup guide installs it with winget.',
-            '',
-            'Check a download in PowerShell: (Get-FileHash <file> -Algorithm SHA256).Hash must match SHA256SUMS.txt.'
-          )
-          (@($body) + $extra) -join "`n" | Set-Content release-notes.md -Encoding utf8
-          gh release create $env:GITHUB_REF_NAME dist/*.exe dist/SHA256SUMS.txt --draft --title "Sandbox Manager $env:GITHUB_REF_NAME" --notes-file release-notes.md
+          v="${GITHUB_REF_NAME#v}"
+          awk -v head="## [$v]" '
+            index($0, head) == 1 { on = 1; next }
+            on && /^## / { exit }
+            on && !/^\[.+\]: / { print }
+          ' CHANGELOG.md > release-notes.md
+          [ -s release-notes.md ] || { echo "No CHANGELOG.md section for $v"; exit 1; }
+          cat >> release-notes.md <<'EOF'
+
+          **Not affiliated with Docker, Inc.** Needs Docker Sandboxes (`sbx`): Windows 11, macOS 14+ on Apple silicon, or Ubuntu 24.04+.
+
+          | System | Download |
+          | --- | --- |
+          | Windows | `SandboxManager-Setup-*.exe` (installer) or `SandboxManager-*-portable.exe` |
+          | macOS (Apple silicon) | `SandboxManager-*-mac-arm64.dmg` |
+          | Ubuntu (x64 / ARM) | `SandboxManager-*-linux-*.deb` (x64 or arm64), install with `sudo apt install ./<file>.deb` |
+
+          Check a download: `sha256sum -c SHA256SUMS.txt --ignore-missing` (macOS: `shasum -a 256 -c …`, Windows: `(Get-FileHash <file>).Hash`).
+          EOF
+          gh release create "$GITHUB_REF_NAME" dist/* --draft --title "Sandbox Manager $GITHUB_REF_NAME" --notes-file release-notes.md

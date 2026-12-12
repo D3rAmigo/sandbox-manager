@@ -167,7 +167,7 @@ function InstallStep() {
       <Status checking={!st.known} ok={st.sbxFound} okText={t('wiz.install.ok')} badText={t('wiz.install.missing')} />
       {st.known && !st.sbxFound && (
         <>
-          <P k={st.winget ? 'wiz.install.how' : 'setup.noWinget'} />
+          <P k={st.installer ? 'wiz.install.how' : 'setup.noWinget'} />
           <div className="flex flex-wrap gap-2">
             <InstallActions onLeave={minimizeGuide} />
             <RecheckButton />
@@ -374,17 +374,26 @@ function StepContent({ id }: { id: StepId }) {
   }
 }
 
-/** Done marks in the step list for the three setup steps. */
-function useStepDone(): Partial<Record<StepId, boolean>> {
+/**
+ * Done marks in the step list. The three setup steps are done when the check passes, wherever
+ * the user is; every other step once the user has moved past it (or is on the last step).
+ */
+function useStepDone(reached: number): Partial<Record<StepId, boolean>> {
   const st = useSetupStatus()
-  if (!st.known) return {}
-  return { install: st.sbxFound, login: st.authOk, policy: st.policyOk }
+  const done: Partial<Record<StepId, boolean>> = {}
+  STEPS.forEach((s, i) => {
+    done[s.id] = i < reached || (s.id === 'done' && i === reached)
+  })
+  done.install = st.known && st.sbxFound
+  done.login = st.known && st.authOk
+  done.policy = st.known && st.policyOk
+  return done
 }
 
 export function Guide() {
   const { guide, setGuideStep, closeGuide, openGuide } = useStore()
   const { t } = useI18n()
-  const done = useStepDone()
+  const done = useStepDone(guide.reached)
   const panel = useRef<HTMLDivElement>(null)
   const step = Math.min(Math.max(guide.step, 0), STEPS.length - 1)
   const current = STEPS[step]

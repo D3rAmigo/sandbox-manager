@@ -13,11 +13,15 @@ import { Terminals } from './components/Terminals'
 import { cx } from './components/ui'
 import { I18nProvider, useI18n } from './i18n'
 import { StoreProvider, useStore, type View } from './store'
+import { api } from './util'
+
+/** macOS draws its window buttons at the left of the title bar, Windows and Linux at the right. */
+const isMac = api.platform === 'darwin'
 
 function TitleBar() {
   const { t } = useI18n()
   return (
-    <div className="drag flex h-10 shrink-0 items-center gap-2.5 pl-3.5 pr-[150px]">
+    <div className={cx('drag flex h-10 shrink-0 items-center gap-2.5', isMac ? 'pr-3.5 pl-[84px]' : 'pr-[150px] pl-3.5')}>
       <div className="flex size-5 items-center justify-center rounded-md bg-gradient-to-br from-[#4cc2ff] to-[#0067c0]">
         <Boxes className="size-3 text-white" />
       </div>

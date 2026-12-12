@@ -10,6 +10,7 @@ function listen<T extends unknown[]>(channel: string, cb: (...args: T) => void):
 }
 
 const api: SbxmApi = {
+  platform: process.platform,
   list: (bg) => inv('sbx:list', !!bg),
   inspect: (n) => inv('sbx:inspect', n),
   start: (n) => inv('sbx:start', n),

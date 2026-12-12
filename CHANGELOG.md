@@ -6,6 +6,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- macOS (Apple silicon) and Linux (Ubuntu 24.04+, x64 and arm64) versions: a dmg/zip and a deb,
+  built and start-tested on GitHub's runners. On macOS the app installs and updates Docker Sandboxes
+  with Homebrew; on Linux it updates the docker-sbx package with apt and shows Docker's install
+  commands. Updates of Docker Sandboxes are checked against Docker's GitHub releases there.
+- Path checks and warnings for macOS and Linux paths (`/`, home folder, system folders, `~/.config`,
+  `~/Library` …), texts per system and a native macOS menu (Quit, Hide, copy and paste).
+
+### Fixed
+- Setup guide: steps you have moved past now turn green, not only the three setup checks. The guide
+  remembers how far you got.
+
+### Changed
+- Test switch `SBXM_WINGET_PATH` is now `SBXM_INSTALLER_PATH` (winget or Homebrew).
+
 ## [1.2.0] - 2026-12-12
 
 ### Added

@@ -37,7 +37,10 @@ names, agents and services against `sbx`'s own lists; paths must be existing loc
 Windows sign in to that server); ports, templates, resources and IDs against strict patterns.
 
 **Processes.** `sbx` and `winget` run through `execFile` with an argument array, never a shell.
-`sbx` is looked up at its per-user install location first, then only in absolute `PATH` entries.
+`sbx` is looked up at its documented install location first, then only in absolute `PATH` entries.
+On macOS and Linux the install and update tabs run Docker's documented commands (`brew …`,
+`sudo apt-get …`) through `/bin/sh -c` with a fixed command line; nothing typed by the user is
+part of it, and the Homebrew path is quoted. sudo asks for the password in the tab itself.
 Secret values travel to `sbx` on stdin, never in arguments; the activity log, which lives in memory
 only, never shows them, nor the output of `sbx secret ls`.
 
@@ -50,12 +53,14 @@ Electron fuses switch off `ELECTRON_RUN_AS_NODE`, `NODE_OPTIONS`, `--inspect` an
 `file://` pages, and the app only loads its own integrity-checked `app.asar`. The app quits when started with remote
 debugging. Test switches (`SBXM_*` environment variables) work only in development builds.
 
-**Warnings, not blocks.** Mounting a whole drive, the user folder, Windows or program folders, or
-folders such as `.ssh` or `AppData`, and publishing a port on all network interfaces, show a
+**Warnings, not blocks.** Mounting a whole drive (or `/`), the user folder, system or program
+folders, or folders such as `.ssh`, `AppData`, `~/.config` or `~/Library`, and publishing a port on all network interfaces, show a
 warning before a sandbox is created.
 
-**Updates of Docker Sandboxes.** The app asks winget whether a newer `sbx` exists. The update itself
-runs visibly in a terminal tab, so winget's prompts and agreements stay with the user.
+**Updates of Docker Sandboxes.** On Windows the app asks winget whether a newer `sbx` exists; on
+macOS and Linux it reads the public metadata of the latest release of `docker/sbx-releases` on
+GitHub. The update itself runs visibly in a terminal tab (winget, Homebrew or apt), so prompts and
+agreements stay with the user. The app offers it only when that package manager installed `sbx`.
 
 **Updates of the app.** If enabled in the settings (default), the main process reads the public
 metadata of the latest GitHub release of the repository named in `package.json`, without cookies or
@@ -68,5 +73,8 @@ tokens, and shows a link to the release page. The app never downloads or starts 
 
 - Releases are only signed when a certificate is configured (see CONTRIBUTING.md); without one,
   Windows SmartScreen warns on first start. Organizations should sign with their own certificate.
+- The macOS app is signed ad hoc, not with an Apple Developer ID, and not notarized: Gatekeeper
+  asks before the first start, and the signature does not name a publisher. Linux packages are
+  not signed; check them against `SHA256SUMS.txt`.
 - Build tooling (electron-builder and its dependencies) has known advisories in `npm audit`;
   none of these packages are part of the shipped app (`npm audit --omit=dev` is clean).

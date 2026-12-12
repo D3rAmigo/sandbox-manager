@@ -44,7 +44,7 @@ export function resultText(r: CmdResult): string {
   return (r.stderr || r.stdout || r.error || (r.ok ? 'OK' : t('common.exitCode', { code: String(r.code) }))).trim()
 }
 
-/** Shortens C:\Users\<name>\… to ~\… for display. */
+/** Shortens the home folder (C:\Users\<name>, /Users/<name>, /home/<name>) to ~ for display. */
 export function shortPath(p: string): string {
-  return p.replace(/^C:\\Users\\[^\\]+/i, '~')
+  return p.replace(/^C:\\Users\\[^\\]+/i, '~').replace(/^\/(?:Users|home)\/[^/]+(?=\/|$)/, '~')
 }

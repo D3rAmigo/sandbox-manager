@@ -2,11 +2,11 @@ import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { extname, join, resolve, sep } from 'node:path'
-import { type Lang, resolveLang } from '@shared/i18n'
+import { hostOf, type Lang, resolveLang, setHost } from '@shared/i18n'
 import { externalUrlAllowed } from '@shared/security'
 import type { AppInfo } from '@shared/types'
 import { app, BrowserWindow, dialog, type IpcMainInvokeEvent, ipcMain, Menu, protocol, session, shell } from 'electron'
-import { appUpdateCheck } from './appUpdate'
+import { appUpdateCheck, latestSbxRelease } from './appUpdate'
 import { setMainLang } from './i18n'
 import { PtyManager } from './pty'
 import { allowTestHooks, SbxService } from './sbx'
@@ -58,6 +58,8 @@ function serveUi(): void {
   })
 }
 
+setHost(hostOf(process.platform))
+const isMac = process.platform === 'darwin'
 const sbx = new SbxService()
 let win: BrowserWindow | null = null
 let ptys: PtyManager
@@ -80,8 +82,10 @@ function createWindow(): void {
     show: false,
     title: 'Sandbox Manager',
     backgroundColor: THEME.dark.color,
+    // Own title bar: Windows and Linux draw their window buttons over its right end,
+    // macOS keeps its traffic lights at the left, centred in the 40 px bar.
     titleBarStyle: 'hidden',
-    titleBarOverlay: { ...THEME.dark, height: 40 },
+    ...(isMac ? { trafficLightPosition: { x: 14, y: 13 } } : { titleBarOverlay: { ...THEME.dark, height: 40 } }),
     icon: join(__dirname, '../../build/icon.png'),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
@@ -163,7 +167,7 @@ function registerIpc(): void {
   handle('sbx:diagnose', () => sbx.diagnose())
   handle('sbx:daemonStart', () => sbx.daemonStart())
   handle('sbx:setupCheck', () => sbx.setupCheck())
-  handle('sbx:updateCheck', () => sbx.updateCheck())
+  handle('sbx:updateCheck', () => sbx.updateCheck(latestSbxRelease))
   handle('app:updateCheck', () => appUpdateCheck(!app.isPackaged && process.env.SBXM_TEST_HOOKS === '1'))
   handle('policy:init', (mode: unknown) => sbx.policyInit(mode))
   handle('sbx:agents', () => sbx.agents())
@@ -216,7 +220,8 @@ function registerIpc(): void {
       electron: process.versions.electron,
       sbxPath: sbx.sbxPath,
       noticesAvailable: existsSync(noticesPath()),
-      home: homedir()
+      home: homedir(),
+      platform: process.platform
     })
   )
   handle('app:openNotices', async () => {
@@ -226,7 +231,7 @@ function registerIpc(): void {
   ipcMain.on('theme:set', (e, theme: unknown) => {
     if (e.sender !== win?.webContents || (theme !== 'dark' && theme !== 'light')) return
     try {
-      win.setTitleBarOverlay({ ...THEME[theme], height: 40 })
+      if (!isMac) win.setTitleBarOverlay({ ...THEME[theme], height: 40 })
       win.setBackgroundColor(THEME[theme].color)
     } catch {
       /* overlay not supported */
@@ -254,7 +259,9 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(() => {
     app.setAppUserModelId(APP_ID)
     // No application menu in the installed app: it only offers reload and developer tools.
-    if (app.isPackaged) Menu.setApplicationMenu(null)
+    // macOS needs one for Quit, Hide and the edit shortcuts (copy and paste in text fields).
+    if (isMac) Menu.setApplicationMenu(Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }]))
+    else if (app.isPackaged) Menu.setApplicationMenu(null)
     restrictPermissions()
     serveUi()
     setMainLang(resolveLang(app.getLocale()))

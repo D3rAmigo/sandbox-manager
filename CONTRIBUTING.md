@@ -28,14 +28,16 @@ By contributing you agree that your contribution is licensed under the MIT licen
 ## Releases and code signing
 
 1. Set `version` in `package.json`, move the "Unreleased" entries in `CHANGELOG.md` under that version.
-2. Push a tag `v<version>`. The *Release* workflow checks that the tag matches, builds both
-   executables, writes `SHA256SUMS.txt` and creates a **draft** release; publish it by hand after a
-   last look.
+2. Push a tag `v<version>`. The *Release* workflow checks that the tag matches, builds the Windows
+   executables, the macOS dmg/zip (Apple silicon) and the Linux debs (x64, arm64) on GitHub's runners,
+   writes `SHA256SUMS.txt` and creates a **draft** release; publish it by hand after a last look.
 3. Signing: add the repository secrets `WIN_CSC_LINK` (base64 of a `.pfx` code-signing certificate)
    and `WIN_CSC_KEY_PASSWORD`. electron-builder then signs the app, the installer and the uninstaller
    with a timestamp. Without them the files are unsigned and Windows SmartScreen warns on first
    start. Certificates kept in a cloud HSM (for example Azure Trusted Signing) need electron-builder's
-   `win.azureSignOptions` instead; see its documentation.
+   `win.azureSignOptions` instead; see its documentation. macOS builds are signed ad hoc
+   (`mac.identity: "-"`); signing with a Developer ID and notarizing needs an Apple Developer account
+   and `mac.identity`, `hardenedRuntime` and notarize settings in electron-builder.
 
 The app looks for new releases of itself at the GitHub repository named in `package.json`
 (`repository`). Forks should point that field at their own repository.

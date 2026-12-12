@@ -1,6 +1,6 @@
 # Sandbox Manager
 
-Windows-Desktop-App zum Verwalten von [Docker Sandboxes](https://docs.docker.com/ai/sandboxes/)
+Desktop-App für Windows, macOS und Linux zum Verwalten von [Docker Sandboxes](https://docs.docker.com/ai/sandboxes/)
 (microVMs für KI-Coding-Agents, CLI `sbx`). Sandboxes anlegen, starten, stoppen, neu erstellen und
 löschen, Agent- und Shell-Terminals öffnen, Netzwerkregeln, Ports und Approvals verwalten, ohne
 `sbx`-Befehle zu tippen.
@@ -19,7 +19,7 @@ löschen, Agent- und Shell-Terminals öffnen, Netzwerkregeln, Ports und Approval
   „Zeig es mir“ springt auf die erklärte Seite; der Assistent wartet als kleiner Button und kommt
   zurück, wenn ein Installations- oder Anmelde-Tab endet.
 - **Einrichtungs-Checkliste** in der Übersicht, solange etwas fehlt, mit je einem Button für
-  Installation (winget), Anmeldung (`sbx login`) und Netzwerk-Policy (`sbx policy init`, nur solange
+  Installation (winget unter Windows, Homebrew auf dem Mac, unter Linux mit Anleitung), Anmeldung (`sbx login`) und Netzwerk-Policy (`sbx policy init`, nur solange
   noch keine globale Policy existiert).
 - **Übersicht** aller Sandboxes als Karten oder Liste, aktualisiert alle 4 Sekunden, mit Suche.
 - **Terminals** in beliebig vielen Tabs: Agent starten oder fortsetzen, Shell (auch als root), eigener
@@ -31,7 +31,8 @@ löschen, Agent- und Shell-Terminals öffnen, Netzwerkregeln, Ports und Approval
 - **Zugänge**: API-Schlüssel und Tokens mit `sbx secret` hinterlegen, ersetzen und entfernen (für alle
   oder eine Sandbox), dazu die OpenAI-Anmeldung für Codex im Browser.
 - **Statusmenü** in der Titelleiste: Docker-Anmeldung, sbx-Version und Daemon und ob eine neuere
-  Version von Docker Sandboxes verfügbar ist (über winget; das Update läuft sichtbar im Terminal-Tab).
+  Version von Docker Sandboxes verfügbar ist (Windows: winget, macOS/Linux: Dockers GitHub-Releases;
+  das Update läuft sichtbar im Terminal-Tab mit winget, Homebrew oder apt).
 - **Warnungen** vor dem Einbinden ganzer Laufwerke, des Benutzerordners, von Systemordnern oder
   Ordnern wie `.ssh` und vor Port-Freigaben ins ganze Netzwerk.
 - **App-Updates**: Eine neue Version auf GitHub erscheint im Statusmenü mit Link zur Download-Seite
@@ -40,17 +41,40 @@ löschen, Agent- und Shell-Terminals öffnen, Netzwerkregeln, Ports und Approval
 - **Lebenszyklus**: Starten, Stoppen, Löschen (Name zur Bestätigung eintippen), Neu erstellen.
 - **Netzwerk**: VM- und globale Regeln, Port-Freigaben, offene Approvals, Policy-Log.
 - **Aktivität**: jeder ausgeführte `sbx`-Befehl mit Ausgabe, Dauer und Exit-Code.
-- Deutsch und Englisch (folgt Windows, umschaltbar in den Einstellungen), dunkles und helles Design.
+- Deutsch und Englisch (folgt dem System, umschaltbar in den Einstellungen), dunkles und helles Design.
 
 ## Installation
+
+Download unter [Releases](https://github.com/D3rAmigo/sandbox-manager/releases). Die App braucht
+Docker Sandboxes (`sbx`) und läuft dort, wo es läuft: Windows 11 x64, macOS 14+ mit Apple-Chip und
+Ubuntu 24.04+ (x64 oder arm64). Für die Anmeldung ist ein Docker-Konto nötig.
+
+**Windows**
 
 - `SandboxManager-Setup-<version>.exe`: Installer, pro Benutzer, ohne Admin-Rechte. Fehlt Docker
   Sandboxes, bietet er die Installation über winget an (Dockers Lizenz wird dort akzeptiert).
 - `SandboxManager-<version>-portable.exe`: läuft ohne Installation.
 
-Voraussetzungen: Windows 10/11 x64 und Docker Sandboxes, das der Installer oder die App installieren
-kann. Für die Anmeldung ist ein Docker-Konto nötig. Die EXE-Dateien sind noch nicht signiert;
-SmartScreen kann beim ersten Start warnen.
+Die EXE-Dateien sind noch nicht signiert; SmartScreen warnt beim ersten Start („Weitere
+Informationen“ → „Trotzdem ausführen“).
+
+**macOS (Apple-Chip)**
+
+`SandboxManager-<version>-mac-arm64.dmg` öffnen und die App in „Programme“ ziehen. Sie ist ad hoc
+signiert, aber nicht von Apple beglaubigt (dafür braucht es eine kostenpflichtige Apple-Developer-ID).
+macOS verweigert deshalb den ersten Start: Systemeinstellungen → Datenschutz & Sicherheit → „Dennoch
+öffnen“ neben Sandbox Manager. Fehlt Docker Sandboxes, installiert die App es auf Wunsch über Homebrew.
+
+**Linux (Ubuntu 24.04+)**
+
+```sh
+sudo apt install ./SandboxManager-<version>-linux-<arch>.deb
+```
+
+Das Paket richtet Electrons Sandbox ein (AppArmor-Profil unter Ubuntu 24.04). Docker Sandboxes
+installierst du so, wie Docker es beschreibt (`curl -fsSL https://get.docker.com | sudo REPO_ONLY=1 sh`,
+danach `sudo apt install docker-sbx`); lokale Sandboxes brauchen KVM und deinen Benutzer in der
+Gruppe `kvm`.
 
 Entwicklung, Sicherheitsmodell, Test-Schalter und bekannte Einschränkungen stehen ausführlich in der
 englischen [README](README.md).
