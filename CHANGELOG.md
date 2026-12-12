@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-12
+
 ### Added
 - macOS (Apple silicon) and Linux (Ubuntu 24.04+, x64 and arm64) versions: a dmg/zip and a deb,
   built and start-tested on GitHub's runners. On macOS the app installs and updates Docker Sandboxes
@@ -83,5 +85,6 @@ this update.
 - First version: overview, terminals, lifecycle, recreate, network rules, ports, approvals, policy
   log, activity log, setup checklist and installer step for Docker Sandboxes.
 
-[Unreleased]: https://github.com/D3rAmigo/sandbox-manager/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/D3rAmigo/sandbox-manager/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v1.3.0
 [1.2.0]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v1.2.0
