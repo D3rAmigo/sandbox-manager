@@ -48,6 +48,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+        env:
+          # electron-builder skips signing in pull requests; the macOS build is signed ad hoc
+          # (no certificate, no secret), so sign there too and the start test checks the real thing.
+          CSC_FOR_PULL_REQUEST: 'true'
       - name: Update files
         shell: bash
         # The app's own updater reads latest*.yml from the release; make sure every system writes its file.
