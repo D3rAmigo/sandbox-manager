@@ -1,3 +1,4 @@
+import { checkState } from '@shared/setup'
 import type { PolicyMode, SetupCheck } from '@shared/types'
 import { BookOpen, CircleCheck, CircleX, Compass, Download, LogIn, RefreshCw, ShieldCheck, TriangleAlert } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
@@ -7,7 +8,7 @@ import { api } from '../util'
 import { Button, Card, cx, inputCls, Spinner } from './ui'
 
 export const SBX_DOCS = 'https://docs.docker.com/ai/sandboxes/'
-const passed = (c?: SetupCheck) => !c || c.status === 'pass' || c.status === 'skip'
+export const SBX_RELEASES = 'https://github.com/docker/sbx-releases/releases/latest'
 
 /** What `sbx diagnose` says about installation, sign-in and the global policy. */
 export function useSetupStatus() {
@@ -19,9 +20,11 @@ export function useSetupStatus() {
     known: !!setup,
     sbxFound,
     installer: !!setup?.installer,
-    authOk: sbxFound && passed(auth),
+    authOk: sbxFound && checkState(auth) === 'ok',
+    authUnverified: sbxFound && checkState(auth) === 'unverified',
     authHint: auth?.hint,
-    policyOk: sbxFound && passed(policy),
+    policyOk: sbxFound && checkState(policy) === 'ok',
+    policyUnverified: sbxFound && checkState(policy) === 'unverified',
     policyMode: policy?.message.replace(/^initialized\s*/, '').replace(/[()]/g, '') ?? '',
     others: (setup?.checks ?? []).filter(
       (c) => c.id !== 'authentication' && c.id !== 'global-network-policy' && c.id !== 'daemon' && (c.status === 'fail' || c.status === 'warn')
@@ -58,6 +61,11 @@ export function InstallActions({ onLeave }: { onLeave?: () => void }) {
       <Button size="sm" variant="subtle" icon={<BookOpen className="size-3.5" />} onClick={() => api.openExternal(SBX_DOCS)}>
         {t('setup.docs')}
       </Button>
+      {api.platform === 'linux' && (
+        <Button size="sm" variant="subtle" icon={<Download className="size-3.5" />} onClick={() => api.openExternal(SBX_RELEASES)}>
+          {t('setup.releases')}
+        </Button>
+      )}
       {/* Linux has no install the app runs for you (it needs sudo and Docker's setup script). */}
       {api.platform !== 'linux' && (
         <Button
@@ -154,34 +162,45 @@ export function SetupPanel() {
 
       {st.sbxFound && (
         <>
-          <Step done={st.authOk} title={st.authOk ? t('setup.authOk') : t('setup.authMissing')} action={<LoginAction />}>
-            <Rich text={t('setup.loginHint')} />
+          <Step
+            done={st.authOk}
+            title={st.authOk ? t('setup.authOk') : st.authUnverified ? t('setup.authUnknown') : t('setup.authMissing')}
+            action={<LoginAction />}
+          >
+            {st.authUnverified ? <Rich text={t('setup.unverified')} /> : <Rich text={t('setup.loginHint')} />}
             {st.authHint ? <div className="mt-1">{st.authHint}</div> : null}
           </Step>
 
           <Step
             done={st.policyOk}
-            title={st.policyOk ? t('setup.policyOk', { mode: st.policyMode }) : t('setup.policyMissing')}
+            title={st.policyOk ? t('setup.policyOk', { mode: st.policyMode }) : st.policyUnverified ? t('setup.policyUnknown') : t('setup.policyMissing')}
             action={
-              <>
-                <select className={`${inputCls} w-48`} value={mode} aria-label={t('wiz.policy.title')} onChange={(e) => setMode(e.target.value as PolicyMode)}>
-                  <option value="balanced">{t('setup.policyRecommended')}</option>
-                  <option value="allow-all">allow-all</option>
-                  <option value="deny-all">deny-all</option>
-                </select>
-                <Button
-                  size="sm"
-                  variant="primary"
-                  busy={policyInit.busy}
-                  icon={<ShieldCheck className="size-3.5" />}
-                  onClick={() => void policyInit.run(mode)}
-                >
-                  {t('setup.policySet')}
-                </Button>
-              </>
+              st.policyUnverified ? null : (
+                <>
+                  <select
+                    className={`${inputCls} w-48`}
+                    value={mode}
+                    aria-label={t('wiz.policy.title')}
+                    onChange={(e) => setMode(e.target.value as PolicyMode)}
+                  >
+                    <option value="balanced">{t('setup.policyRecommended')}</option>
+                    <option value="allow-all">allow-all</option>
+                    <option value="deny-all">deny-all</option>
+                  </select>
+                  <Button
+                    size="sm"
+                    variant="primary"
+                    busy={policyInit.busy}
+                    icon={<ShieldCheck className="size-3.5" />}
+                    onClick={() => void policyInit.run(mode)}
+                  >
+                    {t('setup.policySet')}
+                  </Button>
+                </>
+              )
             }
           >
-            <Rich text={t('setup.policyHint')} />
+            {st.policyUnverified ? <Rich text={t('setup.unverified')} /> : <Rich text={t('setup.policyHint')} />}
           </Step>
 
           {st.others.map((c) => (

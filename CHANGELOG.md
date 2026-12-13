@@ -6,6 +6,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.0.2] - 2026-12-13
+
+### Added
+- The setup guide lets you choose the look (Standard or Modern) on its first page.
+- Linux: the install help now covers Debian-based systems such as Kali (install the `.deb` from the Docker
+  Sandboxes releases) and has a “Download page” button.
+
+### Changed
+- The texts for the Modern look no longer mention Windows.
+
+### Fixed
+- The setup checklist no longer shows “signed in” or “network policy set” when sbx skipped those checks
+  because its daemon is not running. It says they are not checked and what to do.
+
 ## [2.0.1] - 2026-12-13
 
 ### Changed
@@ -207,7 +221,8 @@ this update.
 - First version: overview, terminals, lifecycle, recreate, network rules, ports, approvals, policy
   log, activity log, setup checklist and installer step for Docker Sandboxes.
 
-[Unreleased]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.1...HEAD
+[Unreleased]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.2...HEAD
+[2.0.2]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v2.0.2
 [2.0.1]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v2.0.1
 [2.0.0]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v2.0.0
 [1.6.1]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v1.6.1

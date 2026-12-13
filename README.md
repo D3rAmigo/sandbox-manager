@@ -106,7 +106,10 @@ sudo apt install ./SandboxManager-<version>-linux-<arch>.deb
 
 The package sets up Electron's sandbox (an AppArmor profile on Ubuntu 24.04). Install Docker
 Sandboxes as Docker describes it (`curl -fsSL https://get.docker.com | sudo REPO_ONLY=1 sh`, then
-`sudo apt install docker-sbx`); local sandboxes need KVM and your user in the `kvm` group.
+`sudo apt install docker-sbx`; Ubuntu 24.04 or later). On other distributions such as Debian or Kali that script
+often sets up the wrong repository: install the matching `DockerSandboxes-linux-<arch>-ubuntu2604.deb` from the
+[Docker Sandboxes releases](https://github.com/docker/sbx-releases/releases/latest) with `sudo apt install ./<file>.deb`
+instead. Local sandboxes need KVM and your user in the `kvm` group.
 
 **Where sbx is looked up:** the documented install location first (Windows
 `%LOCALAPPDATA%\DockerSandboxes\bin\sbx.exe`, macOS `/opt/homebrew/bin/sbx` or

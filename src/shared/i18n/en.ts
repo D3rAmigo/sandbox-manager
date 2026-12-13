@@ -335,6 +335,7 @@ export const en: Record<keyof typeof de, string> = {
   'setup.openGuide': 'Open guide',
   'setup.sbxOk': 'Docker Sandboxes is installed',
   'setup.sbxMissing': 'Docker Sandboxes (sbx) is not installed',
+  'setup.releases': 'Download page',
   'setup.docs': 'Instructions',
   'setup.install': 'Install now',
   'setup.installHint':
@@ -342,6 +343,9 @@ export const en: Record<keyof typeof de, string> = {
   'setup.noWinget': 'winget was not found. Install Docker Sandboxes using the instructions, then click “Check again”.',
   'setup.authOk': 'Signed in to Docker',
   'setup.authMissing': 'Not signed in to Docker',
+  'setup.authUnknown': 'Docker sign-in not checked',
+  'setup.policyUnknown': 'Network policy not checked',
+  'setup.unverified': 'The daemon is not running, so this could not be checked. Sign in or start it with `sbx daemon start`, then click “Check again”.',
   'setup.login': 'Sign in to Docker',
   'setup.loginHint':
     'Runs `sbx login` in a terminal tab. Docker’s sign-in page opens in your browser; if not, click the link in the terminal. Once you have signed in and the tab ends, the app checks again automatically.',
@@ -368,8 +372,8 @@ export const en: Record<keyof typeof de, string> = {
   'settings.lookClassic': 'Standard',
   'settings.lookWin11': 'Modern',
   'settings.lookClassicHint': "The app's own look.",
-  'settings.lookWin11Hint': 'Mica background, your Windows accent colour, switches and a wide navigation.',
-  'settings.lookWin11NoMica': 'Accent colour, switches and the wide navigation are on. The Mica background needs Windows 11 (22H2 or newer).',
+  'settings.lookWin11Hint': 'A soft background, your system colour, switches and a wide navigation.',
+  'settings.lookWin11NoMica': 'System colour, switches and the wide navigation are on. The soft background is not available on this system.',
   'settings.poll': 'Refresh',
   'settings.seconds': '{n} s',
   'settings.pollHint': 'How often the list of sandboxes is reloaded in the background.',
@@ -422,7 +426,7 @@ export const en: Record<keyof typeof de, string> = {
   'wiz.welcome.p2': 'The app only ever runs `sbx` commands. Everything you click here you could also type in a terminal; “Activity” shows every command.',
   'wiz.welcome.p3':
     'This guide first sets up Docker Sandboxes and then gives you a short tour of how the app works. You can start it again at any time with “Guide” in the sidebar.',
-  'wiz.welcome.prefs': 'Language and appearance',
+  'wiz.welcome.prefs': 'Language, theme and look',
 
   'wiz.install.nav': 'Docker Sandboxes',
   'wiz.install.title': 'Install Docker Sandboxes',
@@ -728,10 +732,10 @@ export const en: Record<keyof typeof de, string> = {
   'setup.installHint@mac':
     'Installs via Homebrew (`brew install docker/tap/sbx`) in a terminal tab, as Docker describes it. The app checks again automatically afterwards.',
   'setup.installHint@linux':
-    'On Linux (supported: Ubuntu 24.04 or later) you install Docker Sandboxes yourself in a terminal: `curl -fsSL https://get.docker.com | sudo REPO_ONLY=1 sh`, then `sudo apt install docker-sbx`. Local sandboxes need KVM turned on and your user in the `kvm` group. Then click “Check again”.',
+    'On Linux you install Docker Sandboxes yourself in a terminal. **Ubuntu 24.04 or later:** `curl -fsSL https://get.docker.com | sudo REPO_ONLY=1 sh`, then `sudo apt install docker-sbx`. **Other distributions (Debian, Kali, Mint …):** Docker’s script often sets up the wrong repository there. Instead, use “Download page” to get `DockerSandboxes-linux-amd64-ubuntu2604.deb` (on ARM: `arm64`) and install it with `sudo apt install ./DockerSandboxes-linux-amd64-ubuntu2604.deb`. On Kali the newest file (2604) worked; if it does not fit, try `ubuntu2404`. Local sandboxes need KVM turned on (`lsmod | grep kvm`, otherwise `sudo kvm-ok`) and your user in the `kvm` group (`sudo usermod -aG kvm $USER`, then sign in again). Then click “Check again”.',
   'setup.noWinget@mac': 'Homebrew was not found. Install Homebrew (https://brew.sh) or Docker Sandboxes using the instructions, then click “Check again”.',
   'setup.noWinget@linux':
-    'On Linux (supported: Ubuntu 24.04 or later) you install Docker Sandboxes yourself in a terminal: `curl -fsSL https://get.docker.com | sudo REPO_ONLY=1 sh`, then `sudo apt install docker-sbx`. Local sandboxes need KVM turned on and your user in the `kvm` group. Then click “Check again”.',
+    'On Linux you install Docker Sandboxes yourself in a terminal. **Ubuntu 24.04 or later:** `curl -fsSL https://get.docker.com | sudo REPO_ONLY=1 sh`, then `sudo apt install docker-sbx`. **Other distributions (Debian, Kali, Mint …):** Docker’s script often sets up the wrong repository there. Instead, use “Download page” to get `DockerSandboxes-linux-amd64-ubuntu2604.deb` (on ARM: `arm64`) and install it with `sudo apt install ./DockerSandboxes-linux-amd64-ubuntu2604.deb`. On Kali the newest file (2604) worked; if it does not fit, try `ubuntu2404`. Local sandboxes need KVM turned on (`lsmod | grep kvm`, otherwise `sudo kvm-ok`) and your user in the `kvm` group (`sudo usermod -aG kvm $USER`, then sign in again). Then click “Check again”.',
   'settings.langSystem@mac': 'Same as macOS ({lang})',
   'settings.langSystem@linux': 'Same as the system ({lang})',
   'wiz.install.p1@mac':

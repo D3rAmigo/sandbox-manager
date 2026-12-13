@@ -29,7 +29,7 @@ import { Rich, useI18n } from '../i18n'
 import { useStore, type View } from '../store'
 import { api } from '../util'
 import { useDialogs } from './dialogs'
-import { LanguagePicker, ThemePicker } from './Settings'
+import { LanguagePicker, LookPicker, ThemePicker } from './Settings'
 import { InstallActions, LoginAction, RecheckButton, SBX_DOCS, usePolicyInit, useSetupStatus } from './Setup'
 import { Button, cx, Spinner } from './ui'
 
@@ -150,6 +150,7 @@ function WelcomeStep() {
         <div className="flex flex-wrap gap-3">
           <LanguagePicker />
           <ThemePicker />
+          <LookPicker />
         </div>
       </div>
     </>
@@ -195,10 +196,15 @@ function LoginStep() {
         <NeedSbx />
       ) : (
         <>
-          <Status checking={!st.known} ok={st.authOk} okText={t('wiz.login.ok')} badText={t('wiz.login.missing')} />
+          <Status
+            checking={!st.known}
+            ok={st.authOk}
+            okText={t('wiz.login.ok')}
+            badText={st.authUnverified ? t('setup.authUnknown') : t('wiz.login.missing')}
+          />
           {st.known && !st.authOk && (
             <>
-              <P k="wiz.login.how" />
+              <P k={st.authUnverified ? 'setup.unverified' : 'wiz.login.how'} />
               <div className="flex flex-wrap gap-2">
                 <LoginAction onLeave={minimizeGuide} />
                 <RecheckButton />
@@ -232,6 +238,12 @@ function PolicyStep() {
         <Status checking ok={false} okText="" badText="" />
       ) : st.policyOk ? (
         <Status ok okText={t('wiz.policy.ok', { mode: st.policyMode })} badText="" />
+      ) : st.policyUnverified ? (
+        <>
+          <Status ok={false} okText="" badText={t('setup.policyUnknown')} />
+          <P k="setup.unverified" />
+          <RecheckButton />
+        </>
       ) : (
         <>
           <div className="mb-4 space-y-2" role="radiogroup" aria-label={t('wiz.policy.title')}>
