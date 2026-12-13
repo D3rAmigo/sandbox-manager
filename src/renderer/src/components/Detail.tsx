@@ -1,5 +1,5 @@
 import { agentLabel } from '@shared/agents'
-import { ArrowLeft, Bot, Boxes, Copy, FileJson, Info, RefreshCw, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, Bot, Boxes, Copy, FileJson, FolderOpen, GitCompare, Info, RefreshCw, ShieldCheck } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useI18n } from '../i18n'
 import { useStore } from '../store'
@@ -7,6 +7,7 @@ import { api, fmtDate, fmtRelative, portLabel } from '../util'
 import { SandboxNetwork } from './Network'
 import { QuickActions, SandboxMenu } from './Overview'
 import { Badge, Card, cx, Empty, IconButton, SectionTitle, Segmented, Spinner, StatusBadge } from './ui'
+import { ChangesTab, FilesTab } from './Workspace'
 
 // biome-ignore lint/suspicious/noExplicitAny: `sbx inspect --json` has no published schema; every field is optional here.
 type Inspect = Record<string, any>
@@ -91,8 +92,9 @@ function DetailsTab({ data }: { data: Inspect }) {
   )
 }
 
-type DetailTab = 'details' | 'network' | 'raw'
-const asTab = (v?: string): DetailTab | undefined => (v === 'details' || v === 'network' || v === 'raw' ? v : undefined)
+type DetailTab = 'details' | 'files' | 'changes' | 'network' | 'raw'
+const TABS: DetailTab[] = ['details', 'files', 'changes', 'network', 'raw']
+const asTab = (v?: string): DetailTab | undefined => (TABS.includes(v as DetailTab) ? (v as DetailTab) : undefined)
 
 export function Detail({ name, tab: initialTab }: { name: string; tab?: string }) {
   const { sandboxes, go, toast } = useStore()
@@ -178,6 +180,22 @@ export function Detail({ name, tab: initialTab }: { name: string; tab?: string }
                 )
               },
               {
+                value: 'files',
+                label: (
+                  <>
+                    <FolderOpen className="size-3.5" /> {t('detail.tabFiles')}
+                  </>
+                )
+              },
+              {
+                value: 'changes',
+                label: (
+                  <>
+                    <GitCompare className="size-3.5" /> {t('detail.tabChanges')}
+                  </>
+                )
+              },
+              {
                 value: 'network',
                 label: (
                   <>
@@ -196,7 +214,7 @@ export function Detail({ name, tab: initialTab }: { name: string; tab?: string }
             ]}
           />
           <div className="flex-1" />
-          {tab !== 'network' && (
+          {(tab === 'details' || tab === 'raw') && (
             <IconButton title={t('detail.reloadInspect')} onClick={() => void load()}>
               <RefreshCw className={cx('size-4', loading && 'animate-spin')} />
             </IconButton>
@@ -206,6 +224,10 @@ export function Detail({ name, tab: initialTab }: { name: string; tab?: string }
       <div className="min-h-0 flex-1 overflow-auto px-6 py-4">
         {tab === 'network' ? (
           <SandboxNetwork sb={sb} />
+        ) : tab === 'files' ? (
+          <FilesTab sb={sb} />
+        ) : tab === 'changes' ? (
+          <ChangesTab sb={sb} />
         ) : err ? (
           <div className="text-bad">{err}</div>
         ) : !data ? (

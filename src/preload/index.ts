@@ -1,5 +1,5 @@
 import type { ActivityEntry, SbxmApi } from '@shared/types'
-import { contextBridge, type IpcRendererEvent, ipcRenderer } from 'electron'
+import { contextBridge, type IpcRendererEvent, ipcRenderer, webUtils } from 'electron'
 
 const inv = (ch: string, ...a: unknown[]) => ipcRenderer.invoke(ch, ...a)
 
@@ -21,6 +21,7 @@ const api: SbxmApi = {
   recreate: (n, p) => inv('sbx:recreate', n, p),
   diagnose: () => inv('sbx:diagnose'),
   daemonStart: () => inv('sbx:daemonStart'),
+  repairSocket: () => inv('sbx:repairSocket'),
   setupCheck: () => inv('sbx:setupCheck'),
   updateCheck: () => inv('sbx:updateCheck'),
   appUpdateCheck: () => inv('app:updateCheck'),
@@ -30,7 +31,7 @@ const api: SbxmApi = {
   openExternal: (url) => ipcRenderer.send('shell:openExternal', url),
   setLanguage: (lang) => ipcRenderer.send('lang:set', lang),
   appInfo: () => inv('app:info'),
-  openNotices: () => inv('app:openNotices'),
+  notices: () => inv('app:notices'),
   agents: () => inv('sbx:agents'),
   templates: () => inv('sbx:templates'),
   secretList: () => inv('secret:list'),
@@ -42,7 +43,7 @@ const api: SbxmApi = {
   policyAdd: (d, r, s) => inv('policy:add', d, r, s ?? ''),
   policyRemove: (id, s) => inv('policy:remove', id, s ?? ''),
   policyLog: (s) => inv('policy:log', s ?? ''),
-  approvals: () => inv('policy:approvals'),
+  approvals: (bg) => inv('policy:approvals', !!bg),
   approvalRespond: (id, o) => inv('policy:approvalRespond', id, o),
 
   portList: (n) => inv('port:list', n),
@@ -61,7 +62,29 @@ const api: SbxmApi = {
   termResize: (id, c, r) => ipcRenderer.send('term:resize', id, c, r),
   termClose: (id) => ipcRenderer.send('term:close', id),
   onTermData: (cb) => listen<[string, string]>('term:data', cb),
-  onTermExit: (cb) => listen<[string, number]>('term:exit', cb)
+  onTermExit: (cb) => listen<[string, number]>('term:exit', cb),
+
+  filesList: (n, d) => inv('files:list', n, d),
+  filesUpload: (n, s, d) => inv('files:upload', n, s, d),
+  filesPickUpload: (n, d, folders) => inv('files:pickUpload', n, d, !!folders),
+  filesDownload: (n, p) => inv('files:download', n, p),
+  revealDownload: (dest) => ipcRenderer.send('files:reveal', dest),
+  pathForFile: (file) => webUtils.getPathForFile(file),
+
+  changes: (n) => inv('changes:status', n),
+  diff: (n, f, u) => inv('changes:diff', n, f, !!u),
+
+  storage: () => inv('storage:df'),
+  volumes: () => inv('storage:volumes'),
+  volumeRemove: (n) => inv('storage:volumeRemove', n),
+
+  mcpList: () => inv('mcp:list'),
+  mcpRemove: (n) => inv('mcp:remove', n),
+  mcpLoad: (n, s, l) => inv('mcp:load', n, s, !!l),
+
+  notify: (req) => ipcRenderer.send('app:notify', req),
+  onNotifyClick: (cb) => listen('app:notifyClick', cb),
+  setBadge: (count, png) => ipcRenderer.send('app:badge', count, png)
 }
 
 contextBridge.exposeInMainWorld('sbxm', api)

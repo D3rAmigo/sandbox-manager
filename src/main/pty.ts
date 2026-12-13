@@ -4,6 +4,7 @@
 import { homedir } from 'node:os'
 import { type IPty, spawn } from '@lydell/node-pty'
 import type { TerminalInfo, TerminalRequest } from '@shared/types'
+import { mcpUrl, simpleName } from './extras'
 import { mt } from './i18n'
 import { childEnv, HOST, resolveInstaller, resolveSbxPath, type SbxService, updateManager } from './sbx'
 import * as v from './validate'
@@ -27,6 +28,12 @@ export class PtyManager {
     if (req.kind === 'login') return { args: ['login'], title: mt('pty.login'), global: true }
     // OpenAI sign-in for Codex: sbx opens the browser on this PC and stores the result as a global secret.
     if (req.kind === 'openai-oauth') return { args: ['secret', 'set', 'openai', '--oauth'], title: mt('pty.openaiOauth'), global: true }
+    // Registering a remote MCP server may start an OAuth sign-in in the browser, so it runs visibly.
+    // Only --url: --command servers run on the host with the user's full rights.
+    if (req.kind === 'mcp-add') {
+      const name = simpleName(req.mcpName)
+      return { args: ['mcp', 'add', name, '--url', mcpUrl(req.mcpUrl)], title: mt('pty.mcpAdd', { name }), global: true }
+    }
     if (req.kind === 'install-sbx' || req.kind === 'update-sbx') {
       const cmd = installCommand(
         req.kind === 'install-sbx' ? 'install' : 'update',

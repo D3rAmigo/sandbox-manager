@@ -8,7 +8,7 @@ import { api, fmtDate, fmtRelative, portLabel, portSpecOf } from '../util'
 import { RiskNote, useDialogs } from './dialogs'
 import { Badge, Button, Callout, Card, cx, IconButton, inputCls, SectionTitle, Segmented } from './ui'
 
-function useLoader<T>(fn: () => Promise<T>, deps: unknown[]): { data: T | null; loading: boolean; reload: () => Promise<void> } {
+export function useLoader<T>(fn: () => Promise<T>, deps: unknown[]): { data: T | null; loading: boolean; reload: () => Promise<void> } {
   const [data, setData] = useState<T | null>(null)
   const [loading, setLoading] = useState(true)
   // fn changes on every render; the caller says through deps when it has to run again.

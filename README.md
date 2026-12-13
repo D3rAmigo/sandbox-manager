@@ -28,7 +28,25 @@ open agent and shell terminals, and manage network rules, ports and approvals, w
 - **Overview** of all sandboxes as cards or a list (name, agent, status, workspaces, ports, created,
   last used), refreshed every 4 seconds without flicker, with search.
 - **Terminals**, as many tabs as you like, for different sandboxes: start or continue the agent,
-  bash shell (also as root), or your own command. Closing a tab never stops the sandbox.
+  bash shell (also as root), or your own command. Closing a tab never stops the sandbox. Two tabs
+  side by side, search with Ctrl+F, and the last tabs can be reopened after a restart.
+- **Files** tab per sandbox: browse folders inside the sandbox, upload files and folders (button or
+  drag and drop) and download them (`sbx cp`).
+- **Changes** tab per sandbox: what the agent changed in the workspace, as a list of files and a
+  colored diff. git runs inside the sandbox, so hooks or filters in the repository never run on your
+  computer.
+- **Notifications** when a sandbox waits for a network approval, an agent rings the bell or asks for
+  attention (OSC 9/777), or an agent ends, plus a counter on the taskbar or dock icon.
+- **Command palette** (Ctrl+K / Cmd+K): jump to pages, sandboxes and terminals; open agents and
+  shells; start and stop.
+- **Storage** page: disk usage (`sbx df`), cleanup of stopped sandboxes you pick one by one, and
+  volumes. It never runs `sbx prune`.
+- **MCP servers**: list, remove, load into or unload from a running sandbox, and add remote servers
+  (https or `dhi.io/…`) with the sign-in in a terminal tab.
+- **Repair on Windows**: if sbx cannot start because Windows blocks a socket file left from the last
+  run (`containerd.sock.ttrpc`), the app moves it aside on a click, or by itself if you turn that on.
+  Everything else in the folder is only renamed, never copied or deleted.
+- **Licenses** of the app and its third-party packages, shown in the app.
 - **Lifecycle**: start, stop, delete (type the name to confirm) and recreate (reads the current
   settings and rules, shows the plan, then `sbx rm` + `sbx create` and re-adds the rules).
 - **All sbx agents**, not just Claude: Codex (OpenAI), GitHub Copilot, Cursor, Devin, Docker Agent,
@@ -101,6 +119,9 @@ Sandboxes as Docker describes it (`curl -fsSL https://get.docker.com | sudo REPO
   and the main process ignores IPC from any other sender.
 - Links open in the default browser only for `https:` URLs.
 - The app never runs `sbx logout` and never overwrites an existing global network policy.
+- git for the Changes tab and `ls` for the Files tab run inside the sandbox through `sbx exec`,
+  never on the host. MCP servers can only be added by address; servers that run as a local command
+  would run on your computer with your rights and are not offered.
 
 See [SECURITY.md](SECURITY.md) for reporting vulnerabilities.
 
@@ -150,6 +171,7 @@ For testing the setup flow without touching a real installation, start the app w
 | `SBXM_SBX_PATH` | Path to the sbx executable, e.g. a missing file to simulate "not installed" |
 | `SBXM_INSTALLER_PATH` | A stand-in for winget or Homebrew (for example a `.cmd` that only prints) |
 | `SBXM_DIAG_FILE` | A saved `sbx diagnose --format json` report used instead of running diagnose; `sbx policy init` is refused in this mode |
+| `SBXM_SBX_STATE_DIR` | A stand-in for sandboxd's state folder, to try the socket repair without touching the real one |
 
 ## Known limitations
 

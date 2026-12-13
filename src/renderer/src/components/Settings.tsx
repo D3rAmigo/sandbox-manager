@@ -1,10 +1,12 @@
 import type { AppInfo } from '@shared/types'
-import { Compass, FileText, Moon, Sun } from 'lucide-react'
+import { Compass, ExternalLink, FileText, Moon, Scale, Sun } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
 import { type LangSetting, useI18n } from '../i18n'
 import { useStore } from '../store'
 import { api } from '../util'
-import { Button, Card, SectionTitle, Segmented } from './ui'
+import { LicensesDialog, OWN_LICENSE } from './Licenses'
+import { SBX_DOCS } from './Setup'
+import { Badge, Button, Card, SectionTitle, Segmented } from './ui'
 
 export function LanguagePicker() {
   const { setting, setSetting, systemLang, t } = useI18n()
@@ -60,9 +62,10 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 }
 
 export function SettingsPage() {
-  const { openGuide, setup, appUpdatesOn, setAppUpdatesOn } = useStore()
+  const { openGuide, setup, appUpdatesOn, setAppUpdatesOn, notifyOn, setNotifyOn, notify, autoRepairOn, setAutoRepairOn } = useStore()
   const { t } = useI18n()
   const [info, setInfo] = useState<AppInfo | null>(null)
+  const [licenses, setLicenses] = useState<string | null>(null)
   useEffect(() => {
     void api.appInfo().then(setInfo)
   }, [])
@@ -88,6 +91,17 @@ export function SettingsPage() {
               <span className="text-muted">{t('settings.appUpdatesHint')}</span>
             </label>
           </Row>
+          <Row label={t('settings.notify')}>
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="flex flex-1 items-start gap-2.5">
+                <input type="checkbox" className="mt-0.5" checked={notifyOn} onChange={(e) => setNotifyOn(e.target.checked)} />
+                <span className="text-muted">{t('settings.notifyHint')}</span>
+              </label>
+              <Button size="sm" disabled={!notifyOn} onClick={() => notify({ title: t('settings.notifyTestTitle'), body: t('settings.notifyTestBody') }, true)}>
+                {t('settings.notifyTest')}
+              </Button>
+            </div>
+          </Row>
         </Card>
 
         <div>
@@ -107,6 +121,25 @@ export function SettingsPage() {
               <span className="selectable font-mono text-[12px] break-all">{info?.sbxPath ?? '–'}</span>
             </Row>
             <Row label={t('settings.sbxVersion')}>{sbxVersion ?? '–'}</Row>
+            {info?.platform === 'win32' && (
+              <Row label={t('settings.autoRepair')}>
+                <label className="flex items-start gap-2.5">
+                  <input type="checkbox" className="mt-0.5" checked={autoRepairOn} onChange={(e) => setAutoRepairOn(e.target.checked)} />
+                  <span className="text-muted">{t('settings.autoRepairHint')}</span>
+                </label>
+              </Row>
+            )}
+            <Row label={t('settings.cloud')}>
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <Badge>{t('settings.cloudBadge')}</Badge>
+                </div>
+                <div className="text-muted">{t('settings.cloudHint')}</div>
+                <Button size="sm" variant="ghost" icon={<ExternalLink className="size-3.5" />} onClick={() => api.openExternal(SBX_DOCS)}>
+                  {t('settings.cloudDocs')}
+                </Button>
+              </div>
+            </Row>
           </Card>
         </div>
 
@@ -117,15 +150,19 @@ export function SettingsPage() {
             {info && <div className="text-muted">{t('settings.version', { version: info.version, electron: info.electron })}</div>}
             <div>{t('settings.license')}</div>
             <div className="text-[12.5px] text-muted">{t('settings.disclaimer')}</div>
-            <div>
-              <Button size="sm" icon={<FileText className="size-3.5" />} disabled={!info?.noticesAvailable} onClick={() => void api.openNotices()}>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button size="sm" icon={<Scale className="size-3.5" />} onClick={() => setLicenses(OWN_LICENSE)}>
+                {t('settings.ownLicense')}
+              </Button>
+              <Button size="sm" icon={<FileText className="size-3.5" />} disabled={!info?.noticesAvailable} onClick={() => setLicenses('')}>
                 {t('settings.notices')}
               </Button>
-              {info && !info.noticesAvailable && <span className="ml-2 text-[12px] text-muted">{t('settings.noticesMissing')}</span>}
+              {info && !info.noticesAvailable && <span className="text-[12px] text-muted">{t('settings.noticesMissing')}</span>}
             </div>
           </Card>
         </div>
       </div>
+      {licenses !== null && <LicensesDialog initial={licenses} onClose={() => setLicenses(null)} />}
     </div>
   )
 }

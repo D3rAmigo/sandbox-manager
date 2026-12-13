@@ -28,7 +28,7 @@ const small = 'no-drag rounded-md border border-line px-2.5 py-1 text-[12px] fon
 
 /** One status pill in the title bar; a click shows account, sbx and update details. */
 export function StatusMenu() {
-  const { health, setup, setupChecking, checkSetup, update, updateChecking, checkUpdate, appUpdate, openTerminal, act, refresh } = useStore()
+  const { health, setup, setupChecking, checkSetup, update, updateChecking, checkUpdate, appUpdate, openTerminal, act, refresh, repairSocket } = useStore()
   const { t, lang } = useI18n()
   const [open, setOpen] = useState(false)
   // App update the user started: progress while it downloads, an error if it failed.
@@ -127,7 +127,12 @@ export function StatusMenu() {
           <div className="border-t border-line" />
           <Row icon={<Boxes className="size-4" />} title={t('status.engine')} tone={engineTone}>
             <p>{health.kind === 'ok' ? t('status.engineRunning', { version: version || '?' }) : (health.detail ?? engineText)}</p>
-            {health.kind === 'daemon-down' && (
+            {health.kind === 'daemon-down' && health.stuckSocket && (
+              <button type="button" className={small} onClick={() => void repairSocket()}>
+                {t('repair.button')}
+              </button>
+            )}
+            {health.kind === 'daemon-down' && !health.stuckSocket && (
               <button type="button" className={small} onClick={() => void act('daemon', t('status.daemonStart'), () => api.daemonStart())}>
                 {t('status.daemonStart')}
               </button>

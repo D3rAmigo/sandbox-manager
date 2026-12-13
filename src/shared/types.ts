@@ -1,5 +1,7 @@
 // Types shared by main, preload and renderer.
 
+import type { Notices } from './notices'
+
 export interface PortMapping {
   host_ip?: string
   host_port?: number
@@ -48,7 +50,8 @@ export interface ActivityEntry {
 export type Health =
   | { kind: 'ok'; version: string; sbxPath: string }
   | { kind: 'missing'; sbxPath: string; detail: string }
-  | { kind: 'daemon-down'; sbxPath: string; detail: string }
+  /** stuckSocket: the daemon cannot start because of a dead socket file the app can move away (Windows). */
+  | { kind: 'daemon-down'; sbxPath: string; detail: string; stuckSocket?: boolean }
   | { kind: 'error'; sbxPath: string; detail: string }
 
 export interface ListResult {
@@ -119,7 +122,54 @@ export interface RecreatePlan {
 }
 
 export type TerminalKind =
-  'agent' | 'agent-continue' | 'agent-args' | 'shell' | 'shell-root' | 'custom' | 'login' | 'install-sbx' | 'update-sbx' | 'openai-oauth'
+  'agent' | 'agent-continue' | 'agent-args' | 'shell' | 'shell-root' | 'custom' | 'login' | 'install-sbx' | 'update-sbx' | 'openai-oauth' | 'mcp-add'
+
+/** One entry of a folder inside a sandbox. */
+export interface FileEntry {
+  name: string
+  dir: boolean
+}
+
+export interface FileListResult {
+  ok: boolean
+  /** The folder that was listed (the sandbox's working folder when none was asked for). */
+  path: string
+  entries: FileEntry[]
+  error?: string
+}
+
+/** A changed file from `git status` inside the sandbox. status is git's two-letter XY code. */
+export interface ChangedFile {
+  path: string
+  status: string
+  untracked: boolean
+}
+
+export interface ChangesResult {
+  ok: boolean
+  /** Working folder inside the sandbox. */
+  dir?: string
+  branch?: string
+  files: ChangedFile[]
+  notRepo?: boolean
+  notRunning?: boolean
+  error?: string
+}
+
+/** A name with an optional one-line description, for lists sbx prints without a fixed schema. */
+export interface NamedList {
+  name: string
+  detail: string
+}
+
+export type McpServer = NamedList
+
+/** A system notification the renderer asks for; route says where a click leads. */
+export interface NotifyRequest {
+  title: string
+  body: string
+  route?: { page: 'network' } | { page: 'terminals'; term?: string } | { page: 'detail'; name: string }
+}
 
 /** A stored credential from `sbx secret ls --json`; the value itself never leaves the main process. */
 export interface SecretEntry {
@@ -165,6 +215,9 @@ export interface TerminalRequest {
   command?: string
   /** Only for kind 'agent-args': arguments passed to the agent after `--`, split like a shell would. */
   args?: string
+  /** Only for kind 'mcp-add': name and address of the MCP server to register. */
+  mcpName?: string
+  mcpUrl?: string
   cols: number
   rows: number
 }
@@ -232,6 +285,8 @@ export interface SbxmApi {
   recreate(name: string, plan: RecreatePlan): Promise<CmdResult>
   diagnose(): Promise<CmdResult>
   daemonStart(): Promise<CmdResult>
+  /** Moves the dead socket file out of sandboxd's way, then starts the daemon. */
+  repairSocket(): Promise<CmdResult>
   setupCheck(): Promise<SetupState>
   updateCheck(): Promise<UpdateInfo>
   appUpdateCheck(): Promise<AppUpdateInfo>
@@ -242,7 +297,8 @@ export interface SbxmApi {
   openExternal(url: string): void
   setLanguage(lang: 'de' | 'en'): void
   appInfo(): Promise<AppInfo>
-  openNotices(): Promise<void>
+  /** The app's license and the third-party notices, read by the main process for the license dialog. */
+  notices(): Promise<Notices>
   agents(): Promise<string[]>
   templates(): Promise<string[]>
 
@@ -256,7 +312,7 @@ export interface SbxmApi {
   policyAdd(decision: 'allow' | 'deny', resources: string, sandbox?: string): Promise<CmdResult>
   policyRemove(id: string, sandbox?: string): Promise<CmdResult>
   policyLog(sandbox?: string): Promise<{ ok: boolean; log: PolicyLog; error?: string }>
-  approvals(): Promise<{ ok: boolean; approvals: Approval[]; error?: string }>
+  approvals(background?: boolean): Promise<{ ok: boolean; approvals: Approval[]; error?: string }>
   approvalRespond(id: string, option: string): Promise<CmdResult>
 
   portList(name: string): Promise<{ ok: boolean; ports: PortMapping[]; error?: string }>
@@ -276,4 +332,33 @@ export interface SbxmApi {
   termClose(id: string): void
   onTermData(cb: (id: string, data: string) => void): () => void
   onTermExit(cb: (id: string, code: number) => void): () => void
+
+  /** Files inside a sandbox; dir '' means the sandbox's working folder. */
+  filesList(name: string, dir: string): Promise<FileListResult>
+  /** Copies host files or folders (paths from drag and drop) into dir. */
+  filesUpload(name: string, sources: string[], dir: string): Promise<CmdResult[]>
+  /** Lets the user pick files on the host, then copies them into dir. Empty when cancelled. */
+  filesPickUpload(name: string, dir: string, folders?: boolean): Promise<CmdResult[]>
+  /** Lets the user pick a host folder, then copies path there. dest is the copied file or folder. */
+  filesDownload(name: string, path: string): Promise<CmdResult & { dest?: string; cancelled?: boolean }>
+  /** Shows a file the app just downloaded in Explorer, Finder or the file manager. */
+  revealDownload(dest: string): void
+  /** The host path of a dropped file (Electron no longer puts it on File objects). */
+  pathForFile(file: File): string
+
+  changes(name: string): Promise<ChangesResult>
+  diff(name: string, file: string, untracked: boolean): Promise<{ ok: boolean; diff: string; truncated?: boolean; error?: string }>
+
+  storage(): Promise<{ ok: boolean; text: string; error?: string }>
+  volumes(): Promise<{ ok: boolean; volumes: NamedList[]; error?: string }>
+  volumeRemove(name: string): Promise<CmdResult>
+
+  mcpList(): Promise<{ ok: boolean; servers: McpServer[]; error?: string }>
+  mcpRemove(name: string): Promise<CmdResult>
+  mcpLoad(name: string, sandbox: string, load: boolean): Promise<CmdResult>
+
+  notify(req: NotifyRequest): void
+  onNotifyClick(cb: (route: NotifyRequest['route']) => void): () => void
+  /** Number on the taskbar or dock icon; png is a small rendered badge for Windows. 0 removes it. */
+  setBadge(count: number, png?: string): void
 }

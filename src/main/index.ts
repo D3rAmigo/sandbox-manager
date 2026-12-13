@@ -3,11 +3,13 @@ import { readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { extname, join, resolve, sep } from 'node:path'
 import { hostOf, type Lang, resolveLang, setHost } from '@shared/i18n'
+import { type Notices, parseNotices } from '@shared/notices'
 import { externalUrlAllowed } from '@shared/security'
-import type { AppInfo } from '@shared/types'
-import { app, BrowserWindow, dialog, type IpcMainInvokeEvent, ipcMain, Menu, protocol, session, shell } from 'electron'
+import type { AppInfo, NotifyRequest } from '@shared/types'
+import { app, BrowserWindow, dialog, type IpcMainInvokeEvent, ipcMain, Menu, Notification, nativeImage, protocol, session, shell } from 'electron'
 import { appUpdateCheck, installAppUpdate, latestSbxRelease } from './appUpdate'
-import { setMainLang } from './i18n'
+import { Extras } from './extras'
+import { mt, setMainLang } from './i18n'
 import { PtyManager } from './pty'
 import { allowTestHooks, SbxService } from './sbx'
 import { ValidationError } from './validate'
@@ -166,6 +168,7 @@ function registerIpc(): void {
   handle('sbx:recreate', (n: string, plan) => sbx.recreate(n, plan))
   handle('sbx:diagnose', () => sbx.diagnose())
   handle('sbx:daemonStart', () => sbx.daemonStart())
+  handle('sbx:repairSocket', () => sbx.repairSocket())
   handle('sbx:setupCheck', () => sbx.setupCheck())
   handle('sbx:updateCheck', () => sbx.updateCheck(latestSbxRelease))
   handle('app:updateCheck', () => appUpdateCheck(!app.isPackaged && process.env.SBXM_TEST_HOOKS === '1'))
@@ -188,7 +191,7 @@ function registerIpc(): void {
   handle('policy:add', (d, r, s?: string) => sbx.policyAdd(d, r, s || undefined))
   handle('policy:remove', (id: string, s?: string) => sbx.policyRemove(id, s || undefined))
   handle('policy:log', (s?: string) => sbx.policyLog(s || undefined))
-  handle('policy:approvals', () => sbx.approvals())
+  handle('policy:approvals', (bg?: boolean) => sbx.approvals(!!bg))
   handle('policy:approvalRespond', (id: string, opt: string) => sbx.approvalRespond(id, opt))
 
   handle('port:list', (n: string) => sbx.portList(n))
@@ -202,6 +205,62 @@ function registerIpc(): void {
     if (!win) return null
     const r = await dialog.showOpenDialog(win, { properties: ['openDirectory'] })
     return r.canceled ? null : (r.filePaths[0] ?? null)
+  })
+
+  const extras = new Extras(sbx)
+  // Download targets the user picked; only these may be shown in the file manager afterwards.
+  const downloads = new Set<string>()
+  handle('files:list', (n: string, dir: unknown) => extras.list(n, dir))
+  handle('files:upload', (n: string, sources: unknown, dir: unknown) => extras.upload(n, sources, dir))
+  handle('files:pickUpload', async (n: string, dir: unknown, folders?: boolean) => {
+    if (!win) return []
+    const r = await dialog.showOpenDialog(win, { properties: folders ? ['openDirectory', 'multiSelections'] : ['openFile', 'multiSelections'] })
+    return r.canceled ? [] : extras.upload(n, r.filePaths, dir)
+  })
+  handle('files:download', async (n: string, path: unknown) => {
+    if (!win) return { ok: false, code: null, stdout: '', stderr: '', cancelled: true }
+    const r = await dialog.showOpenDialog(win, { title: mt('files.saveTo'), properties: ['openDirectory', 'createDirectory'] })
+    const dir = r.filePaths[0]
+    if (r.canceled || !dir) return { ok: false, code: null, stdout: '', stderr: '', cancelled: true }
+    const res = await extras.download(n, path, dir)
+    const dest = join(dir, String(path).split('/').filter(Boolean).pop() ?? '')
+    if (res.ok) downloads.add(dest)
+    return { ...res, dest }
+  })
+  ipcMain.on('files:reveal', (e, dest: unknown) => {
+    if (e.sender === win?.webContents && typeof dest === 'string' && downloads.has(dest)) shell.showItemInFolder(dest)
+  })
+  handle('changes:status', (n: string) => extras.changes(n))
+  handle('changes:diff', (n: string, f: unknown, u: unknown) => extras.diff(n, f, u))
+  handle('storage:df', () => extras.storage())
+  handle('storage:volumes', () => extras.volumes())
+  handle('storage:volumeRemove', (n: unknown) => extras.volumeRemove(n))
+  handle('mcp:list', () => extras.mcpList())
+  handle('mcp:remove', (n: unknown) => extras.mcpRemove(n))
+  handle('mcp:load', (n: unknown, s: unknown, l: unknown) => extras.mcpLoad(n, s, l === true))
+
+  ipcMain.on('app:notify', (e, req: unknown) => {
+    if (e.sender !== win?.webContents || !Notification.isSupported()) return
+    const r = req as NotifyRequest
+    if (!r || typeof r.title !== 'string' || typeof r.body !== 'string') return
+    const route = validRoute(r.route)
+    const n = new Notification({ title: r.title.slice(0, 120), body: r.body.slice(0, 300) })
+    n.on('click', () => {
+      if (!win) return
+      if (win.isMinimized()) win.restore()
+      win.show()
+      win.focus()
+      if (route) send('app:notifyClick', route)
+    })
+    n.show()
+    if (!win.isFocused()) win.flashFrame(true)
+  })
+  ipcMain.on('app:badge', (e, count: unknown, png: unknown) => {
+    if (e.sender !== win?.webContents || typeof count !== 'number' || !Number.isInteger(count) || count < 0 || count > 999) return
+    if (process.platform === 'win32') {
+      const ok = typeof png === 'string' && /^data:image\/png;base64,[A-Za-z0-9+/=]{1,40000}$/.test(png)
+      win.setOverlayIcon(count > 0 && ok ? nativeImage.createFromDataURL(png) : null, count > 0 ? mt('badge.text', { count }) : '')
+    } else app.setBadgeCount(count)
   })
 
   handle('term:open', async (req) => ({ ok: true, info: await ptys.open(req) }))
@@ -231,9 +290,10 @@ function registerIpc(): void {
       platform: process.platform
     })
   )
-  handle('app:openNotices', async () => {
-    const p = noticesPath()
-    if (existsSync(p)) await shell.openPath(p)
+  handle('app:notices', async (): Promise<Notices> => {
+    const read = (p: string) => readFile(p, 'utf8').catch(() => null)
+    const [own, third] = await Promise.all([read(licensePath()), read(noticesPath())])
+    return { app: own?.trim() || null, entries: third ? parseNotices(third) : [] }
   })
   ipcMain.on('theme:set', (e, theme: unknown) => {
     if (e.sender !== win?.webContents || (theme !== 'dark' && theme !== 'light')) return
@@ -251,10 +311,26 @@ function noticesPath(): string {
   return app.isPackaged ? join(process.resourcesPath, 'THIRD_PARTY_NOTICES.txt') : join(app.getAppPath(), 'THIRD_PARTY_NOTICES.txt')
 }
 
+/** Where a notification click may lead; anything else is dropped. */
+function validRoute(r: unknown): NotifyRequest['route'] | undefined {
+  if (!r || typeof r !== 'object') return undefined
+  const o = r as Record<string, unknown>
+  if (o.page === 'network') return { page: 'network' }
+  if (o.page === 'terminals') return { page: 'terminals', term: typeof o.term === 'string' && /^t\d{1,6}$/.test(o.term) ? o.term : undefined }
+  if (o.page === 'detail' && typeof o.name === 'string' && /^[A-Za-z0-9.-]{2,63}$/.test(o.name)) return { page: 'detail', name: o.name }
+  return undefined
+}
+
+/** The app's own license (MIT), shipped as LICENSE.txt next to the notices. */
+function licensePath(): string {
+  return app.isPackaged ? join(process.resourcesPath, 'LICENSE.txt') : join(app.getAppPath(), 'LICENSE')
+}
+
 // One window per user: a second start brings the running one to the front and exits.
 if (!app.requestSingleInstanceLock()) {
   app.quit()
 } else {
+  app.on('browser-window-focus', () => win?.flashFrame(false))
   app.on('second-instance', () => {
     if (!win) return
     if (win.isMinimized()) win.restore()

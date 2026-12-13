@@ -23,7 +23,24 @@ löschen, Agent- und Shell-Terminals öffnen, Netzwerkregeln, Ports und Approval
   noch keine globale Policy existiert).
 - **Übersicht** aller Sandboxes als Karten oder Liste, aktualisiert alle 4 Sekunden, mit Suche.
 - **Terminals** in beliebig vielen Tabs: Agent starten oder fortsetzen, Shell (auch als root), eigener
-  Befehl. Ein Tab zu schließen stoppt nie die Sandbox.
+  Befehl. Ein Tab zu schließen stoppt nie die Sandbox. Zwei Tabs nebeneinander, Suche mit Strg+F,
+  und die letzten Tabs lassen sich nach einem Neustart wieder öffnen.
+- **Dateien** je Sandbox: Ordner in der Sandbox durchsuchen, Dateien und Ordner hochladen (Knopf oder
+  Drag & Drop) und herunterladen (`sbx cp`).
+- **Änderungen** je Sandbox: was der Agent im Arbeitsordner geändert hat, als Dateiliste und farbiger
+  Diff. git läuft in der Sandbox, Hooks oder Filter aus dem Repository laufen nie auf deinem PC.
+- **Benachrichtigungen**, wenn eine Sandbox auf eine Netzwerk-Freigabe wartet, ein Agent sich meldet
+  (Klingel, OSC 9/777) oder endet, dazu ein Zähler am Taskleisten- oder Dock-Symbol.
+- **Befehlspalette** (Strg+K / Cmd+K): zu Seiten, Sandboxes und Terminals springen, Agent und Shell
+  öffnen, starten und stoppen.
+- **Speicher**: Platzbedarf (`sbx df`), Aufräumen gestoppter Sandboxes (einzeln ausgewählt) und
+  Volumes. `sbx prune` wird nie ausgeführt.
+- **MCP-Server**: auflisten, entfernen, in eine laufende Sandbox laden oder entladen und Server mit
+  Adresse (https oder `dhi.io/…`) hinzufügen, die Anmeldung läuft im Terminal-Tab.
+- **Reparatur unter Windows**: Startet sbx nicht, weil Windows eine Socket-Datei vom letzten Lauf
+  sperrt (`containerd.sock.ttrpc`), räumt die App sie per Klick beiseite, auf Wunsch auch automatisch.
+  Alles andere im Ordner wird nur umbenannt, nie kopiert oder gelöscht.
+- **Lizenzen** der App und der Drittanbieter-Pakete, direkt in der App.
 - **Alle Agents von sbx**, nicht nur Claude: Codex (OpenAI), GitHub Copilot, Cursor, Devin, Docker
   Agent, Droid (Factory), Kiro, OpenCode und eine Shell. Der Anlegen-Dialog erklärt jeden Agent und
   zeigt, welcher Zugang nötig und ob er schon hinterlegt ist. **Agent mit Optionen starten** übergibt

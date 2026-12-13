@@ -6,6 +6,27 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-13
+
+### Added
+- Files tab per sandbox: browse folders inside the sandbox, upload files and folders (button or drag
+  and drop) and download them with `sbx cp`.
+- Changes tab per sandbox: changed files and a colored diff of the workspace. git runs inside the
+  sandbox, never on your computer.
+- Notifications for pending network approvals, agents that ring the bell or ask for attention
+  (OSC 9/777) and agents that end, with a counter on the taskbar or dock icon. Can be switched off in
+  the settings.
+- Terminals: two tabs side by side, search with Ctrl+F, and "Open last terminals" after a restart.
+- Command palette (Ctrl+K / Cmd+K).
+- Storage page: `sbx df`, cleanup of stopped sandboxes you pick one by one, volumes.
+- MCP page: list, remove, load and unload servers, add remote servers with the sign-in in a terminal.
+- Windows: repair for sbx failing to start because Windows blocks the socket file
+  `containerd.sock.ttrpc` left from the last run. On a click, or automatically if turned on.
+- Settings: a note that cloud sandboxes are not supported.
+
+### Fixed
+- Licenses now open inside the app instead of in a text editor.
+
 ## [1.4.0] - 2026-12-12
 
 ### Added
@@ -93,7 +114,8 @@ this update.
 - First version: overview, terminals, lifecycle, recreate, network rules, ports, approvals, policy
   log, activity log, setup checklist and installer step for Docker Sandboxes.
 
-[Unreleased]: https://github.com/D3rAmigo/sandbox-manager/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/D3rAmigo/sandbox-manager/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v1.5.0
 [1.4.0]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v1.4.0
 [1.3.0]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v1.3.0
 [1.2.0]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v1.2.0

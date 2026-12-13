@@ -23,7 +23,8 @@ import {
   Stethoscope,
   Trash2,
   TriangleAlert,
-  UserCog
+  UserCog,
+  Wrench
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../i18n'
@@ -258,7 +259,7 @@ function SandboxTable({ items }: { items: Sandbox[] }) {
 }
 
 export function HealthBanner() {
-  const { health, act, refresh } = useStore()
+  const { health, act, refresh, busy, repairSocket } = useStore()
   const dialogs = useDialogs()
   const [diag, setDiag] = useState(false)
   const { t } = useI18n()
@@ -285,7 +286,12 @@ export function HealthBanner() {
           >
             sbx diagnose
           </Button>
-          {health.kind === 'daemon-down' && (
+          {health.kind === 'daemon-down' && health.stuckSocket && (
+            <Button size="sm" variant="primary" icon={<Wrench className="size-3.5" />} busy={!!busy.daemon} onClick={() => void repairSocket()}>
+              {t('repair.button')}
+            </Button>
+          )}
+          {health.kind === 'daemon-down' && !health.stuckSocket && (
             <Button
               size="sm"
               icon={<Power className="size-3.5" />}

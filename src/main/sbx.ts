@@ -27,6 +27,7 @@ import type {
 } from '@shared/types'
 import { isNewer } from '@shared/version'
 import { mt } from './i18n'
+import { repairSocket, sandboxdDir, stuckSocket } from './sockrepair'
 import * as v from './validate'
 
 /**
@@ -250,10 +251,17 @@ export class SbxService {
     const r = await this.json<{ client?: { version?: string }; server?: { state?: string; version?: string } }>(['version', '--json'], background)
     if (!r.ok || !r.data) {
       if (r.res.error) return { kind: 'missing', sbxPath: this.sbxPath, detail: r.res.error }
-      return { kind: 'daemon-down', sbxPath: this.sbxPath, detail: r.error ?? mt('sbx.unknownError') }
+      const stuck = await stuckSocket(this.stateDir)
+      return { kind: 'daemon-down', sbxPath: this.sbxPath, detail: stuck ? mt('sbx.stuckSocket') : (r.error ?? mt('sbx.unknownError')), stuckSocket: stuck }
     }
     if (r.data.server?.state !== 'running') {
-      return { kind: 'daemon-down', sbxPath: this.sbxPath, detail: mt('sbx.daemonState', { state: r.data.server?.state ?? mt('sbx.unknown') }) }
+      const stuck = await stuckSocket(this.stateDir)
+      return {
+        kind: 'daemon-down',
+        sbxPath: this.sbxPath,
+        detail: stuck ? mt('sbx.stuckSocket') : mt('sbx.daemonState', { state: r.data.server?.state ?? mt('sbx.unknown') }),
+        stuckSocket: stuck
+      }
     }
     return { kind: 'ok', sbxPath: this.sbxPath, version: r.data.client?.version ?? '?' }
   }
@@ -424,6 +432,43 @@ export class SbxService {
 
   diagnose(): Promise<CmdResult> {
     return this.run(['diagnose'], { timeoutMs: 120000 })
+  }
+
+  private get stateDir(): string | null {
+    return sandboxdDir(process.env, testHooks())
+  }
+
+  /** See sockrepair.ts. Only while the daemon is down and its last start failed on the socket file. */
+  async repairSocket(): Promise<CmdResult> {
+    const dir = this.stateDir
+    const h = await this.health(true)
+    if (!dir || h.kind !== 'daemon-down' || !h.stuckSocket) throw new v.ValidationError(mt('sbx.stuckSocketNone'))
+    const started = Date.now()
+    const entry = this.record({
+      ts: new Date().toISOString(),
+      kind: 'cmd',
+      args: [mt('sbx.repairLabel')],
+      code: null,
+      stdout: '',
+      stderr: '',
+      durationMs: 0,
+      background: false,
+      running: true
+    })
+    try {
+      const parked = await repairSocket(dir)
+      entry.code = 0
+      entry.stdout = mt('sbx.repairDone', { dir: parked })
+    } catch (err) {
+      entry.code = 1
+      entry.stderr = err instanceof Error ? err.message : String(err)
+      return { ok: false, code: 1, stdout: '', stderr: entry.stderr, error: mt('sbx.repairFailed', { error: entry.stderr }) }
+    } finally {
+      entry.running = false
+      entry.durationMs = Date.now() - started
+      this.update(entry)
+    }
+    return this.daemonStart()
   }
 
   daemonStart(): Promise<CmdResult> {
@@ -609,8 +654,9 @@ export class SbxService {
     return { ok: r.ok, log: { allowed: r.data?.allowed ?? [], blocked: r.data?.blocked ?? [] }, error: r.error }
   }
 
-  async approvals(): Promise<{ ok: boolean; approvals: Approval[]; error?: string }> {
-    const r = await this.json<Approval[]>(['policy', 'approval', 'ls', '--json'])
+  /** background: polled for notifications, so it stays out of the activity log's foreground view. */
+  async approvals(background = false): Promise<{ ok: boolean; approvals: Approval[]; error?: string }> {
+    const r = await this.json<Approval[]>(['policy', 'approval', 'ls', '--json'], background)
     return { ok: r.ok, approvals: Array.isArray(r.data) ? r.data : [], error: r.error }
   }
 
@@ -669,7 +715,7 @@ function clip(s: string): string {
   return s.length > MAX_TEXT ? `${s.slice(0, MAX_TEXT)}\n${mt('sbx.truncated', { n: s.length - MAX_TEXT })}` : s
 }
 
-function errText(r: CmdResult): string {
+export function errText(r: CmdResult): string {
   return (r.stderr || r.stdout || r.error || mt('sbx.exitCode', { code: String(r.code) })).trim()
 }
 

@@ -1,14 +1,32 @@
-import { Boxes, CircleCheck, CircleX, Compass, History, Info, KeyRound, Settings as SettingsIcon, ShieldCheck, SquareTerminal, X } from 'lucide-react'
+import {
+  Boxes,
+  CircleCheck,
+  CircleX,
+  Compass,
+  HardDrive,
+  History,
+  Info,
+  KeyRound,
+  Plug,
+  Search,
+  Settings as SettingsIcon,
+  ShieldCheck,
+  SquareTerminal,
+  X
+} from 'lucide-react'
 import type { ReactNode } from 'react'
 import { ActivityPage } from './components/Activity'
 import { CredentialsPage } from './components/Credentials'
 import { Detail } from './components/Detail'
 import { DialogsProvider } from './components/dialogs'
 import { Guide } from './components/Guide'
+import { McpPage } from './components/Mcp'
 import { NetworkPage } from './components/Network'
 import { Overview } from './components/Overview'
+import { Palette } from './components/Palette'
 import { SettingsPage } from './components/Settings'
 import { StatusMenu } from './components/StatusMenu'
+import { StoragePage } from './components/Storage'
 import { Terminals } from './components/Terminals'
 import { cx } from './components/ui'
 import { I18nProvider, useI18n } from './i18n'
@@ -20,12 +38,23 @@ const isMac = api.platform === 'darwin'
 
 function TitleBar() {
   const { t } = useI18n()
+  const { setPaletteOpen } = useStore()
   return (
     <div className={cx('drag flex h-10 shrink-0 items-center gap-2.5', isMac ? 'pr-3.5 pl-[84px]' : 'pr-[150px] pl-3.5')}>
       <div className="flex size-5 items-center justify-center rounded-md bg-gradient-to-br from-[#4cc2ff] to-[#0067c0]">
         <Boxes className="size-3 text-white" />
       </div>
       <span className="text-[12.5px] font-medium">{t('app.name')}</span>
+      <div className="flex-1" />
+      <button
+        type="button"
+        onClick={() => setPaletteOpen(true)}
+        className="no-drag flex h-7 w-64 items-center gap-2 rounded-md border border-line bg-surface-2/60 px-2.5 text-[12px] text-muted hover:border-line-strong hover:text-fg"
+      >
+        <Search className="size-3.5" />
+        <span className="flex-1 text-left">{t('palette.open')}</span>
+        <kbd className="rounded border border-line px-1 text-[10.5px]">{isMac ? '⌘K' : t('palette.key')}</kbd>
+      </button>
       <div className="flex-1" />
       <StatusMenu />
     </div>
@@ -55,7 +84,7 @@ function NavItem({ icon, label, active, onClick, badge }: { icon: ReactNode; lab
 }
 
 function Nav() {
-  const { view, go, terms, openGuide, guide } = useStore()
+  const { view, go, terms, openGuide, guide, approvals } = useStore()
   const { t } = useI18n()
   const is = (p: View['page']) => view.page === p || (p === 'overview' && view.page === 'detail')
   return (
@@ -68,8 +97,16 @@ function Nav() {
         onClick={() => go({ page: 'terminals' })}
         badge={terms.length}
       />
-      <NavItem icon={<ShieldCheck className="size-5" />} label={t('nav.network')} active={is('network')} onClick={() => go({ page: 'network' })} />
+      <NavItem
+        icon={<ShieldCheck className="size-5" />}
+        label={t('nav.network')}
+        active={is('network')}
+        onClick={() => go({ page: 'network' })}
+        badge={approvals.length}
+      />
       <NavItem icon={<KeyRound className="size-5" />} label={t('nav.credentials')} active={is('credentials')} onClick={() => go({ page: 'credentials' })} />
+      <NavItem icon={<Plug className="size-5" />} label={t('nav.mcp')} active={is('mcp')} onClick={() => go({ page: 'mcp' })} />
+      <NavItem icon={<HardDrive className="size-5" />} label={t('nav.storage')} active={is('storage')} onClick={() => go({ page: 'storage' })} />
       <NavItem icon={<History className="size-5" />} label={t('nav.activity')} active={is('activity')} onClick={() => go({ page: 'activity' })} />
       <div className="flex-1" />
       <NavItem
@@ -124,10 +161,13 @@ function Main() {
           {view.page === 'network' && <NetworkPage />}
           {view.page === 'activity' && <ActivityPage />}
           {view.page === 'credentials' && <CredentialsPage />}
+          {view.page === 'mcp' && <McpPage />}
+          {view.page === 'storage' && <StoragePage />}
           {view.page === 'settings' && <SettingsPage />}
         </main>
       </div>
       <Guide />
+      <Palette />
       <Toasts />
     </div>
   )
