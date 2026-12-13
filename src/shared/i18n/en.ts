@@ -309,7 +309,7 @@ export const en: Record<keyof typeof de, string> = {
   'term.exited': '[Process ended, exit code {code}. You can close this tab.]',
   'term.closeTab': 'Close tab (the sandbox keeps running)',
   'term.empty': 'No open terminals',
-  'term.emptyHint': 'Open an agent, a shell or a custom command from a sandbox. Copy/paste: Ctrl+Shift+C / Ctrl+Shift+V.',
+  'term.emptyHint': 'Open an agent, a shell or a custom command from a sandbox. Copy/paste: Ctrl+C (with text selected) / Ctrl+V, or right-click.',
 
   // ---------- activity ----------
   'activity.title': 'Activity',
@@ -487,7 +487,8 @@ export const en: Record<keyof typeof de, string> = {
   'wiz.term.b1': '**Start agent** runs `sbx run`, **Continue agent** picks up the last conversation (`--continue`).',
   'wiz.term.b2': '**Shell** and **Shell as root** open a bash (`sbx exec`), **Custom command** runs a single command.',
   'wiz.term.b3': '**Closing a tab does not stop the sandbox.** The app starts sandboxes in the background (`-d`) so they keep running.',
-  'wiz.term.b4': 'Copy and paste with **Ctrl+Shift+C** and **Ctrl+Shift+V**. Links in the terminal open in your browser.',
+  'wiz.term.b4':
+    'Copy and paste with **Ctrl+C** (with text selected; otherwise it interrupts) and **Ctrl+V**, also with Shift. A right click copies selected text and otherwise pastes. Links in the terminal open in your browser.',
 
   'wiz.net.nav': 'Network',
   'wiz.net.title': 'Network and ports',

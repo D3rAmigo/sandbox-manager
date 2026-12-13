@@ -6,8 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.0.4] - 2026-12-13
+
 ### Changed
-- Web site: sub-pages (features, Linux desktop, download, security, FAQ) in English and German, a picture of the
+- Terminals: Ctrl+C copies while text is selected (without a selection it still interrupts), and Ctrl+V pastes.
+  Ctrl+Shift+C and Ctrl+Shift+V keep working. A right click copies selected text and otherwise pastes.
+- Web site (no app change): sub-pages (features, Linux desktop, download, security, FAQ) in English and German, a picture of the
   Linux desktop, and Linux described as Debian-based (Ubuntu 24.04+, Debian, Kali …) instead of Ubuntu only.
   The pages are built by `npm run site`.
 
@@ -242,7 +246,8 @@ this update.
 - First version: overview, terminals, lifecycle, recreate, network rules, ports, approvals, policy
   log, activity log, setup checklist and installer step for Docker Sandboxes.
 
-[Unreleased]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.3...HEAD
+[Unreleased]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.4...HEAD
+[2.0.4]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.3...v2.0.4
 [2.0.3]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.2...v2.0.3
 [2.0.2]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v2.0.2
 [2.0.1]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v2.0.1

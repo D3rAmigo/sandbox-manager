@@ -310,7 +310,8 @@ export const de = {
   'term.exited': '[Prozess beendet, Exit-Code {code}. Tab kann geschlossen werden.]',
   'term.closeTab': 'Tab schließen (die Sandbox läuft weiter)',
   'term.empty': 'Keine offenen Terminals',
-  'term.emptyHint': 'Öffne über eine Sandbox einen Agenten, eine Shell oder einen eigenen Befehl. Kopieren/Einfügen: Strg+Umschalt+C / Strg+Umschalt+V.',
+  'term.emptyHint':
+    'Öffne über eine Sandbox einen Agenten, eine Shell oder einen eigenen Befehl. Kopieren/Einfügen: Strg+C (bei markiertem Text) / Strg+V oder Rechtsklick.',
 
   // ---------- activity ----------
   'activity.title': 'Aktivität',
@@ -493,7 +494,8 @@ export const de = {
   'wiz.term.b1': '**Agent starten** führt `sbx run` aus, **Agent fortsetzen** knüpft an die letzte Unterhaltung an (`--continue`).',
   'wiz.term.b2': '**Shell** und **Shell als root** öffnen eine bash (`sbx exec`), **Eigener Befehl** führt einen einzelnen Befehl aus.',
   'wiz.term.b3': '**Einen Tab schließen stoppt die Sandbox nicht.** Die App startet Sandboxes im Hintergrund (`-d`), damit sie weiterlaufen.',
-  'wiz.term.b4': 'Kopieren und Einfügen mit **Strg+Umschalt+C** und **Strg+Umschalt+V**. Links im Terminal öffnen sich im Browser.',
+  'wiz.term.b4':
+    'Kopieren und Einfügen mit **Strg+C** (bei markiertem Text; sonst bricht es ab) und **Strg+V**, auch mit Umschalt. Ein Rechtsklick kopiert markierten Text, sonst fügt er ein. Links im Terminal öffnen sich im Browser.',
 
   'wiz.net.nav': 'Netzwerk',
   'wiz.net.title': 'Netzwerk und Ports',

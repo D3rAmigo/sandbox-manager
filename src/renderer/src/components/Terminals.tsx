@@ -119,15 +119,17 @@ function TermView({ tab, slot }: { tab: TermTab; slot: 'full' | 'left' | 'right'
       return true
     })
 
-    // Ctrl+Shift+C / Ctrl+Shift+V for copy and paste; Ctrl+C stays SIGINT. Ctrl+F searches.
+    // Copy and paste: Ctrl+Shift+C / Ctrl+Shift+V always; Ctrl+C copies while text is selected and otherwise stays
+    // SIGINT (like Windows Terminal); Ctrl+V pastes. Ctrl+F searches.
     term.attachCustomKeyEventHandler((e) => {
       if (e.type !== 'keydown') return true
-      if (e.ctrlKey && e.shiftKey && e.code === 'KeyC') {
+      if (e.ctrlKey && !e.altKey && e.code === 'KeyC' && (e.shiftKey || term.hasSelection())) {
         const sel = term.getSelection()
         if (sel) void navigator.clipboard.writeText(sel)
+        if (!e.shiftKey) term.clearSelection()
         return false
       }
-      if (e.ctrlKey && e.shiftKey && e.code === 'KeyV') {
+      if (e.ctrlKey && !e.altKey && e.code === 'KeyV') {
         // paste() wraps the text in bracketed-paste markers when the program asked for them, like a real terminal does.
         void navigator.clipboard.readText().then((t) => term.paste(t))
         return false
@@ -174,7 +176,18 @@ function TermView({ tab, slot }: { tab: TermTab; slot: 'full' | 'left' | 'right'
       }
     })
     ro.observe(host.current!)
+    // Right click, as in Windows Terminal: copies the selection, or pastes when nothing is selected.
+    const el = host.current!
+    const onContextMenu = (e: MouseEvent) => {
+      e.preventDefault()
+      if (term.hasSelection()) {
+        void navigator.clipboard.writeText(term.getSelection())
+        term.clearSelection()
+      } else void navigator.clipboard.readText().then((t) => term.paste(t))
+    }
+    el.addEventListener('contextmenu', onContextMenu)
     return () => {
+      el.removeEventListener('contextmenu', onContextMenu)
       ro.disconnect()
       writers.delete(tab.id)
       pending.delete(tab.id)
