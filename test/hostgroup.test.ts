@@ -30,13 +30,10 @@ describe('host grouping', () => {
     ])
     expect(g[0].last_seen).toBe('2026-12-13T11:00:00Z')
   })
-  it('builds the rule for a group', () => {
-    expect(groupRule(groupHosts([e('a.mozilla.com'), e('mozilla.com')])[0])).toBe('mozilla.com,**.mozilla.com')
+  it('allows exactly the hosts seen, never a wildcard', () => {
+    expect(groupRule(groupHosts([e('a.mozilla.com:443'), e('b.mozilla.com:443'), e('a.mozilla.com:443')])[0])).toBe('a.mozilla.com:443,b.mozilla.com:443')
     expect(groupRule(groupHosts([e('example.com')])[0])).toBe('example.com')
-    expect(groupRule(groupHosts([e('a.mozilla.com:443'), e('b.mozilla.com:443'), e('c.mozilla.com:80')])[0])).toBe(
-      'mozilla.com:443,**.mozilla.com:443,mozilla.com:80,**.mozilla.com:80'
-    )
-    expect(groupRule(groupHosts([e('a.example.com')])[0])).toBe('example.com,**.example.com')
+    expect(groupRule(groupHosts([e('someone.github.io'), e('other.github.io')])[0])).not.toContain('*')
     expect(groupRule(groupHosts([e('10.0.0.5:80'), e('10.0.0.5:443')])[0])).toBe('10.0.0.5:80,10.0.0.5:443')
   })
 })

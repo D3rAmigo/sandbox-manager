@@ -240,7 +240,7 @@ export const de = {
   'log.grouped': 'Nach Domain bündeln',
   'log.hosts': '{n} Hosts',
   'log.allowGroup': 'Alle erlauben',
-  'log.allowGroupTip': 'Erlaubt {rule} für diese Sandbox',
+  'log.allowGroupTip': 'Erlaubt genau diese Hosts für diese Sandbox: {rule}',
   'log.allowHost': 'Erlauben',
   'approvals.title': 'Offene Approvals',
   'approvals.empty': 'Keine offenen Anfragen.',

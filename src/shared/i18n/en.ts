@@ -239,7 +239,7 @@ export const en: Record<keyof typeof de, string> = {
   'log.grouped': 'Group by domain',
   'log.hosts': '{n} hosts',
   'log.allowGroup': 'Allow all',
-  'log.allowGroupTip': 'Allows {rule} for this sandbox',
+  'log.allowGroupTip': 'Allows exactly these hosts for this sandbox: {rule}',
   'log.allowHost': 'Allow',
   'approvals.title': 'Pending approvals',
   'approvals.empty': 'No pending requests.',

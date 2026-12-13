@@ -15,7 +15,7 @@ All notable changes to this project are documented here. The format follows
   built again once.
 - Setup guide: “Next” on the network policy step sets up the chosen policy.
 - Network policy log: requests are bundled by domain (for example all `mozilla.com` hosts in one row that opens up),
-  with “Allow all” for a whole group and a switch to see single hosts again.
+  with “Allow all” for the hosts of a group (exactly those hosts, no wildcard) and a switch to see single hosts again.
 - Pressing Enter confirms a dialog that asks you to type the sandbox name.
 
 ### Changed

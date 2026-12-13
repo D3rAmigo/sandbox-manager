@@ -48,11 +48,11 @@ export function groupHosts(entries: PolicyLogEntry[]): HostGroup[] {
   return [...groups.values()]
 }
 
-/** The rule that lets a whole group through: the domain and everything below it, on the ports seen (no wildcard for IP addresses and single-label names). */
+/**
+ * The rule that lets a group through: exactly the hosts that were seen, never a wildcard. The domain a host is
+ * bundled under can be a shared platform (github.io, amazonaws.com), so allowing the whole domain would let far
+ * more through than what was blocked.
+ */
 export function groupRule(g: HostGroup): string {
-  const hosts = [...new Set(g.entries.map((e) => e.host.trim().toLowerCase()))]
-  if (!g.domain.includes('.') || g.domain.startsWith('[') || /^\d/.test(g.domain)) return hosts.join(',')
-  if (hosts.length === 1 && hosts[0] === g.domain) return g.domain
-  const ports = [...new Set(hosts.map((h) => h.slice(hostOnly(h).length)))]
-  return ports.flatMap((p) => [`${g.domain}${p}`, `**.${g.domain}${p}`]).join(',')
+  return [...new Set(g.entries.map((e) => e.host.trim().toLowerCase()))].join(',')
 }
