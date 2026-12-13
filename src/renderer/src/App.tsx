@@ -1,4 +1,6 @@
+import { docsSectionFor, docsUrl } from '@shared/docs'
 import {
+  BookOpen,
   Boxes,
   CircleCheck,
   CircleX,
@@ -86,7 +88,7 @@ function NavItem({ icon, label, active, onClick, badge }: { icon: ReactNode; lab
 
 function Nav() {
   const { view, go, terms, openGuide, guide, approvals } = useStore()
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const is = (p: View['page']) => view.page === p || (p === 'overview' && view.page === 'detail')
   return (
     <nav className="flex w-[96px] shrink-0 flex-col gap-1 px-1.5 pb-3">
@@ -110,6 +112,12 @@ function Nav() {
       <NavItem icon={<HardDrive className="size-5" />} label={t('nav.storage')} active={is('storage')} onClick={() => go({ page: 'storage' })} />
       <NavItem icon={<History className="size-5" />} label={t('nav.activity')} active={is('activity')} onClick={() => go({ page: 'activity' })} />
       <div className="flex-1" />
+      <NavItem
+        icon={<BookOpen className="size-5" />}
+        label={t('nav.help')}
+        active={false}
+        onClick={() => api.openExternal(docsUrl(lang, docsSectionFor(view.page, view.page === 'detail' ? view.tab : undefined)))}
+      />
       <NavItem
         icon={<Compass className="size-5" />}
         label={t('nav.guide')}

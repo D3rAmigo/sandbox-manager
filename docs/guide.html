@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guide – Sandbox Manager for Docker Sandboxes (sbx)</title>
+  <meta name="description" content="Guide and documentation for Sandbox Manager: setup, creating sandboxes, agents and shells, Linux desktop, files, network rules, access keys, MCP, storage, updates and troubleshooting.">
+  <link rel="canonical" href="https://d3ramigo.github.io/sandbox-manager/guide.html">
+  <link rel="alternate" hreflang="en" href="https://d3ramigo.github.io/sandbox-manager/guide.html">
+  <link rel="alternate" hreflang="de" href="https://d3ramigo.github.io/sandbox-manager/anleitung.html">
+  <link rel="icon" type="image/png" href="icon.png">
+  <meta name="theme-color" content="#1c1c1f">
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <img src="icon.png" alt="" width="28" height="28">
+      <strong><a href="./">Sandbox Manager</a></strong>
+      <nav>
+        <a href="./">Home</a>
+        <a href="guide.html" aria-current="page">Guide</a>
+        <a class="wide" href="https://github.com/D3rAmigo/sandbox-manager/releases/latest">Download</a>
+        <a class="wide" href="https://github.com/D3rAmigo/sandbox-manager">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <p>Contents</p>
+      <ol>
+        <li><a href="#start">What the app does</a></li>
+        <li><a href="#install">Install</a></li>
+        <li><a href="#setup">Setup</a></li>
+        <li><a href="#create">Create a sandbox</a></li>
+        <li><a href="#sandboxes">Manage sandboxes</a></li>
+        <li><a href="#terminals">Terminals</a></li>
+        <li><a href="#desktop">Linux desktop</a></li>
+        <li><a href="#files">Files and changes</a></li>
+        <li><a href="#network">Network and ports</a></li>
+        <li><a href="#access">Access</a></li>
+        <li><a href="#mcp">MCP servers</a></li>
+        <li><a href="#storage">Storage</a></li>
+        <li><a href="#activity">Activity</a></li>
+        <li><a href="#search">Search and shortcuts</a></li>
+        <li><a href="#settings">Settings</a></li>
+        <li><a href="#updates">Updates</a></li>
+        <li><a href="#troubleshooting">Troubleshooting</a></li>
+        <li><a href="#uninstall">Uninstall</a></li>
+      </ol>
+    </aside>
+
+    <main>
+      <h1>Guide</h1>
+      <p class="intro">Everything you need for Sandbox Manager: from installing it and creating your first sandbox to network rules and fixing problems.</p>
+      <p class="lang">Auf Deutsch: <a href="anleitung.html">Anleitung</a></p>
+
+      <section id="start">
+        <h2>What the app does</h2>
+        <p>Sandbox Manager is a front end for <a href="https://docs.docker.com/ai/sandboxes/">Docker Sandboxes</a> (<code>sbx</code>). A sandbox is a small virtual machine (microVM). An AI agent such as Claude Code or Codex, a plain shell or a Linux desktop runs inside it, walled off from the rest of your computer.</p>
+        <p>The app only runs <code>sbx</code> commands. Everything you click you could also type yourself; <a href="#activity">Activity</a> lists every command with its output.</p>
+        <figure>
+          <img src="images/overview.png" width="1400" height="886" alt="Overview with four sandboxes" loading="lazy">
+          <figcaption>The overview: every sandbox with its status, agent, mounted folders and ports.</figcaption>
+        </figure>
+      </section>
+
+      <section id="install">
+        <h2>Install</h2>
+        <p>Get the files for your system from the <a href="https://github.com/D3rAmigo/sandbox-manager/releases/latest">latest release</a>.</p>
+        <table>
+          <thead><tr><th>System</th><th>File</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>Windows 11 (x64)</td><td><code>SandboxManager-Setup-&lt;version&gt;.exe</code></td><td>Installs for your user, no admin rights. There is also a <code>…-portable.exe</code> that runs without installing.</td></tr>
+            <tr><td>macOS 14+ (Apple silicon)</td><td><code>SandboxManager-&lt;version&gt;-mac-arm64.dmg</code></td><td>Drag the app to Applications.</td></tr>
+            <tr><td>Ubuntu 24.04+ (x64, arm64)</td><td><code>SandboxManager-&lt;version&gt;-linux-&lt;arch&gt;.deb</code></td><td><code>sudo apt install ./SandboxManager-….deb</code></td></tr>
+          </tbody>
+        </table>
+        <div class="warn"><p><strong>Warning on first start:</strong> the app is not code-signed yet. Windows therefore shows “Windows protected your PC”: click <strong>More info</strong>, then <strong>Run anyway</strong>. On a Mac, allow the app once under <strong>System Settings → Privacy &amp; Security</strong>.</p></div>
+        <p>Every release lists the SHA-256 checksums of all files in <code>SHA256SUMS.txt</code>.</p>
+      </section>
+
+      <section id="setup">
+        <h2>Setup</h2>
+        <p>On first start the <strong>setup guide</strong> opens. It checks every step live, and you can open it again at any time with <strong>Guide</strong> in the sidebar.</p>
+        <ol>
+          <li><strong>Install Docker Sandboxes.</strong> Nothing works without <code>sbx</code>. Docker Sandboxes is a separate program by Docker, Inc. with its own license terms and is not included in the app. On Windows, “Install now” installs it with winget, on a Mac with Homebrew; accept Docker's license in the terminal tab with <kbd>Y</kbd>. On Ubuntu you install it yourself:
+            <pre><code>curl -fsSL https://get.docker.com | sudo REPO_ONLY=1 sh
+sudo apt install docker-sbx</code></pre>
+            On Linux, KVM must also be enabled and your user must be in the <code>kvm</code> group.</li>
+          <li><strong>Sign in to Docker.</strong> A free Docker account is enough. “Sign in to Docker” runs <code>sbx login</code>; the sign-in page opens in your browser. If it doesn't, click the link in the terminal.</li>
+          <li><strong>Choose a network policy.</strong> Sandboxes reach the internet only through a proxy. The global policy sets once what it lets through:
+            <ul>
+              <li><strong>balanced</strong> (recommended): common targets such as AI services, package registries and GitHub.</li>
+              <li><strong>allow-all</strong>: everything. Convenient, but the least isolated.</li>
+              <li><strong>deny-all</strong>: nothing; you allow each target yourself.</li>
+            </ul>
+          </li>
+        </ol>
+        <p>Then the guide gives a short tour of the app. Anything still missing shows up as a reminder on the overview.</p>
+      </section>
+
+      <section id="create">
+        <h2>Create a sandbox</h2>
+        <p>Click <strong>New sandbox</strong>. First choose what you want to create:</p>
+        <ul>
+          <li><strong>Coding agent</strong>: an AI agent works in your project folder.</li>
+          <li><strong>Shell</strong>: an empty Linux with bash and no AI agent. Good for trying things or installing your own tools.</li>
+          <li><strong>Linux desktop</strong>: a graphical desktop in its own window, see <a href="#desktop">Linux desktop</a>.</li>
+        </ul>
+        <figure>
+          <img src="images/create.png" width="1400" height="886" alt="New sandbox dialog with the choice of coding agent, shell and Linux desktop" loading="lazy">
+        </figure>
+        <p>Then the settings follow. <strong>Back</strong> takes you to the choice again.</p>
+        <figure>
+          <img src="images/create-agent.png" width="1400" height="886" alt="Settings for a coding agent with the agent picker" loading="lazy">
+        </figure>
+        <table>
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td>Name</td><td>2–63 characters: letters, digits, <code>-</code> and <code>.</code>.</td></tr>
+            <tr><td>Agent</td><td>Coding agent only: Claude Code, Codex, GitHub Copilot, Cursor, Devin, Docker Agent, Droid, Kiro or OpenCode. The app explains each agent, which access it needs and whether that access is already stored under <a href="#access">Access</a> (green key).</td></tr>
+            <tr><td>Workspace folder</td><td>A folder on your computer that the sandbox sees. Changes in it land directly on your computer. Leave it empty for a sandbox without a host folder.</td></tr>
+            <tr><td>Extra workspaces</td><td>More folders, as <code>PATH</code>, <code>PATH:/target</code> or with <code>:ro</code> read-only.</td></tr>
+            <tr><td>CPUs, memory</td><td>Optional. Empty means all CPUs and 50 % of the memory.</td></tr>
+            <tr><td>Ports</td><td>Optional, for example <code>3000:3000</code>. See <a href="#network">Network and ports</a>.</td></tr>
+            <tr><td>Template</td><td>Optional: your own container image instead of the default image.</td></tr>
+          </tbody>
+        </table>
+        <div class="note"><p><strong>Warnings:</strong> the app warns before you mount a whole drive, your home folder, a system or program folder or folders such as <code>.ssh</code>, and before you open a port to the whole network.</p></div>
+        <p>The first time, sbx downloads the agent's image. That can take a few minutes.</p>
+      </section>
+
+      <section id="sandboxes">
+        <h2>Manage sandboxes</h2>
+        <p>The overview shows all sandboxes as cards or as a list and updates by itself. Filter by name at the top right.</p>
+        <ul>
+          <li><strong>Agent</strong> and <strong>Shell</strong> open a <a href="#terminals">terminal tab</a>. A stopped sandbox is started for it. On a desktop sandbox the main button is <strong>Desktop</strong>.</li>
+          <li><strong>Start</strong> and <strong>Stop</strong>: a stopped sandbox uses no memory and keeps its contents.</li>
+          <li>The <strong>…</strong> menu also has: continue agent, start agent with options, shell as root, custom command, details, network &amp; ports, recreate and delete.</li>
+          <li>Clicking the name opens the <strong>detail page</strong> with the tabs Details, Files, Changes, Network &amp; ports and <code>sbx inspect</code>.</li>
+        </ul>
+        <h3>Recreate and delete</h3>
+        <p><strong>Delete</strong> removes the sandbox with everything in it, including its own network rules and access keys. <strong>Recreate</strong> deletes it and creates it again with the same settings; the app shows first what is carried over and what is not. For both you type the name to confirm. Files in the mounted folders on your computer always stay.</p>
+      </section>
+
+      <section id="terminals">
+        <h2>Terminals</h2>
+        <p>Each tab is its own connection to a sandbox. Open as many as you like, also for different sandboxes.</p>
+        <figure>
+          <img src="images/terminal.png" width="1400" height="886" alt="Terminal tab with bash in the sandbox webshop" loading="lazy">
+        </figure>
+        <ul>
+          <li><strong>Start agent</strong> runs <code>sbx run</code>, <strong>Continue agent</strong> picks up the last conversation (<code>--continue</code>).</li>
+          <li><strong>Start agent with options</strong> passes options to the agent, such as <code>--model</code>.</li>
+          <li><strong>Shell</strong> and <strong>Shell as root</strong> open bash, <strong>Custom command</strong> runs a single command.</li>
+          <li><strong>Closing a tab never stops the sandbox.</strong></li>
+          <li>Copy and paste with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>. Links open in your browser.</li>
+          <li><kbd>Ctrl</kbd>+click a tab to show it next to the current one, middle-click to close it. The search field on the terminal page searches the output.</li>
+          <li>After the app restarts, the terminal page offers to reopen the tabs you had open.</li>
+        </ul>
+      </section>
+
+      <section id="desktop">
+        <h2>Linux desktop</h2>
+        <p>For programs with a graphical interface, create a sandbox of the kind <strong>Linux desktop</strong>. The <strong>Desktop</strong> button on its card opens an Xfce desktop in its own window.</p>
+        <h3>The first time</h3>
+        <p>The app builds a template called <code>sbxm-desktop:1</code> once. It creates a build sandbox, allows only that sandbox to reach <code>deb.debian.org</code>, installs Xfce, a VNC server and noVNC (about 300 MB), saves the result as a template and deletes the build sandbox again. This takes a few minutes. Every further desktop sandbox starts from this template.</p>
+        <h3>Security</h3>
+        <ul>
+          <li>The VNC server listens only inside the sandbox. Only noVNC is published, and only on <code>127.0.0.1</code>: other devices on your network cannot reach the desktop.</li>
+          <li>Every time it opens, the app sets a new random password.</li>
+          <li>The desktop window has no access to the app and gets no permissions such as camera or microphone.</li>
+        </ul>
+        <h3>Installing programs</h3>
+        <p>Open a terminal on the desktop and install with <code>sudo apt install …</code>. If apt cannot reach <code>deb.debian.org</code>, allow that host for this sandbox under <strong>Network &amp; ports</strong> (see <a href="#network">Network</a>).</p>
+        <p>Closing the window does not stop the sandbox. To remove the template, run <code>sbx template rm sbxm-desktop:1</code> in a terminal; the app builds it again for the next desktop.</p>
+      </section>
+
+      <section id="files">
+        <h2>Files and changes</h2>
+        <p>The <strong>Files</strong> tab on the detail page shows the files in the sandbox. Drag files or folders onto it to copy them into the folder shown, or use <strong>Upload files</strong> and <strong>Upload folder</strong>. <strong>Download</strong> copies a file to your computer.</p>
+        <figure>
+          <img src="images/files.png" width="1400" height="886" alt="Files tab with the sandbox's working folder" loading="lazy">
+        </figure>
+        <p>The <strong>Changes</strong> tab shows what the agent changed in the working folder, as a colored diff against the last commit. git runs inside the sandbox, not on your computer: hooks or filters from the repository cannot run anything there.</p>
+        <figure>
+          <img src="images/changes.png" width="1400" height="886" alt="Changes tab with four changed files and a diff" loading="lazy">
+        </figure>
+      </section>
+
+      <section id="network">
+        <h2>Network and ports</h2>
+        <p>Rules decide what a sandbox may reach. The <strong>Network</strong> page shows all of them at a glance.</p>
+        <figure>
+          <img src="images/network.png" width="1400" height="886" alt="Network page with a pending approval, VM rules and global rules" loading="lazy">
+        </figure>
+        <ul>
+          <li><strong>Pending approvals</strong>: when a sandbox asks for an unknown target, allow or dismiss it here. The app can also notify you.</li>
+          <li><strong>VM rules</strong> apply to one sandbox only. Edit them on its detail page in the <strong>Network &amp; ports</strong> tab.</li>
+          <li><strong>Global rules</strong> apply to all sandboxes. Changing them needs an extra confirmation with the word <code>global</code>.</li>
+          <li>The <strong>policy log</strong> shows which targets were allowed and which were blocked.</li>
+        </ul>
+        <h3>Ports</h3>
+        <p>If a web server runs in the sandbox, publish its port in the <strong>Network &amp; ports</strong> tab and open it in your browser. The format is <code>[[HOST_IP:]HOST_PORT:]SANDBOX_PORT</code>, for example <code>3000:3000</code>. Without an IP address the port is reachable from this computer only; with <code>0.0.0.0</code> in front it is reachable from your whole network, and the app warns you about that.</p>
+      </section>
+
+      <section id="access">
+        <h2>Access</h2>
+        <p>Under <strong>Access</strong> you store API keys and sign-ins for the agents, for all sandboxes or for one.</p>
+        <figure>
+          <img src="images/access.png" width="1400" height="886" alt="Access page with stored services" loading="lazy">
+        </figure>
+        <ul>
+          <li>The agent never sees stored keys itself: the Docker Sandboxes proxy adds them only when it calls the provider.</li>
+          <li>The app hands keys straight to sbx and never stores or shows them.</li>
+          <li>For Codex with a ChatGPT account instead of an API key, use <strong>Sign in to OpenAI</strong>; the sign-in runs in your browser.</li>
+          <li>Claude Code, Devin, Kiro and others can also sign in in the terminal when they first start.</li>
+        </ul>
+      </section>
+
+      <section id="mcp">
+        <h2>MCP servers</h2>
+        <p>MCP servers give the agents extra tools, for example access to Notion or GitHub. On the <strong>MCP</strong> page you set them up and load them into a running sandbox or unload them again.</p>
+        <figure>
+          <img src="images/mcp.png" width="1400" height="886" alt="MCP page with two servers set up" loading="lazy">
+        </figure>
+        <p>Only servers with an address are allowed (<code>https://…</code> or an image from <code>dhi.io/…</code>). Servers that run as a command would have full rights on your computer. If a sign-in is needed, it runs in a terminal tab and opens the browser when necessary.</p>
+      </section>
+
+      <section id="storage">
+        <h2>Storage</h2>
+        <p>The <strong>Storage</strong> page shows how much space sandboxes, images, volumes and the build cache take.</p>
+        <figure>
+          <img src="images/storage.png" width="1400" height="886" alt="Storage page with disk usage, stopped sandboxes and volumes" loading="lazy">
+        </figure>
+        <ul>
+          <li><strong>Clean up</strong>: stopped sandboxes still take up space. Pick the ones that can go and confirm with their number.</li>
+          <li><strong>Volumes</strong> keep data across sandboxes, such as package caches. You can delete them one by one.</li>
+        </ul>
+      </section>
+
+      <section id="activity">
+        <h2>Activity</h2>
+        <p><strong>Activity</strong> lists every <code>sbx</code> command the app ran, with output, duration and exit code. You see what is behind each click and can repeat commands in your own terminal. The automatic checks are hidden; a checkbox shows them. Output that contains details of stored access is hidden.</p>
+      </section>
+
+      <section id="search">
+        <h2>Search and shortcuts</h2>
+        <p>The search field in the title bar jumps to any page, sandbox or terminal and starts actions such as “Open shell in webshop”, “Files in webshop” or “Stop webshop”. The results open right below the field.</p>
+        <table>
+          <thead><tr><th>Key</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td><kbd>Ctrl</kbd>+<kbd>K</kbd> (Mac: <kbd>⌘</kbd>+<kbd>K</kbd>)</td><td>Open the search</td></tr>
+            <tr><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd> <kbd>Esc</kbd></td><td>Pick a result, run it, close</td></tr>
+            <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> / <kbd>V</kbd></td><td>Copy / paste in the terminal</td></tr>
+            <tr><td><kbd>Ctrl</kbd>+click a tab</td><td>Show the terminal side by side</td></tr>
+            <tr><td>Middle-click a tab</td><td>Close the terminal</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="settings">
+        <h2>Settings</h2>
+        <ul>
+          <li><strong>Language</strong> (German, English or like the system) and <strong>theme</strong> (dark or light).</li>
+          <li><strong>Notifications</strong> when a sandbox needs a network approval or an agent is done or waits for you, while the window is in the background. The number on the taskbar icon shows how much is waiting for you.</li>
+          <li><strong>App updates</strong>: check GitHub twice a day for a new version.</li>
+          <li><strong>Repair sbx automatically</strong> (Windows), see <a href="#troubleshooting">Troubleshooting</a>.</li>
+          <li>Start the <strong>setup guide</strong> again, version, licenses.</li>
+        </ul>
+        <p>The app does not manage Docker's cloud sandboxes; it works only with sandboxes on your computer.</p>
+      </section>
+
+      <section id="updates">
+        <h2>Updates</h2>
+        <p>The status button at the top right shows your Docker sign-in, the version of Docker Sandboxes and whether updates are available.</p>
+        <figure>
+          <img src="images/status.png" width="1400" height="886" alt="Status menu with Docker account, Docker Sandboxes, updates and Sandbox Manager" loading="lazy">
+        </figure>
+        <ul>
+          <li>Update <strong>Docker Sandboxes</strong> with <strong>Update</strong>: with winget on Windows, Homebrew on a Mac and apt on Ubuntu. Save your work in running sandboxes first.</li>
+          <li><strong>Sandbox Manager</strong>: on Windows (installer) and Ubuntu, <strong>Install update</strong> installs the new version and restarts the app. Open terminal tabs are closed, sandboxes keep running. On a Mac and with the portable Windows version, download the new version from the download page yourself.</li>
+        </ul>
+      </section>
+
+      <section id="troubleshooting">
+        <h2>Troubleshooting</h2>
+        <h3>“sbx was not found”</h3>
+        <p>Docker Sandboxes is not installed or not in its usual place. Open the <strong>guide</strong> and install it, or install it following <a href="https://docs.docker.com/ai/sandboxes/">Docker's instructions</a> and click <strong>Check again</strong>.</p>
+        <h3>“The sbx daemon is not running”</h3>
+        <p>Click <strong>Start daemon</strong> in the notice or in the status menu.</p>
+        <h3>sbx hangs after a restart (Windows)</h3>
+        <p>Sometimes a locked file (<code>containerd.sock.ttrpc</code>) is left over after a restart, and sbx no longer starts. The app detects this and offers <strong>Repair and start</strong>; with the setting <strong>Repair sbx automatically</strong> it does so without asking. Data is only renamed, never copied or deleted.</p>
+        <h3>Sandboxes don't start</h3>
+        <p>Check in the status menu that you are signed in to Docker, and in the guide that a network policy is set. What sbx reports exactly is under <a href="#activity">Activity</a>.</p>
+        <h3>An agent cannot reach something</h3>
+        <p>Look for pending approvals under <strong>Network</strong> and for blocked targets in the policy log. Allow the host for that sandbox.</p>
+        <h3>The desktop does not answer</h3>
+        <p>Open a shell in the sandbox and look at the logs in <code>/tmp/sbxm-*.log</code>. If that doesn't help, stop the sandbox and open the desktop again.</p>
+        <h3>Report a problem</h3>
+        <p>Found a problem? Report it on <a href="https://github.com/D3rAmigo/sandbox-manager/issues">GitHub</a>, ideally with the matching entry from <strong>Activity</strong>. Please report security issues as described in <a href="https://github.com/D3rAmigo/sandbox-manager/blob/main/SECURITY.md">SECURITY.md</a>.</p>
+      </section>
+
+      <section id="uninstall">
+        <h2>Uninstall</h2>
+        <ul>
+          <li><strong>Windows</strong>: Settings → Apps → Installed apps → Sandbox Manager → Uninstall.</li>
+          <li><strong>macOS</strong>: move the app from Applications to the Trash.</li>
+          <li><strong>Ubuntu</strong>: <code>sudo apt remove sandbox-manager</code></li>
+        </ul>
+        <p>Your sandboxes belong to Docker Sandboxes and stay. Keep managing them with <code>sbx</code>, or remove them in the app first.</p>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    Sandbox Manager is an independent open-source project (MIT license) and is not affiliated with Docker, Inc. “Docker” and “Docker Sandboxes” are trademarks of Docker, Inc.
+    · <a href="https://github.com/D3rAmigo/sandbox-manager/blob/main/CHANGELOG.md">Changelog</a>
+  </footer>
+</body>
+</html>

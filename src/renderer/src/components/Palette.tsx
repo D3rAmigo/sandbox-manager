@@ -1,7 +1,9 @@
 // Command palette (Ctrl+K / Cmd+K): jump to a page or sandbox, open agents and shells, start and stop.
 
 import { agentLabel } from '@shared/agents'
+import { docsUrl } from '@shared/docs'
 import {
+  BookOpen,
   Bot,
   Boxes,
   Compass,
@@ -62,7 +64,7 @@ function rank(list: Command[], q: string): Command[] {
 export function Palette() {
   const { paletteOpen, setPaletteOpen, sandboxes, go, openTerminal, act, terms, setActiveTerm, openGuide } = useStore()
   const dialogs = useDialogs()
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const [q, setQ] = useState('')
   const [sel, setSel] = useState(0)
   const listRef = useRef<HTMLDivElement>(null)
@@ -97,7 +99,8 @@ export function Palette() {
       page('p:storage', t('nav.storage'), <HardDrive className="size-4" />, () => go({ page: 'storage' })),
       page('p:activity', t('nav.activity'), <History className="size-4" />, () => go({ page: 'activity' })),
       page('p:settings', t('nav.settings'), <Settings className="size-4" />, () => go({ page: 'settings' })),
-      page('p:guide', t('nav.guide'), <Compass className="size-4" />, () => openGuide(0))
+      page('p:guide', t('nav.guide'), <Compass className="size-4" />, () => openGuide(0)),
+      { id: 'p:help', title: t('palette.help'), hint: t('palette.action'), icon: <BookOpen className="size-4" />, run: () => api.openExternal(docsUrl(lang)) }
     ]
     for (const tab of terms) {
       list.push({
@@ -168,7 +171,7 @@ export function Palette() {
       )
     }
     return list
-  }, [t, dialogs, go, openGuide, terms, setActiveTerm, sandboxes, openTerminal, act])
+  }, [t, lang, dialogs, go, openGuide, terms, setActiveTerm, sandboxes, openTerminal, act])
 
   // Without a query: pages, sandboxes and open terminals; with one: everything that matches.
   const shown = useMemo(() => {

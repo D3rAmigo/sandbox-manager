@@ -5,7 +5,7 @@ A desktop app for Windows, macOS and Linux for managing [Docker Sandboxes](https
 open agent and shell terminals, and manage network rules, ports and approvals, without typing
 `sbx` commands.
 
-[Website](https://d3ramigo.github.io/sandbox-manager/) · [Download](https://github.com/D3rAmigo/sandbox-manager/releases/latest) · [Deutsch](README.de.md)
+[Website](https://d3ramigo.github.io/sandbox-manager/) · [Guide](https://d3ramigo.github.io/sandbox-manager/guide.html) · [Download](https://github.com/D3rAmigo/sandbox-manager/releases/latest) · [Deutsch](README.de.md)
 
 > **Not affiliated with Docker, Inc.** Sandbox Manager is an independent open-source project. It is
 > not made, endorsed or supported by Docker, Inc. "Docker" and "Docker Sandboxes" are trademarks of

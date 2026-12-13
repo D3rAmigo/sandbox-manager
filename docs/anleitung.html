@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anleitung – Sandbox Manager für Docker Sandboxes (sbx)</title>
+  <meta name="description" content="Anleitung und Dokumentation zum Sandbox Manager: Einrichtung, Sandboxes anlegen, Agents und Shells, Linux-Desktop, Dateien, Netzwerkregeln, Zugänge, MCP, Speicher, Updates und Hilfe bei Problemen.">
+  <link rel="canonical" href="https://d3ramigo.github.io/sandbox-manager/anleitung.html">
+  <link rel="alternate" hreflang="de" href="https://d3ramigo.github.io/sandbox-manager/anleitung.html">
+  <link rel="alternate" hreflang="en" href="https://d3ramigo.github.io/sandbox-manager/guide.html">
+  <link rel="icon" type="image/png" href="icon.png">
+  <meta name="theme-color" content="#1c1c1f">
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <img src="icon.png" alt="" width="28" height="28">
+      <strong><a href="./">Sandbox Manager</a></strong>
+      <nav>
+        <a href="./">Startseite</a>
+        <a href="anleitung.html" aria-current="page">Anleitung</a>
+        <a class="wide" href="https://github.com/D3rAmigo/sandbox-manager/releases/latest">Download</a>
+        <a class="wide" href="https://github.com/D3rAmigo/sandbox-manager">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <p>Inhalt</p>
+      <ol>
+        <li><a href="#start">Was die App macht</a></li>
+        <li><a href="#install">Installieren</a></li>
+        <li><a href="#setup">Einrichtung</a></li>
+        <li><a href="#create">Sandbox anlegen</a></li>
+        <li><a href="#sandboxes">Sandboxes verwalten</a></li>
+        <li><a href="#terminals">Terminals</a></li>
+        <li><a href="#desktop">Linux-Desktop</a></li>
+        <li><a href="#files">Dateien und Änderungen</a></li>
+        <li><a href="#network">Netzwerk und Ports</a></li>
+        <li><a href="#access">Zugänge</a></li>
+        <li><a href="#mcp">MCP-Server</a></li>
+        <li><a href="#storage">Speicher</a></li>
+        <li><a href="#activity">Aktivität</a></li>
+        <li><a href="#search">Suche und Tastenkürzel</a></li>
+        <li><a href="#settings">Einstellungen</a></li>
+        <li><a href="#updates">Updates</a></li>
+        <li><a href="#troubleshooting">Wenn etwas nicht klappt</a></li>
+        <li><a href="#uninstall">Deinstallieren</a></li>
+      </ol>
+    </aside>
+
+    <main>
+      <h1>Anleitung</h1>
+      <p class="intro">Alles, was du für den Sandbox Manager brauchst: von der Installation über die erste Sandbox bis zu Netzwerkregeln und Hilfe bei Problemen.</p>
+      <p class="lang">In English: <a href="guide.html">Guide</a></p>
+
+      <section id="start">
+        <h2>Was die App macht</h2>
+        <p>Der Sandbox Manager ist eine Oberfläche für <a href="https://docs.docker.com/ai/sandboxes/">Docker Sandboxes</a> (<code>sbx</code>). Eine Sandbox ist eine kleine virtuelle Maschine (microVM). Darin arbeitet ein KI-Agent wie Claude Code oder Codex, eine einfache Shell oder ein Linux-Desktop, abgeschottet vom Rest deines Computers.</p>
+        <p>Die App führt dafür nur <code>sbx</code>-Befehle aus. Alles, was du anklickst, könntest du auch selbst im Terminal tippen; unter <a href="#activity">Aktivität</a> steht jeder Befehl mit Ausgabe.</p>
+        <figure>
+          <img src="images/de/overview.png" width="1400" height="886" alt="Übersicht mit vier Sandboxes" loading="lazy">
+          <figcaption>Die Übersicht: jede Sandbox mit Status, Agent, eingebundenen Ordnern und Ports.</figcaption>
+        </figure>
+      </section>
+
+      <section id="install">
+        <h2>Installieren</h2>
+        <p>Die Dateien für dein System liegen im <a href="https://github.com/D3rAmigo/sandbox-manager/releases/latest">neuesten Release</a>.</p>
+        <table>
+          <thead><tr><th>System</th><th>Datei</th><th>Hinweis</th></tr></thead>
+          <tbody>
+            <tr><td>Windows 11 (x64)</td><td><code>SandboxManager-Setup-&lt;Version&gt;.exe</code></td><td>Installiert für deinen Benutzer, ohne Adminrechte. Es gibt auch eine <code>…-portable.exe</code>, die ohne Installation läuft.</td></tr>
+            <tr><td>macOS 14+ (Apple-Chip)</td><td><code>SandboxManager-&lt;Version&gt;-mac-arm64.dmg</code></td><td>App in „Programme“ ziehen.</td></tr>
+            <tr><td>Ubuntu 24.04+ (x64, arm64)</td><td><code>SandboxManager-&lt;Version&gt;-linux-&lt;arch&gt;.deb</code></td><td><code>sudo apt install ./SandboxManager-….deb</code></td></tr>
+          </tbody>
+        </table>
+        <div class="warn"><p><strong>Warnung beim ersten Start:</strong> Die App ist noch nicht signiert. Windows zeigt deshalb „Der Computer wurde durch Windows geschützt“: Klicke auf <strong>Weitere Informationen</strong> und dann <strong>Trotzdem ausführen</strong>. Auf dem Mac erlaubst du die App einmal unter <strong>Systemeinstellungen → Datenschutz &amp; Sicherheit</strong>.</p></div>
+        <p>Jedes Release enthält die SHA-256-Prüfsummen aller Dateien in <code>SHA256SUMS.txt</code>.</p>
+      </section>
+
+      <section id="setup">
+        <h2>Einrichtung</h2>
+        <p>Beim ersten Start öffnet sich der <strong>Einrichtungsassistent</strong>. Er prüft jeden Schritt live und kann jederzeit über <strong>Assistent</strong> in der Seitenleiste wieder geöffnet werden.</p>
+        <ol>
+          <li><strong>Docker Sandboxes installieren.</strong> Ohne <code>sbx</code> geht nichts. Docker Sandboxes ist ein eigenes Programm von Docker, Inc. mit eigenen Lizenzbedingungen und nicht in der App enthalten. Auf Windows installiert „Jetzt installieren“ es mit winget, auf dem Mac mit Homebrew; bestätige Dockers Lizenz im Terminal-Tab mit <kbd>Y</kbd>. Unter Ubuntu installierst du es selbst:
+            <pre><code>curl -fsSL https://get.docker.com | sudo REPO_ONLY=1 sh
+sudo apt install docker-sbx</code></pre>
+            Unter Linux muss außerdem KVM aktiv und dein Benutzer in der Gruppe <code>kvm</code> sein.</li>
+          <li><strong>Bei Docker anmelden.</strong> Ein kostenloses Docker-Konto reicht. „Bei Docker anmelden“ startet <code>sbx login</code>; die Anmeldeseite öffnet sich im Browser. Öffnet sie sich nicht, klicke den Link im Terminal an.</li>
+          <li><strong>Netzwerk-Policy wählen.</strong> Sandboxes erreichen das Internet nur über einen Proxy. Die globale Policy legt einmal fest, was er grundsätzlich durchlässt:
+            <ul>
+              <li><strong>balanced</strong> (empfohlen): übliche Ziele wie KI-Dienste, Paket-Registries und GitHub.</li>
+              <li><strong>allow-all</strong>: alles. Bequem, aber am wenigsten abgeschottet.</li>
+              <li><strong>deny-all</strong>: nichts; du erlaubst jedes Ziel einzeln.</li>
+            </ul>
+          </li>
+        </ol>
+        <p>Danach führt der Assistent kurz durch die App. Was noch fehlt, zeigt die Übersicht als Hinweis an.</p>
+      </section>
+
+      <section id="create">
+        <h2>Sandbox anlegen</h2>
+        <p>Klicke auf <strong>Neue Sandbox</strong>. Zuerst wählst du, was du anlegen willst:</p>
+        <ul>
+          <li><strong>Coding-Agent</strong>: ein KI-Agent arbeitet in deinem Projektordner.</li>
+          <li><strong>Shell</strong>: ein leeres Linux mit bash, ohne KI-Agent. Gut zum Ausprobieren oder um eigene Werkzeuge zu installieren.</li>
+          <li><strong>Linux-Desktop</strong>: ein grafischer Desktop im eigenen Fenster, siehe <a href="#desktop">Linux-Desktop</a>.</li>
+        </ul>
+        <figure>
+          <img src="images/de/create.png" width="1400" height="886" alt="Dialog Neue Sandbox mit der Auswahl Coding-Agent, Shell und Linux-Desktop" loading="lazy">
+        </figure>
+        <p>Danach kommen die Einstellungen. Mit <strong>Zurück</strong> änderst du die Auswahl.</p>
+        <figure>
+          <img src="images/de/create-agent.png" width="1400" height="886" alt="Einstellungen für einen Coding-Agent mit der Agent-Auswahl" loading="lazy">
+        </figure>
+        <table>
+          <thead><tr><th>Feld</th><th>Bedeutung</th></tr></thead>
+          <tbody>
+            <tr><td>Name</td><td>2–63 Zeichen: Buchstaben, Ziffern, <code>-</code> und <code>.</code>.</td></tr>
+            <tr><td>Agent</td><td>Nur bei „Coding-Agent“: Claude Code, Codex, GitHub Copilot, Cursor, Devin, Docker Agent, Droid, Kiro oder OpenCode. Die App erklärt jeden Agent, welchen Zugang er braucht und ob dieser schon unter <a href="#access">Zugänge</a> hinterlegt ist (grüner Schlüssel).</td></tr>
+            <tr><td>Workspace-Ordner</td><td>Ein Ordner deines Computers, den die Sandbox sieht. Änderungen darin landen direkt auf deinem Computer. Leer lassen für eine Sandbox ohne Host-Ordner.</td></tr>
+            <tr><td>Weitere Workspaces</td><td>Zusätzliche Ordner, als <code>PFAD</code>, <code>PFAD:/ziel</code> oder mit <code>:ro</code> nur lesend.</td></tr>
+            <tr><td>CPUs, RAM</td><td>Optional. Leer heißt: alle CPUs und 50 % des Arbeitsspeichers.</td></tr>
+            <tr><td>Ports</td><td>Optional, z. B. <code>3000:3000</code>. Siehe <a href="#network">Netzwerk und Ports</a>.</td></tr>
+            <tr><td>Template</td><td>Optional: ein eigenes Container-Image statt des Standard-Images.</td></tr>
+          </tbody>
+        </table>
+        <div class="note"><p><strong>Warnungen:</strong> Die App warnt, bevor du ein ganzes Laufwerk, deinen Benutzerordner, einen System- oder Programmordner oder Ordner wie <code>.ssh</code> einbindest, und bevor du einen Port für das ganze Netzwerk öffnest.</p></div>
+        <p>Beim ersten Anlegen lädt sbx das Image des Agents herunter. Das kann einige Minuten dauern.</p>
+      </section>
+
+      <section id="sandboxes">
+        <h2>Sandboxes verwalten</h2>
+        <p>Die Übersicht zeigt alle Sandboxes als Karten oder als Liste und aktualisiert sich von selbst. Oben rechts filterst du nach Namen.</p>
+        <ul>
+          <li><strong>Agent</strong> und <strong>Shell</strong> öffnen einen <a href="#terminals">Terminal-Tab</a>. Eine gestoppte Sandbox wird dabei gestartet. Bei einer Desktop-Sandbox heißt der Hauptknopf <strong>Desktop</strong>.</li>
+          <li><strong>Starten</strong> und <strong>Stoppen</strong>: Eine gestoppte Sandbox belegt keinen Arbeitsspeicher und behält ihren Inhalt.</li>
+          <li>Das Menü <strong>…</strong> enthält außerdem: Agent fortsetzen, Agent mit Optionen starten, Shell als root, eigener Befehl, Details, Netzwerk &amp; Ports, Neu erstellen und Löschen.</li>
+          <li>Ein Klick auf den Namen öffnet die <strong>Detailseite</strong> mit den Reitern Details, Dateien, Änderungen, Netzwerk &amp; Ports und <code>sbx inspect</code>.</li>
+        </ul>
+        <h3>Neu erstellen und löschen</h3>
+        <p><strong>Löschen</strong> entfernt die Sandbox mit allem, was in ihr liegt, samt ihrer eigenen Netzwerkregeln und Zugänge. <strong>Neu erstellen</strong> löscht sie und legt sie mit denselben Einstellungen frisch an; die App zeigt vorher, was übernommen wird und was nicht. Bei beiden tippst du zur Bestätigung den Namen ein. Dateien in den eingebundenen Ordnern auf deinem Computer bleiben immer erhalten.</p>
+      </section>
+
+      <section id="terminals">
+        <h2>Terminals</h2>
+        <p>Jeder Tab ist eine eigene Verbindung zu einer Sandbox. Du kannst beliebig viele öffnen, auch für verschiedene Sandboxes.</p>
+        <figure>
+          <img src="images/de/terminal.png" width="1400" height="886" alt="Terminal-Tab mit einer bash in der Sandbox webshop" loading="lazy">
+        </figure>
+        <ul>
+          <li><strong>Agent starten</strong> führt <code>sbx run</code> aus, <strong>Agent fortsetzen</strong> knüpft an die letzte Unterhaltung an (<code>--continue</code>).</li>
+          <li><strong>Agent mit Optionen starten</strong> gibt Optionen an den Agent weiter, etwa <code>--model</code>.</li>
+          <li><strong>Shell</strong> und <strong>Shell als root</strong> öffnen eine bash, <strong>Eigener Befehl</strong> führt einen einzelnen Befehl aus.</li>
+          <li><strong>Einen Tab zu schließen stoppt die Sandbox nicht.</strong></li>
+          <li>Kopieren und Einfügen mit <kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>C</kbd> und <kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>V</kbd>. Links öffnen sich im Browser.</li>
+          <li><kbd>Strg</kbd>+Klick auf einen Tab zeigt ihn neben dem aktuellen an, ein Mittelklick schließt ihn. Mit dem Suchfeld der Terminal-Seite durchsuchst du die Ausgabe.</li>
+          <li>Nach einem Neustart der App bietet die Terminal-Seite an, die zuletzt offenen Tabs wieder zu öffnen.</li>
+        </ul>
+      </section>
+
+      <section id="desktop">
+        <h2>Linux-Desktop</h2>
+        <p>Für Programme mit grafischer Oberfläche legst du eine Sandbox vom Typ <strong>Linux-Desktop</strong> an. Der Knopf <strong>Desktop</strong> auf ihrer Karte öffnet einen Xfce-Desktop in einem eigenen Fenster.</p>
+        <h3>Beim ersten Mal</h3>
+        <p>Die App baut einmalig eine Vorlage namens <code>sbxm-desktop:1</code>. Dafür legt sie eine Bau-Sandbox an, erlaubt nur dieser den Zugriff auf <code>deb.debian.org</code>, installiert Xfce, einen VNC-Server und noVNC (etwa 300 MB), speichert das Ergebnis als Vorlage und löscht die Bau-Sandbox wieder. Das dauert einige Minuten. Alle weiteren Desktop-Sandboxes starten aus dieser Vorlage.</p>
+        <h3>Sicherheit</h3>
+        <ul>
+          <li>Der VNC-Server lauscht nur innerhalb der Sandbox. Nach außen geht nur noVNC, und zwar nur auf <code>127.0.0.1</code>: Andere Geräte in deinem Netz erreichen den Desktop nicht.</li>
+          <li>Bei jedem Öffnen setzt die App ein neues, zufälliges Passwort.</li>
+          <li>Das Desktop-Fenster hat keinen Zugriff auf die App und bekommt keine Berechtigungen wie Kamera oder Mikrofon.</li>
+        </ul>
+        <h3>Programme installieren</h3>
+        <p>Im Desktop öffnest du ein Terminal und installierst mit <code>sudo apt install …</code>. Kommt apt nicht an <code>deb.debian.org</code> heran, erlaube den Host für diese Sandbox unter <strong>Netzwerk &amp; Ports</strong> (siehe <a href="#network">Netzwerk</a>).</p>
+        <p>Das Fenster zu schließen stoppt die Sandbox nicht. Die Vorlage entfernst du bei Bedarf im Terminal mit <code>sbx template rm sbxm-desktop:1</code>; die App baut sie beim nächsten Desktop neu.</p>
+      </section>
+
+      <section id="files">
+        <h2>Dateien und Änderungen</h2>
+        <p>Der Reiter <strong>Dateien</strong> auf der Detailseite zeigt die Dateien in der Sandbox. Ziehe Dateien oder Ordner hinein, um sie in den angezeigten Ordner zu kopieren, oder nutze <strong>Dateien hochladen</strong> und <strong>Ordner hochladen</strong>. Mit <strong>Herunterladen</strong> holst du eine Datei auf deinen Computer.</p>
+        <figure>
+          <img src="images/de/files.png" width="1400" height="886" alt="Reiter Dateien mit dem Arbeitsordner der Sandbox" loading="lazy">
+        </figure>
+        <p>Der Reiter <strong>Änderungen</strong> zeigt, was der Agent im Arbeitsordner geändert hat, als farbigen Diff gegenüber dem letzten Commit. git läuft dabei in der Sandbox, nicht auf deinem Computer: Hooks oder Filter aus dem Repository können dort nichts ausführen.</p>
+        <figure>
+          <img src="images/de/changes.png" width="1400" height="886" alt="Reiter Änderungen mit vier geänderten Dateien und einem Diff" loading="lazy">
+        </figure>
+      </section>
+
+      <section id="network">
+        <h2>Netzwerk und Ports</h2>
+        <p>Was eine Sandbox im Netz darf, regeln Regeln. Die Seite <strong>Netzwerk</strong> zeigt alle auf einen Blick.</p>
+        <figure>
+          <img src="images/de/network.png" width="1400" height="886" alt="Netzwerk-Seite mit einem offenen Approval, VM-Regeln und globalen Regeln" loading="lazy">
+        </figure>
+        <ul>
+          <li><strong>Offene Approvals</strong>: Fragt eine Sandbox ein unbekanntes Ziel an, erlaubst oder verwirfst du es hier. Die App kann dich dazu auch benachrichtigen.</li>
+          <li><strong>VM-Regeln</strong> gelten nur für eine Sandbox. Du bearbeitest sie auf deren Detailseite im Reiter <strong>Netzwerk &amp; Ports</strong>.</li>
+          <li><strong>Globale Regeln</strong> gelten für alle Sandboxes. Änderungen daran bestätigst du zusätzlich mit dem Wort <code>global</code>.</li>
+          <li>Das <strong>Policy-Log</strong> zeigt, welche Ziele erlaubt und welche blockiert wurden.</li>
+        </ul>
+        <h3>Ports</h3>
+        <p>Läuft in der Sandbox zum Beispiel ein Webserver, gibst du seinen Port im Reiter <strong>Netzwerk &amp; Ports</strong> frei und öffnest ihn im Browser. Das Format ist <code>[[HOST_IP:]HOST_PORT:]SANDBOX_PORT</code>, etwa <code>3000:3000</code>. Ohne IP-Adresse ist der Port nur auf diesem Computer erreichbar; mit <code>0.0.0.0</code> davor im ganzen Netzwerk, und davor warnt die App.</p>
+      </section>
+
+      <section id="access">
+        <h2>Zugänge</h2>
+        <p>Unter <strong>Zugänge</strong> hinterlegst du API-Schlüssel und Anmeldungen für die Agents, für alle Sandboxes oder nur für eine.</p>
+        <figure>
+          <img src="images/de/access.png" width="1400" height="886" alt="Seite Zugänge mit hinterlegten Diensten" loading="lazy">
+        </figure>
+        <ul>
+          <li>Der Agent sieht hinterlegte Schlüssel nie selbst: Der Proxy von Docker Sandboxes setzt sie erst beim Aufruf des Anbieters ein.</li>
+          <li>Die App gibt Schlüssel direkt an sbx weiter und speichert oder zeigt sie nirgends.</li>
+          <li>Für Codex mit einem ChatGPT-Konto statt API-Schlüssel gibt es <strong>Bei OpenAI anmelden</strong>; die Anmeldung läuft im Browser.</li>
+          <li>Claude Code, Devin, Kiro und andere kannst du auch beim ersten Start im Terminal anmelden.</li>
+        </ul>
+      </section>
+
+      <section id="mcp">
+        <h2>MCP-Server</h2>
+        <p>MCP-Server geben den Agents zusätzliche Werkzeuge, zum Beispiel Zugriff auf Notion oder GitHub. Auf der Seite <strong>MCP</strong> richtest du sie ein und lädst sie in eine laufende Sandbox oder entlädst sie wieder.</p>
+        <figure>
+          <img src="images/de/mcp.png" width="1400" height="886" alt="MCP-Seite mit zwei eingerichteten Servern" loading="lazy">
+        </figure>
+        <p>Erlaubt sind nur Server mit Adresse (<code>https://…</code> oder ein Image von <code>dhi.io/…</code>). Server, die als Befehl laufen, hätten volle Rechte auf deinem Computer. Eine nötige Anmeldung läuft in einem Terminal-Tab und öffnet bei Bedarf den Browser.</p>
+      </section>
+
+      <section id="storage">
+        <h2>Speicher</h2>
+        <p>Die Seite <strong>Speicher</strong> zeigt, wie viel Platz Sandboxes, Images, Volumes und der Build-Cache belegen.</p>
+        <figure>
+          <img src="images/de/storage.png" width="1400" height="886" alt="Seite Speicher mit Platzbedarf, gestoppten Sandboxes und Volumes" loading="lazy">
+        </figure>
+        <ul>
+          <li><strong>Aufräumen</strong>: Gestoppte Sandboxes belegen weiter Platz. Wähle aus, welche weg können, und bestätige mit der Anzahl.</li>
+          <li><strong>Volumes</strong> speichern Daten über Sandboxes hinweg, etwa Paket-Caches. Du kannst sie einzeln löschen.</li>
+        </ul>
+      </section>
+
+      <section id="activity">
+        <h2>Aktivität</h2>
+        <p>Unter <strong>Aktivität</strong> steht jeder <code>sbx</code>-Befehl, den die App ausgeführt hat, mit Ausgabe, Dauer und Exit-Code. So siehst du, was hinter jedem Klick steckt, und kannst Befehle im eigenen Terminal nachmachen. Die automatischen Abfragen sind ausgeblendet; ein Häkchen zeigt sie an. Ausgaben mit Angaben zu Zugängen blendet die App aus.</p>
+      </section>
+
+      <section id="search">
+        <h2>Suche und Tastenkürzel</h2>
+        <p>Das Suchfeld in der Titelleiste springt zu jeder Seite, Sandbox und jedem Terminal und startet Aktionen wie „Shell in webshop öffnen“, „Dateien in webshop“ oder „webshop stoppen“. Die Treffer klappen direkt unter dem Feld auf.</p>
+        <table>
+          <thead><tr><th>Taste</th><th>Wirkung</th></tr></thead>
+          <tbody>
+            <tr><td><kbd>Strg</kbd>+<kbd>K</kbd> (Mac: <kbd>⌘</kbd>+<kbd>K</kbd>)</td><td>Suche öffnen</td></tr>
+            <tr><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd> <kbd>Esc</kbd></td><td>In den Treffern wählen, ausführen, schließen</td></tr>
+            <tr><td><kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>C</kbd> / <kbd>V</kbd></td><td>Im Terminal kopieren / einfügen</td></tr>
+            <tr><td><kbd>Strg</kbd>+Klick auf einen Tab</td><td>Terminal daneben anzeigen</td></tr>
+            <tr><td>Mittelklick auf einen Tab</td><td>Terminal schließen</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="settings">
+        <h2>Einstellungen</h2>
+        <ul>
+          <li><strong>Sprache</strong> (Deutsch, Englisch oder wie das System) und <strong>Design</strong> (dunkel oder hell).</li>
+          <li><strong>Benachrichtigungen</strong>, wenn eine Sandbox eine Netzwerk-Freigabe braucht oder ein Agent fertig ist oder auf dich wartet, solange das Fenster im Hintergrund ist. Die Zahl am Taskleisten-Symbol zeigt, wie viel auf dich wartet.</li>
+          <li><strong>App-Updates</strong>: zweimal am Tag bei GitHub nach einer neuen Version sehen.</li>
+          <li><strong>sbx automatisch reparieren</strong> (Windows), siehe <a href="#troubleshooting">Wenn etwas nicht klappt</a>.</li>
+          <li><strong>Einrichtungsassistent</strong> erneut starten, Version, Lizenzen.</li>
+        </ul>
+        <p>Cloud-Sandboxes von Docker verwaltet die App nicht; sie arbeitet nur mit Sandboxes auf deinem Computer.</p>
+      </section>
+
+      <section id="updates">
+        <h2>Updates</h2>
+        <p>Der Statusknopf oben rechts zeigt deine Docker-Anmeldung, die Version von Docker Sandboxes und ob Updates bereitstehen.</p>
+        <figure>
+          <img src="images/de/status.png" width="1400" height="886" alt="Statusmenü mit Docker-Konto, Docker Sandboxes, Updates und Sandbox Manager" loading="lazy">
+        </figure>
+        <ul>
+          <li><strong>Docker Sandboxes</strong> aktualisierst du mit <strong>Aktualisieren</strong>: auf Windows mit winget, auf dem Mac mit Homebrew, unter Ubuntu mit apt. Sichere vorher die Arbeit in laufenden Sandboxes.</li>
+          <li><strong>Sandbox Manager</strong>: Unter Windows (Installer) und Ubuntu installiert <strong>Update installieren</strong> die neue Version und startet die App neu. Offene Terminal-Tabs werden geschlossen, Sandboxes laufen weiter. Auf dem Mac und mit der portablen Windows-Version lädst du die neue Version selbst von der Download-Seite.</li>
+        </ul>
+      </section>
+
+      <section id="troubleshooting">
+        <h2>Wenn etwas nicht klappt</h2>
+        <h3>„sbx wurde nicht gefunden“</h3>
+        <p>Docker Sandboxes ist nicht installiert oder liegt nicht am üblichen Ort. Öffne den <strong>Assistenten</strong> und installiere es, oder installiere es nach der <a href="https://docs.docker.com/ai/sandboxes/">Anleitung von Docker</a> und klicke auf <strong>Erneut prüfen</strong>.</p>
+        <h3>„Der sbx-Daemon läuft nicht“</h3>
+        <p>Klicke im Hinweis oder im Statusmenü auf <strong>Daemon starten</strong>.</p>
+        <h3>sbx hängt nach einem Neustart (Windows)</h3>
+        <p>Manchmal bleibt nach einem Neustart eine gesperrte Datei (<code>containerd.sock.ttrpc</code>) liegen, und sbx startet nicht mehr. Die App erkennt das und bietet <strong>Reparieren und starten</strong> an; mit der Einstellung <strong>sbx automatisch reparieren</strong> macht sie es ohne Rückfrage. Dabei werden Daten nur umbenannt, nie kopiert oder gelöscht.</p>
+        <h3>Sandboxes starten nicht</h3>
+        <p>Prüfe im Statusmenü, ob du bei Docker angemeldet bist, und im Assistenten, ob eine Netzwerk-Policy eingerichtet ist. Was sbx genau meldet, steht unter <a href="#activity">Aktivität</a>.</p>
+        <h3>Ein Agent erreicht etwas nicht</h3>
+        <p>Schau unter <strong>Netzwerk</strong> nach offenen Approvals und im Policy-Log nach blockierten Zielen. Erlaube den Host für diese Sandbox.</p>
+        <h3>Der Desktop antwortet nicht</h3>
+        <p>Öffne eine Shell in der Sandbox und sieh in die Protokolle unter <code>/tmp/sbxm-*.log</code>. Hilft das nicht, stoppe die Sandbox und öffne den Desktop erneut.</p>
+        <h3>Fehler melden</h3>
+        <p>Ein Problem gefunden? Melde es auf <a href="https://github.com/D3rAmigo/sandbox-manager/issues">GitHub</a>, am besten mit dem passenden Eintrag aus <strong>Aktivität</strong>. Sicherheitsprobleme bitte wie in <a href="https://github.com/D3rAmigo/sandbox-manager/blob/main/SECURITY.md">SECURITY.md</a> beschrieben melden.</p>
+      </section>
+
+      <section id="uninstall">
+        <h2>Deinstallieren</h2>
+        <ul>
+          <li><strong>Windows</strong>: Einstellungen → Apps → Installierte Apps → Sandbox Manager → Deinstallieren.</li>
+          <li><strong>macOS</strong>: die App aus „Programme“ in den Papierkorb ziehen.</li>
+          <li><strong>Ubuntu</strong>: <code>sudo apt remove sandbox-manager</code></li>
+        </ul>
+        <p>Deine Sandboxes gehören zu Docker Sandboxes und bleiben erhalten. Du verwaltest sie weiter mit <code>sbx</code> oder entfernst sie vorher in der App.</p>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    Sandbox Manager ist ein unabhängiges Open-Source-Projekt (MIT-Lizenz) und steht in keiner Verbindung zu Docker, Inc. „Docker“ und „Docker Sandboxes“ sind Marken von Docker, Inc.
+    · <a href="https://github.com/D3rAmigo/sandbox-manager/blob/main/CHANGELOG.md">Changelog</a>
+  </footer>
+</body>
+</html>

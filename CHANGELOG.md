@@ -8,12 +8,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [1.6.1] - 2026-12-13
 
+### Added
+- Online guide on the website, in German and English: setup, every page of the app, Linux desktop,
+  network rules, updates and troubleshooting, with current screenshots.
+- "Help" in the sidebar opens the guide in the app's language, right at the section for the page
+  you are on. The search also has "Open the guide".
+
 ### Changed
 - "New sandbox" first asks what to create (coding agent, shell or Linux desktop) as large cards,
   then shows the settings for that choice.
 - The search field in the title bar is wider, and the search opens right on it instead of in the
   middle of the window.
-- Website: new screenshots of the overview and the new sandbox dialog.
+- Website: all screenshots are new, and the home page links the guide.
 
 ## [1.6.0] - 2026-12-13
 

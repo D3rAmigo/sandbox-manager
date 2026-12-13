@@ -5,7 +5,7 @@ Desktop-App für Windows, macOS und Linux zum Verwalten von [Docker Sandboxes](h
 löschen, Agent- und Shell-Terminals öffnen, Netzwerkregeln, Ports und Approvals verwalten, ohne
 `sbx`-Befehle zu tippen.
 
-[Website](https://d3ramigo.github.io/sandbox-manager/) · [Download](https://github.com/D3rAmigo/sandbox-manager/releases/latest) · [English](README.md)
+[Website](https://d3ramigo.github.io/sandbox-manager/) · [Anleitung](https://d3ramigo.github.io/sandbox-manager/anleitung.html) · [Download](https://github.com/D3rAmigo/sandbox-manager/releases/latest) · [English](README.md)
 
 > **Kein Produkt von Docker, Inc.** Sandbox Manager ist ein unabhängiges Open-Source-Projekt und wird
 > von Docker, Inc. weder hergestellt noch unterstützt. „Docker“ und „Docker Sandboxes“ sind Marken von

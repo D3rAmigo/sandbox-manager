@@ -382,7 +382,7 @@ export const en: Record<keyof typeof de, string> = {
   'wiz.sb.title': 'Managing sandboxes',
   'wiz.sb.p1': 'The start page shows all sandboxes as cards or a list, with status, agent, mounted folders and ports. It updates by itself.',
   'wiz.sb.b1':
-    '**New sandbox**: choose a name, an agent and a workspace folder. The workspace is a folder on your PC that the sandbox can see; changes in it go straight to your PC.',
+    '**New sandbox**: first choose a coding agent, a shell or a Linux desktop, then a name and a workspace folder. The workspace is a folder on your PC that the sandbox can see; changes in it go straight to your PC.',
   'wiz.sb.b2': '**Agent** and **Shell** open a terminal tab with the AI agent or a bash inside the sandbox. A stopped sandbox is started for this.',
   'wiz.sb.b3': '**Start** and **Stop**: a stopped sandbox uses no memory and keeps its contents.',
   'wiz.sb.b4':
@@ -415,7 +415,7 @@ export const en: Record<keyof typeof de, string> = {
   'wiz.done.nav': 'Let’s go',
   'wiz.done.title': 'All set',
   'wiz.done.p1':
-    'Create your first sandbox now or take a look around. You find the guide at any time under “Guide” in the sidebar, language and appearance under “Settings”.',
+    'Create your first sandbox now or take a look around. You find the setup guide at any time under “Guide” in the sidebar, the full online guide under “Help”, language and appearance under “Settings”.',
   'wiz.done.pending': 'Still open: {items}. The overview will remind you.',
   'wiz.done.create': 'Create first sandbox',
   'wiz.done.finish': 'Done',
@@ -724,6 +724,8 @@ export const en: Record<keyof typeof de, string> = {
   'palette.stop': 'Stop {name}',
   'palette.terminal': 'Terminal',
   'palette.title': 'Command palette',
+  'nav.help': 'Help',
+  'palette.help': 'Open the guide (online)',
   'palette.key': 'Ctrl+K',
   'pty.mcpAdd': 'MCP: {name}',
   'settings.notify': 'Notifications',

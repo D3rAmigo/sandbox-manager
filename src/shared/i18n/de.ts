@@ -385,7 +385,7 @@ export const de = {
   'wiz.sb.p1':
     'Die Startseite zeigt alle Sandboxes als Karten oder Liste, mit Status, Agent, eingebundenen Ordnern und Ports. Sie aktualisiert sich von selbst.',
   'wiz.sb.b1':
-    '**Neue Sandbox**: Name, Agent und einen Workspace-Ordner wählen. Der Workspace ist ein Ordner deines PCs, den die Sandbox sieht; Änderungen darin landen direkt auf deinem PC.',
+    '**Neue Sandbox**: erst Coding-Agent, Shell oder Linux-Desktop wählen, dann Name und Workspace-Ordner. Der Workspace ist ein Ordner deines PCs, den die Sandbox sieht; Änderungen darin landen direkt auf deinem PC.',
   'wiz.sb.b2':
     '**Agent** und **Shell** öffnen einen Terminal-Tab mit dem KI-Agenten bzw. einer bash in der Sandbox. Eine gestoppte Sandbox wird dabei gestartet.',
   'wiz.sb.b3': '**Starten** und **Stoppen**: Eine gestoppte Sandbox belegt keinen Arbeitsspeicher und behält ihren Inhalt.',
@@ -419,7 +419,7 @@ export const de = {
   'wiz.done.nav': 'Los geht’s',
   'wiz.done.title': 'Alles bereit',
   'wiz.done.p1':
-    'Lege jetzt deine erste Sandbox an oder sieh dich in Ruhe um. Den Assistenten findest du jederzeit unter „Assistent“ in der Seitenleiste, Sprache und Design unter „Einstellungen“.',
+    'Lege jetzt deine erste Sandbox an oder sieh dich in Ruhe um. Den Assistenten findest du jederzeit unter „Assistent“ in der Seitenleiste, die ausführliche Anleitung unter „Hilfe“, Sprache und Design unter „Einstellungen“.',
   'wiz.done.pending': 'Noch offen: {items}. Die Übersicht erinnert dich daran.',
   'wiz.done.create': 'Erste Sandbox anlegen',
   'wiz.done.finish': 'Fertig',
@@ -732,6 +732,8 @@ export const de = {
   'palette.stop': '{name} stoppen',
   'palette.terminal': 'Terminal',
   'palette.title': 'Befehlspalette',
+  'nav.help': 'Hilfe',
+  'palette.help': 'Anleitung öffnen (online)',
   'palette.key': 'Strg+K',
   'pty.mcpAdd': 'MCP: {name}',
   'settings.notify': 'Benachrichtigungen',
