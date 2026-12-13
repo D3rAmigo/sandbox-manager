@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- Web site: sub-pages (features, Linux desktop, download, security, FAQ) in English and German, a picture of the
+  Linux desktop, and Linux described as Debian-based (Ubuntu 24.04+, Debian, Kali …) instead of Ubuntu only.
+  The pages are built by `npm run site`.
+
 ## [2.0.3] - 2026-12-13
 
 ### Added

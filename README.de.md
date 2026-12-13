@@ -69,7 +69,7 @@ löschen, Agent- und Shell-Terminals öffnen, Netzwerkregeln, Ports und Approval
 
 Download unter [Releases](https://github.com/D3rAmigo/sandbox-manager/releases). Die App braucht
 Docker Sandboxes (`sbx`) und läuft dort, wo es läuft: Windows 11 x64, macOS 14+ mit Apple-Chip und
-Ubuntu 24.04+ (x64 oder arm64). Für die Anmeldung ist ein Docker-Konto nötig.
+Linux (Ubuntu 24.04+ und andere Debian-basierte Systeme wie Debian oder Kali; x64 oder arm64). Für die Anmeldung ist ein Docker-Konto nötig.
 
 **Windows**
 
@@ -87,7 +87,7 @@ signiert, aber nicht von Apple beglaubigt (dafür braucht es eine kostenpflichti
 macOS verweigert deshalb den ersten Start: Systemeinstellungen → Datenschutz & Sicherheit → „Dennoch
 öffnen“ neben Sandbox Manager. Fehlt Docker Sandboxes, installiert die App es auf Wunsch über Homebrew.
 
-**Linux (Ubuntu 24.04+)**
+**Linux (Debian-basiert: Ubuntu 24.04+, Debian, Kali …)**
 
 ```sh
 sudo apt install ./SandboxManager-<version>-linux-<arch>.deb

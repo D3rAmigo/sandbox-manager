@@ -1,19 +1,87 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://d3ramigo.github.io/sandbox-manager/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://d3ramigo.github.io/sandbox-manager/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://d3ramigo.github.io/sandbox-manager/de/"/>
     <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://d3ramigo.github.io/sandbox-manager/de/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://d3ramigo.github.io/sandbox-manager/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://d3ramigo.github.io/sandbox-manager/de/"/>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://d3ramigo.github.io/sandbox-manager/features.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://d3ramigo.github.io/sandbox-manager/features.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://d3ramigo.github.io/sandbox-manager/de/funktionen.html"/>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://d3ramigo.github.io/sandbox-manager/de/funktionen.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://d3ramigo.github.io/sandbox-manager/features.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://d3ramigo.github.io/sandbox-manager/de/funktionen.html"/>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://d3ramigo.github.io/sandbox-manager/desktop.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://d3ramigo.github.io/sandbox-manager/desktop.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://d3ramigo.github.io/sandbox-manager/de/desktop.html"/>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://d3ramigo.github.io/sandbox-manager/de/desktop.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://d3ramigo.github.io/sandbox-manager/desktop.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://d3ramigo.github.io/sandbox-manager/de/desktop.html"/>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://d3ramigo.github.io/sandbox-manager/download.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://d3ramigo.github.io/sandbox-manager/download.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://d3ramigo.github.io/sandbox-manager/de/download.html"/>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://d3ramigo.github.io/sandbox-manager/de/download.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://d3ramigo.github.io/sandbox-manager/download.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://d3ramigo.github.io/sandbox-manager/de/download.html"/>
     <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://d3ramigo.github.io/sandbox-manager/guide.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://d3ramigo.github.io/sandbox-manager/guide.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://d3ramigo.github.io/sandbox-manager/de/anleitung.html"/>
     <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://d3ramigo.github.io/sandbox-manager/de/anleitung.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://d3ramigo.github.io/sandbox-manager/guide.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://d3ramigo.github.io/sandbox-manager/de/anleitung.html"/>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://d3ramigo.github.io/sandbox-manager/security.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://d3ramigo.github.io/sandbox-manager/security.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://d3ramigo.github.io/sandbox-manager/de/sicherheit.html"/>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://d3ramigo.github.io/sandbox-manager/de/sicherheit.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://d3ramigo.github.io/sandbox-manager/security.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://d3ramigo.github.io/sandbox-manager/de/sicherheit.html"/>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://d3ramigo.github.io/sandbox-manager/faq.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://d3ramigo.github.io/sandbox-manager/faq.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://d3ramigo.github.io/sandbox-manager/de/faq.html"/>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://d3ramigo.github.io/sandbox-manager/de/faq.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://d3ramigo.github.io/sandbox-manager/faq.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://d3ramigo.github.io/sandbox-manager/de/faq.html"/>
     <lastmod>2026-12-13</lastmod>
   </url>
 </urlset>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Security – Sandbox Manager</title>
+  <meta name="description" content="How Sandbox Manager keeps your computer and your sandboxes safe: no shell, validated input, a locked-down window, keys never stored, a private Linux desktop.">
+  <link rel="canonical" href="https://d3ramigo.github.io/sandbox-manager/security.html">
+  <link rel="alternate" hreflang="en" href="https://d3ramigo.github.io/sandbox-manager/security.html">
+  <link rel="alternate" hreflang="de" href="https://d3ramigo.github.io/sandbox-manager/de/sicherheit.html">
+  <link rel="alternate" hreflang="x-default" href="https://d3ramigo.github.io/sandbox-manager/security.html">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="stylesheet" href="site.css">
+  <meta name="theme-color" content="#161618">
+  <meta name="google-site-verification" content="DHUMVWwYRhuRCE1jS6uZq4QlRKGniOENA7f-W4ko7a8">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Security – Sandbox Manager">
+  <meta property="og:description" content="How Sandbox Manager keeps your computer and your sandboxes safe: no shell, validated input, a locked-down window, keys never stored, a private Linux desktop.">
+  <meta property="og:url" content="https://d3ramigo.github.io/sandbox-manager/security.html">
+  <meta property="og:image" content="https://d3ramigo.github.io/sandbox-manager/images/overview.png">
+  <meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <a class="brand" href="./"><img src="icon.png" alt="" width="28" height="28"><strong>Sandbox Manager</strong></a>
+      <nav aria-label="Main navigation">
+        <a href="features.html">Features</a>
+        <a href="desktop.html">Linux desktop</a>
+        <a href="download.html">Download</a>
+        <a href="guide.html">Guide</a>
+        <a href="security.html" aria-current="page">Security</a>
+        <a href="faq.html">FAQ</a>
+        <a href="https://github.com/D3rAmigo/sandbox-manager">GitHub</a>
+      </nav>
+      <div class="langsw" role="group" aria-label="Language"><a href="de/sicherheit.html" hreflang="de" lang="de">DE</a><a href="security.html" hreflang="en" lang="en" aria-current="true">EN</a></div>
+    </div>
+  </header>
+  <main>
+
+    <section class="pagehead">
+      <div class="wrap">
+        <p class="eyebrow">Security</p>
+        <h1>Careful with what it can touch</h1>
+        <p class="lead">The app runs only <code>sbx</code> (and the package manager that installs it), always with an argument list, never through a shell. Its window is locked down.</p>
+      </div>
+    </section>
+    <section>
+      <div class="wrap">
+        <div class="grid">
+          <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><h3>No shell, validated input</h3><p>Every <code>sbx</code> call goes through <code>execFile</code> with an argument array. Every value that becomes an argument is validated first, and values that could be read as a flag are refused.</p></div>
+          <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><h3>A locked-down window</h3><p>No Node.js in the page, context isolation, Chromium’s sandbox, a strict content security policy, no navigation, no remote debugging in installed builds, and Electron fuses set. The page only sees a small API, and the main process ignores messages from any other sender.</p></div>
+          <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2M17 6l3 3M14 9l2 2"/></svg><h3>Keys never stored</h3><p>Access keys go to sbx on stdin. The app never stores, shows or logs them.</p></div>
+          <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><h3>No surprises for your policy</h3><p>The app never runs <code>sbx logout</code> and never overwrites an existing global network policy. Global rule changes need an extra confirmation.</p></div>
+          <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><h3>git and ls stay inside</h3><p>git for the Changes tab and <code>ls</code> for the Files tab run inside the sandbox through <code>sbx exec</code>, never on your computer. MCP servers can only be added by address.</p></div>
+          <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><h3>A private desktop</h3><p>The VNC server listens only inside the sandbox; the viewer is published on <code>127.0.0.1</code> only, opens in a window with its own empty session and no permissions, and gets a new random password every time.</p></div>
+          <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><h3>Warnings before risky choices</h3><p>Before mounting a whole drive, your user folder, system folders or folders such as <code>.ssh</code>, and before publishing a port on all network interfaces.</p></div>
+          <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/></svg><h3>Updates only when you ask</h3><p>Nothing is downloaded before you click, an update is checked against its checksum, and the check can be switched off in the settings.</p></div>
+        </div>
+        <div class="note">Found a vulnerability? Please report it as described in the <a href="https://github.com/D3rAmigo/sandbox-manager/blob/main/SECURITY.md">security policy</a>. The source code is open: <a href="https://github.com/D3rAmigo/sandbox-manager">GitHub</a>.</div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="foot">
+      <div class="foot-brand">
+        <a class="brand" href="./"><img src="icon.png" alt="" width="28" height="28"><strong>Sandbox Manager</strong></a>
+        <p><strong>Not affiliated with Docker, Inc.</strong> Sandbox Manager is an independent open-source project (MIT license). “Docker” and “Docker Sandboxes” are trademarks of Docker, Inc. and are used here only to say which software this app works with.</p>
+      </div>
+      <div><h4>Product</h4><ul>
+        <li><a href="features.html">Features</a></li>
+        <li><a href="desktop.html">Linux desktop</a></li>
+        <li><a href="download.html">Download</a></li>
+        <li><a href="https://github.com/D3rAmigo/sandbox-manager/releases">Releases</a></li>
+      </ul></div>
+      <div><h4>Documentation</h4><ul>
+        <li><a href="guide.html">Guide</a></li>
+        <li><a href="security.html">Security</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+        <li><a href="https://docs.docker.com/ai/sandboxes/">Docker Sandboxes docs</a></li>
+      </ul></div>
+      <div><h4>Project</h4><ul>
+        <li><a href="https://github.com/D3rAmigo/sandbox-manager">Source code</a></li>
+        <li><a href="https://github.com/D3rAmigo/sandbox-manager/blob/main/CHANGELOG.md">Changelog</a></li>
+        <li><a href="https://github.com/D3rAmigo/sandbox-manager/issues">Report a problem</a></li>
+        <li><a href="https://github.com/D3rAmigo/sandbox-manager/blob/main/LICENSE">License (MIT)</a></li>
+        <li><a href="https://github.com/D3rAmigo/sandbox-manager/blob/main/SECURITY.md">Security policy</a></li>
+      </ul></div>
+    </div>
+  </footer>
+  <script>
+    // The language switch keeps the section you are reading.
+    for (const a of document.querySelectorAll('.langsw a')) a.addEventListener('click', () => { if (location.hash) a.href = a.href.split('#')[0] + location.hash })
+  </script>
+</body>
+</html>

@@ -10,18 +10,20 @@
   <link rel="alternate" hreflang="de" href="https://d3ramigo.github.io/sandbox-manager/de/anleitung.html">
   <link rel="icon" type="image/png" href="icon.png">
   <meta name="theme-color" content="#1c1c1f">
-  <link rel="stylesheet" href="guide.css">
+  <link rel="stylesheet" href="site.css">
 </head>
 <body>
   <header>
     <div class="bar">
-      <img src="icon.png" alt="" width="28" height="28">
-      <strong><a href="./">Sandbox Manager</a></strong>
-      <nav>
-        <a href="./">Home</a>
+      <a class="brand" href="./"><img src="icon.png" alt="" width="28" height="28"><strong>Sandbox Manager</strong></a>
+      <nav aria-label="Main navigation">
+        <a href="features.html">Features</a>
+        <a href="desktop.html">Linux desktop</a>
+        <a href="download.html">Download</a>
         <a href="guide.html" aria-current="page">Guide</a>
-        <a class="wide" href="https://github.com/D3rAmigo/sandbox-manager/releases/latest">Download</a>
-        <a class="wide" href="https://github.com/D3rAmigo/sandbox-manager">GitHub</a>
+        <a href="security.html">Security</a>
+        <a href="faq.html">FAQ</a>
+        <a href="https://github.com/D3rAmigo/sandbox-manager">GitHub</a>
       </nav>
       <div class="langsw" role="group" aria-label="Language"><a href="de/anleitung.html" hreflang="de" lang="de">DE</a><a href="guide.html" hreflang="en" lang="en" aria-current="true">EN</a></div>
     </div>
@@ -75,7 +77,7 @@
           <tbody>
             <tr><td>Windows 11 (x64)</td><td><code>SandboxManager-Setup-&lt;version&gt;.exe</code></td><td>Installs for your user, no admin rights. There is also a <code>…-portable.exe</code> that runs without installing.</td></tr>
             <tr><td>macOS 14+ (Apple silicon)</td><td><code>SandboxManager-&lt;version&gt;-mac-arm64.dmg</code></td><td>Drag the app to Applications.</td></tr>
-            <tr><td>Ubuntu 24.04+ (x64, arm64)</td><td><code>SandboxManager-&lt;version&gt;-linux-&lt;arch&gt;.deb</code></td><td><code>sudo apt install ./SandboxManager-….deb</code></td></tr>
+            <tr><td>Linux, Debian-based (x64, arm64)</td><td><code>SandboxManager-&lt;version&gt;-linux-&lt;arch&gt;.deb</code></td><td><code>sudo apt install ./SandboxManager-….deb</code><br>For Ubuntu 24.04+, Debian, Kali, Mint and similar.</td></tr>
           </tbody>
         </table>
         <div class="warn"><p><strong>Warning on first start:</strong> the app is not code-signed yet. Windows therefore shows “Windows protected your PC”: click <strong>More info</strong>, then <strong>Run anyway</strong>. The Mac app is signed ad hoc but not notarized by Apple, so allow it once under <strong>System Settings → Privacy &amp; Security</strong>.</p></div>
@@ -86,7 +88,7 @@
         <h2>Setup</h2>
         <p>On first start the <strong>setup guide</strong> opens. It checks every step live, and you can open it again at any time with <strong>Guide</strong> in the sidebar.</p>
         <ol>
-          <li><strong>Install Docker Sandboxes.</strong> Nothing works without <code>sbx</code>. Docker Sandboxes is a separate program by Docker, Inc. with its own license terms and is not included in the app. On Windows, “Install now” installs it with winget, on a Mac with Homebrew; accept Docker's license in the terminal tab with <kbd>Y</kbd>. On Ubuntu you install it yourself:
+          <li><strong>Install Docker Sandboxes.</strong> Nothing works without <code>sbx</code>. Docker Sandboxes is a separate program by Docker, Inc. with its own license terms and is not included in the app. On Windows, “Install now” installs it with winget, on a Mac with Homebrew; accept Docker's license in the terminal tab with <kbd>Y</kbd>. On Linux you install it yourself:
             <pre><code>curl -fsSL https://get.docker.com | sudo REPO_ONLY=1 sh
 sudo apt install docker-sbx</code></pre>
             That is for Ubuntu 24.04 or later. On other distributions (Debian, Kali, Mint …) Docker’s script often sets up the wrong repository; download <code>DockerSandboxes-linux-amd64-ubuntu2604.deb</code> (ARM: <code>arm64</code>) from the <a href="https://github.com/docker/sbx-releases/releases/latest">Docker Sandboxes releases</a> instead and install it with <code>sudo apt install ./DockerSandboxes-linux-amd64-ubuntu2604.deb</code>. On Kali the newest file worked; if it does not fit, try <code>ubuntu2404</code>.
@@ -296,8 +298,8 @@ sudo apt install docker-sbx</code></pre>
         <ul>
           <li><strong>Docker account</strong>: <strong>Sign out</strong> stops all running sandboxes (the dialog lists them) and signs you out of Docker. Their contents stay; sign in again to continue.</li>
           <li><strong>Docker Sandboxes</strong>: <strong>Diagnose</strong> shows the report of <code>sbx diagnose</code>, <strong>Restart daemon</strong> restarts sbx’s background service.</li>
-          <li>Update <strong>Docker Sandboxes</strong> with <strong>Update</strong>: with winget on Windows, Homebrew on a Mac and apt on Ubuntu. Save your work in running sandboxes first.</li>
-          <li><strong>Sandbox Manager</strong>: on Windows (installer) and Ubuntu, <strong>Install update</strong> installs the new version and restarts the app. Open terminal tabs are closed, sandboxes keep running. On a Mac and with the portable Windows version, download the new version from the download page yourself.</li>
+          <li>Update <strong>Docker Sandboxes</strong> with <strong>Update</strong>: with winget on Windows, Homebrew on a Mac and apt on Linux. Save your work in running sandboxes first.</li>
+          <li><strong>Sandbox Manager</strong>: on Windows (installer) and Linux, <strong>Install update</strong> installs the new version and restarts the app. Open terminal tabs are closed, sandboxes keep running. On a Mac and with the portable Windows version, download the new version from the download page yourself.</li>
         </ul>
       </section>
 
@@ -324,7 +326,7 @@ sudo apt install docker-sbx</code></pre>
         <ul>
           <li><strong>Windows</strong>: Settings → Apps → Installed apps → Sandbox Manager → Uninstall.</li>
           <li><strong>macOS</strong>: move the app from Applications to the Trash.</li>
-          <li><strong>Ubuntu</strong>: <code>sudo apt remove sandbox-manager</code></li>
+          <li><strong>Linux</strong>: <code>sudo apt remove sandbox-manager</code></li>
         </ul>
         <p>Your sandboxes belong to Docker Sandboxes and stay. Keep managing them with <code>sbx</code>, or remove them in the app first.</p>
       </section>
@@ -332,8 +334,31 @@ sudo apt install docker-sbx</code></pre>
   </div>
 
   <footer>
-    Sandbox Manager is an independent open-source project (MIT license) and is not affiliated with Docker, Inc. “Docker” and “Docker Sandboxes” are trademarks of Docker, Inc.
-    · <a href="https://github.com/D3rAmigo/sandbox-manager/blob/main/CHANGELOG.md">Changelog</a>
+    <div class="foot">
+      <div class="foot-brand">
+        <a class="brand" href="./"><img src="icon.png" alt="" width="28" height="28"><strong>Sandbox Manager</strong></a>
+        <p><strong>Not affiliated with Docker, Inc.</strong> Sandbox Manager is an independent open-source project (MIT license). “Docker” and “Docker Sandboxes” are trademarks of Docker, Inc. and are used here only to say which software this app works with.</p>
+      </div>
+      <div><h4>Product</h4><ul>
+        <li><a href="features.html">Features</a></li>
+        <li><a href="desktop.html">Linux desktop</a></li>
+        <li><a href="download.html">Download</a></li>
+        <li><a href="https://github.com/D3rAmigo/sandbox-manager/releases">Releases</a></li>
+      </ul></div>
+      <div><h4>Documentation</h4><ul>
+        <li><a href="guide.html">Guide</a></li>
+        <li><a href="security.html">Security</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+        <li><a href="https://docs.docker.com/ai/sandboxes/">Docker Sandboxes docs</a></li>
+      </ul></div>
+      <div><h4>Project</h4><ul>
+        <li><a href="https://github.com/D3rAmigo/sandbox-manager">Source code</a></li>
+        <li><a href="https://github.com/D3rAmigo/sandbox-manager/blob/main/CHANGELOG.md">Changelog</a></li>
+        <li><a href="https://github.com/D3rAmigo/sandbox-manager/issues">Report a problem</a></li>
+        <li><a href="https://github.com/D3rAmigo/sandbox-manager/blob/main/LICENSE">License (MIT)</a></li>
+        <li><a href="https://github.com/D3rAmigo/sandbox-manager/blob/main/SECURITY.md">Security policy</a></li>
+      </ul></div>
+    </div>
   </footer>
   <script>
     // The language switch keeps the section you are reading.

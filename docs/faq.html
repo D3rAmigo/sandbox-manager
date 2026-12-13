@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FAQ – Sandbox Manager</title>
+  <meta name="description" content="Answers about Sandbox Manager: supported systems, Linux and Kali, warnings on first start, sbx not found, KVM, network access, keys and privacy.">
+  <link rel="canonical" href="https://d3ramigo.github.io/sandbox-manager/faq.html">
+  <link rel="alternate" hreflang="en" href="https://d3ramigo.github.io/sandbox-manager/faq.html">
+  <link rel="alternate" hreflang="de" href="https://d3ramigo.github.io/sandbox-manager/de/faq.html">
+  <link rel="alternate" hreflang="x-default" href="https://d3ramigo.github.io/sandbox-manager/faq.html">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="stylesheet" href="site.css">
+  <meta name="theme-color" content="#161618">
+  <meta name="google-site-verification" content="DHUMVWwYRhuRCE1jS6uZq4QlRKGniOENA7f-W4ko7a8">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="FAQ – Sandbox Manager">
+  <meta property="og:description" content="Answers about Sandbox Manager: supported systems, Linux and Kali, warnings on first start, sbx not found, KVM, network access, keys and privacy.">
+  <meta property="og:url" content="https://d3ramigo.github.io/sandbox-manager/faq.html">
+  <meta property="og:image" content="https://d3ramigo.github.io/sandbox-manager/images/overview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is Sandbox Manager an official Docker product?","acceptedAnswer":{"@type":"Answer","text":"No. It is an independent open-source project (MIT license) and is not affiliated with Docker, Inc. It is a front end for Docker Sandboxes (sbx), which you install separately and which has its own license terms."}},{"@type":"Question","name":"Does it cost anything?","acceptedAnswer":{"@type":"Answer","text":"No. Signing in to Docker Sandboxes needs a Docker account; a free one is enough."}},{"@type":"Question","name":"Which systems does it run on?","acceptedAnswer":{"@type":"Answer","text":"Windows 11 (x64), macOS 14+ on Apple silicon, and Linux: Ubuntu 24.04+ and other Debian-based systems such as Debian, Kali or Mint, on x64 and arm64. See the download page."}},{"@type":"Question","name":"Does Docker officially support Docker Sandboxes on Debian or Kali?","acceptedAnswer":{"@type":"Answer","text":"Docker documents Docker Sandboxes for Ubuntu 24.04 and later. On other Debian-based systems it works with the package from Docker’s releases (see Linux install), but that is not officially supported."}},{"@type":"Question","name":"Windows or macOS warns me when I start the app. Is that normal?","acceptedAnswer":{"@type":"Answer","text":"Yes, for now. The files are not code-signed (Windows) or notarized (macOS) yet. Windows: More info → Run anyway. macOS: System Settings → Privacy & Security → Open Anyway. You can compare the SHA-256 checksum from SHA256SUMS.txt with your download."}},{"@type":"Question","name":"The app says sbx was not found.","acceptedAnswer":{"@type":"Answer","text":"Docker Sandboxes is not installed or not in its usual place. Open the setup guide from the sidebar and install it, then click Check again."}},{"@type":"Question","name":"Sandboxes do not start on Linux.","acceptedAnswer":{"@type":"Answer","text":"Local sandboxes need hardware virtualization (KVM) and your user in the kvm group. Sign out and in again after adding yourself to the group."}},{"@type":"Question","name":"An agent cannot reach a website or package registry.","acceptedAnswer":{"@type":"Answer","text":"Open Network: pending approvals and blocked hosts are listed there, bundled by domain. Allow the host for that sandbox."}},{"@type":"Question","name":"Where are my API keys stored?","acceptedAnswer":{"@type":"Answer","text":"By sbx, not by the app. Keys go to sbx on stdin; Sandbox Manager never stores, shows or logs them."}},{"@type":"Question","name":"Does the app send data anywhere?","acceptedAnswer":{"@type":"Answer","text":"The app only asks GitHub whether newer releases exist: its own and, on macOS and Linux, those of Docker Sandboxes. The check for the app’s own release can be switched off in the settings. Nothing is downloaded before you click."}},{"@type":"Question","name":"Can I open a graphical program in a sandbox?","acceptedAnswer":{"@type":"Answer","text":"Yes: create a sandbox of the kind Linux desktop. See Linux desktop."}},{"@type":"Question","name":"How do I remove everything?","acceptedAnswer":{"@type":"Answer","text":"Uninstall the app (see the guide) and remove your sandboxes in the app first or with sbx rm. The desktop template can be removed with sbx template rm sbxm-desktop:2."}}]}
+  </script>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <a class="brand" href="./"><img src="icon.png" alt="" width="28" height="28"><strong>Sandbox Manager</strong></a>
+      <nav aria-label="Main navigation">
+        <a href="features.html">Features</a>
+        <a href="desktop.html">Linux desktop</a>
+        <a href="download.html">Download</a>
+        <a href="guide.html">Guide</a>
+        <a href="security.html">Security</a>
+        <a href="faq.html" aria-current="page">FAQ</a>
+        <a href="https://github.com/D3rAmigo/sandbox-manager">GitHub</a>
+      </nav>
+      <div class="langsw" role="group" aria-label="Language"><a href="de/faq.html" hreflang="de" lang="de">DE</a><a href="faq.html" hreflang="en" lang="en" aria-current="true">EN</a></div>
+    </div>
+  </header>
+  <main>
+
+    <section class="pagehead">
+      <div class="wrap">
+        <p class="eyebrow">FAQ</p>
+        <h1>Frequently asked questions</h1>
+        <p class="lead">Short answers. For step-by-step help see the <a href="guide.html">guide</a>.</p>
+      </div>
+    </section>
+    <section>
+      <div class="wrap narrow">
+        <details class="faq"><summary>Is Sandbox Manager an official Docker product?</summary><p>No. It is an independent open-source project (MIT license) and is not affiliated with Docker, Inc. It is a front end for Docker Sandboxes (<code>sbx</code>), which you install separately and which has its own license terms.</p></details>
+        <details class="faq"><summary>Does it cost anything?</summary><p>No. Signing in to Docker Sandboxes needs a Docker account; a free one is enough.</p></details>
+        <details class="faq"><summary>Which systems does it run on?</summary><p>Windows 11 (x64), macOS 14+ on Apple silicon, and Linux: Ubuntu 24.04+ and other Debian-based systems such as Debian, Kali or Mint, on x64 and arm64. See the <a href="download.html">download page</a>.</p></details>
+        <details class="faq"><summary>Does Docker officially support Docker Sandboxes on Debian or Kali?</summary><p>Docker documents Docker Sandboxes for Ubuntu 24.04 and later. On other Debian-based systems it works with the package from Docker’s releases (see <a href="download.html#linux">Linux install</a>), but that is not officially supported.</p></details>
+        <details class="faq"><summary>Windows or macOS warns me when I start the app. Is that normal?</summary><p>Yes, for now. The files are not code-signed (Windows) or notarized (macOS) yet. Windows: <strong>More info → Run anyway</strong>. macOS: <strong>System Settings → Privacy &amp; Security → Open Anyway</strong>. You can compare the SHA-256 checksum from <code>SHA256SUMS.txt</code> with your download.</p></details>
+        <details class="faq"><summary>The app says sbx was not found.</summary><p>Docker Sandboxes is not installed or not in its usual place. Open the setup guide from the sidebar and install it, then click <strong>Check again</strong>.</p></details>
+        <details class="faq"><summary>Sandboxes do not start on Linux.</summary><p>Local sandboxes need hardware virtualization (KVM) and your user in the <code>kvm</code> group. Sign out and in again after adding yourself to the group.</p></details>
+        <details class="faq"><summary>An agent cannot reach a website or package registry.</summary><p>Open <strong>Network</strong>: pending approvals and blocked hosts are listed there, bundled by domain. Allow the host for that sandbox.</p></details>
+        <details class="faq"><summary>Where are my API keys stored?</summary><p>By sbx, not by the app. Keys go to sbx on stdin; Sandbox Manager never stores, shows or logs them.</p></details>
+        <details class="faq"><summary>Does the app send data anywhere?</summary><p>The app only asks GitHub whether newer releases exist: its own and, on macOS and Linux, those of Docker Sandboxes. The check for the app’s own release can be switched off in the settings. Nothing is downloaded before you click.</p></details>
+        <details class="faq"><summary>Can I open a graphical program in a sandbox?</summary><p>Yes: create a sandbox of the kind <strong>Linux desktop</strong>. See <a href="desktop.html">Linux desktop</a>.</p></details>
+        <details class="faq"><summary>How do I remove everything?</summary><p>Uninstall the app (see the guide) and remove your sandboxes in the app first or with <code>sbx rm</code>. The desktop template can be removed with <code>sbx template rm sbxm-desktop:2</code>.</p></details>
+        <p class="center">Still stuck? <a href="https://github.com/D3rAmigo/sandbox-manager/issues">Report a problem</a> on GitHub, ideally with the matching entry from <strong>Activity</strong>.</p>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="foot">
+      <div class="foot-brand">
+        <a class="brand" href="./"><img src="icon.png" alt="" width="28" height="28"><strong>Sandbox Manager</strong></a>
+        <p><strong>Not affiliated with Docker, Inc.</strong> Sandbox Manager is an independent open-source project (MIT license). “Docker” and “Docker Sandboxes” are trademarks of Docker, Inc. and are used here only to say which software this app works with.</p>
+      </div>
+      <div><h4>Product</h4><ul>
+        <li><a href="features.html">Features</a></li>
+        <li><a href="desktop.html">Linux desktop</a></li>
+        <li><a href="download.html">Download</a></li>
+        <li><a href="https://github.com/D3rAmigo/sandbox-manager/releases">Releases</a></li>
+      </ul></div>
+      <div><h4>Documentation</h4><ul>
+        <li><a href="guide.html">Guide</a></li>
+        <li><a href="security.html">Security</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+        <li><a href="https://docs.docker.com/ai/sandboxes/">Docker Sandboxes docs</a></li>
+      </ul></div>
+      <div><h4>Project</h4><ul>
+        <li><a href="https://github.com/D3rAmigo/sandbox-manager">Source code</a></li>
+        <li><a href="https://github.com/D3rAmigo/sandbox-manager/blob/main/CHANGELOG.md">Changelog</a></li>
+        <li><a href="https://github.com/D3rAmigo/sandbox-manager/issues">Report a problem</a></li>
+        <li><a href="https://github.com/D3rAmigo/sandbox-manager/blob/main/LICENSE">License (MIT)</a></li>
+        <li><a href="https://github.com/D3rAmigo/sandbox-manager/blob/main/SECURITY.md">Security policy</a></li>
+      </ul></div>
+    </div>
+  </footer>
+  <script>
+    // The language switch keeps the section you are reading.
+    for (const a of document.querySelectorAll('.langsw a')) a.addEventListener('click', () => { if (location.hash) a.href = a.href.split('#')[0] + location.hash })
+  </script>
+</body>
+</html>

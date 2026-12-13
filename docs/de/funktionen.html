@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Funktionen – Sandbox Manager</title>
+  <meta name="description" content="Was Sandbox Manager kann: Einrichtungs-Assistent, alle Coding-Agents, Terminals, Zugänge, Netzwerkregeln, Dateien und Änderungen, Linux-Desktop, Benachrichtigungen und Updates für Docker Sandboxes (sbx).">
+  <link rel="canonical" href="https://d3ramigo.github.io/sandbox-manager/de/funktionen.html">
+  <link rel="alternate" hreflang="en" href="https://d3ramigo.github.io/sandbox-manager/features.html">
+  <link rel="alternate" hreflang="de" href="https://d3ramigo.github.io/sandbox-manager/de/funktionen.html">
+  <link rel="alternate" hreflang="x-default" href="https://d3ramigo.github.io/sandbox-manager/features.html">
+  <link rel="icon" type="image/png" href="../icon.png">
+  <link rel="stylesheet" href="../site.css">
+  <meta name="theme-color" content="#161618">
+  <meta name="google-site-verification" content="DHUMVWwYRhuRCE1jS6uZq4QlRKGniOENA7f-W4ko7a8">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:title" content="Funktionen – Sandbox Manager">
+  <meta property="og:description" content="Was Sandbox Manager kann: Einrichtungs-Assistent, alle Coding-Agents, Terminals, Zugänge, Netzwerkregeln, Dateien und Änderungen, Linux-Desktop, Benachrichtigungen und Updates für Docker Sandboxes (sbx).">
+  <meta property="og:url" content="https://d3ramigo.github.io/sandbox-manager/de/funktionen.html">
+  <meta property="og:image" content="https://d3ramigo.github.io/sandbox-manager/images/de/overview.png">
+  <meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <a class="brand" href="./"><img src="../icon.png" alt="" width="28" height="28"><strong>Sandbox Manager</strong></a>
+      <nav aria-label="Hauptnavigation">
+        <a href="funktionen.html" aria-current="page">Funktionen</a>
+        <a href="desktop.html">Linux-Desktop</a>
+        <a href="download.html">Download</a>
+        <a href="anleitung.html">Anleitung</a>
+        <a href="sicherheit.html">Sicherheit</a>
+        <a href="faq.html">FAQ</a>
+        <a href="https://github.com/D3rAmigo/sandbox-manager">GitHub</a>
+      </nav>
+      <div class="langsw" role="group" aria-label="Sprache"><a href="funktionen.html" hreflang="de" lang="de" aria-current="true">DE</a><a href="../features.html" hreflang="en" lang="en">EN</a></div>
+    </div>
+  </header>
+  <main>
+
+    <section class="pagehead">
+      <div class="wrap">
+        <p class="eyebrow">Funktionen</p>
+        <h1>Alles, was sbx kann, in einem Fenster</h1>
+        <p class="lead">Jeder Knopf führt einen <code>sbx</code>-Befehl aus, den du auch selbst tippen könntest – und das Aktivitätsprotokoll zeigt jeden einzelnen.</p>
+      </div>
+    </section>
+    <section>
+      <div class="wrap">
+        
+        <div class="split">
+          <div><img src="../images/de/create.png" width="1400" height="886" alt="Dialog „Neue Sandbox“ mit der Frage, ob ein Coding-Agent, eine Shell oder ein Linux-Desktop angelegt werden soll" loading="lazy"></div>
+          <div><h3>Neue Sandbox in Sekunden</h3><p>Wähle zuerst, was du willst: einen Coding-Agent, eine einfache Shell oder einen Linux-Desktop. Dann Name und Projektordner und bei einem Agent, welcher. Der Dialog erklärt jeden Agent, welchen Zugang er braucht und ob dieser schon hinterlegt ist. Zusätzliche schreibgeschützte Ordner, CPUs, Arbeitsspeicher und Ports sind optional.</p></div>
+        </div>
+        
+        <div class="split flip">
+          <div><img src="../images/de/terminal.png" width="1400" height="886" alt="Terminal-Tab mit einer Shell in einer Sandbox" loading="lazy"></div>
+          <div><h3>Agents und Shells in Tabs</h3><p>Starte oder setze den Agent fort, öffne bash (auch als root) oder führe einen einzelnen Befehl aus. Links im Terminal öffnen sich in deinem Browser.</p></div>
+        </div>
+        
+        <div class="split">
+          <div><img src="../images/de/network.png" width="1400" height="886" alt="Netzwerk-Seite mit einer offenen Freigabe, Sandbox-Regeln und globalen Regeln" loading="lazy"></div>
+          <div><h3>Netzwerkzugriff sehen und steuern</h3><p>Offene Freigaben, Regeln pro Sandbox und globale Regeln an einem Ort. Das Policy-Log bündelt Anfragen nach Domain: Ein Programm, das mit vielen Hosts eines Dienstes spricht, braucht nur eine Zeile. Globale Änderungen brauchen eine zusätzliche Bestätigung.</p></div>
+        </div>
+        
+        <div class="split flip">
+          <div><img src="../images/de/netlog.png" width="1400" height="886" alt="Policy-Log nach Domain gebündelt, mit „Alle erlauben“ für eine Gruppe" loading="lazy"></div>
+          <div><h3>Eine Zeile pro Dienst, nicht pro Host</h3><p>Ein Programm wie Firefox spricht mit vielen Hosts desselben Dienstes. Das Policy-Log bündelt sie nach Domain: Klappe eine Zeile auf, um jeden Host zu sehen, und erlaube einen Host oder die Hosts einer Gruppe mit einem Klick. „Alle erlauben“ erlaubt genau die Hosts, die du siehst, nie einen Platzhalter.</p></div>
+        </div>
+        
+        <div class="split">
+          <div><img src="../images/de/access.png" width="1400" height="886" alt="Zugänge-Seite mit hinterlegten Schlüsseln" loading="lazy"></div>
+          <div><h3>Schlüssel, die privat bleiben</h3><p>Hinterlege API-Schlüssel für alle Sandboxes oder für eine. Sie gehen per stdin an sbx, die App speichert, zeigt oder protokolliert sie also nie.</p></div>
+        </div>
+        
+        <div class="split flip">
+          <div><img src="../images/de/changes.png" width="1400" height="886" alt="Änderungen-Tab mit vier geänderten Dateien und einem Diff" loading="lazy"></div>
+          <div><h3>Sehen, was der Agent geändert hat</h3><p>Der Tab „Änderungen“ zeigt einen farbigen Diff gegenüber dem letzten Commit, und im Tab „Dateien“ kopierst du Dateien per Drag & Drop hinein und heraus. git läuft in der Sandbox, nie auf deinem Computer.</p></div>
+        </div>
+        
+        <div class="split">
+          <div><img src="../images/de/status.png" width="1400" height="886" alt="Statusmenü mit Docker-Anmeldung, sbx-Version und Updates" loading="lazy"></div>
+          <div><h3>Status und Updates auf einen Blick</h3><p>Docker-Anmeldung, sbx-Version und Daemon sowie Updates von Docker Sandboxes und der App selbst. Der Windows-Installer und das Linux-Paket aktualisieren sich mit einem Klick.</p></div>
+        </div>
+      </div>
+    </section>
+    <section class="band">
+      <div class="wrap">
+        <h2>Und mehr</h2>
+        <div class="grid">
+          <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><h3>Einrichtungs-Assistent</h3><p>Installiert Docker Sandboxes, meldet dich bei Docker an und legt eine Netzwerk-Policy fest – jeden Schritt prüft er live.</p></div>
+          <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 14h.01M15 14h.01"/></svg><h3>Alle Agents</h3><p>Claude Code, Codex, GitHub Copilot, Cursor, Devin, Docker Agent, Droid, Kiro, OpenCode oder eine einfache Shell.</p></div>
+          <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><h3>Terminals</h3><p>So viele Agent- und Shell-Tabs, wie du willst. Ein Tab zu schließen stoppt die Sandbox nie.</p></div>
+          <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2M17 6l3 3M14 9l2 2"/></svg><h3>Zugänge</h3><p>API-Schlüssel für alle Sandboxes oder eine einzelne hinterlegen. Sie gehen per stdin an sbx und werden nie angezeigt oder protokolliert.</p></div>
+          <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><h3>Netzwerkregeln</h3><p>Hosts pro Sandbox oder global erlauben oder sperren, Freigaben beantworten, Ports veröffentlichen, das Policy-Log nach Domain gebündelt lesen.</p></div>
+          <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><h3>Linux-Desktop</h3><p>Programme mit Fenster: ein Xfce-Desktop mit Firefox in einem eigenen Fenster, nur von diesem Computer aus erreichbar.</p></div>
+          <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><h3>Dateien und Änderungen</h3><p>Dateien per Drag & Drop hinein- und herauskopieren und sehen, was der Agent geändert hat – als farbigen Diff. git läuft in der Sandbox.</p></div>
+          <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg><h3>Benachrichtigungen</h3><p>Du erfährst, wenn eine Sandbox auf eine Netzwerk-Freigabe wartet oder ein Agent dich braucht – mit Zähler am Taskleisten-Symbol, wenn du willst.</p></div>
+          <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><h3>Suchen und springen</h3><p>Mit Strg+K zu jeder Sandbox, jedem Terminal und jeder Seite springen oder einen Agent oder eine Shell starten.</p></div>
+          <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v6M15 2v6M7 8h10v4a5 5 0 0 1-10 0zM12 17v5"/></svg><h3>MCP</h3><p>MCP-Server per Adresse mit deinen Agents verbinden und sehen, welche eingerichtet sind.</p></div>
+          <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><h3>Sichere Voreinstellungen</h3><p>Warnungen, bevor du deinen Home-Ordner, Systemordner oder <code>.ssh</code> einbindest oder einen Port ins Netzwerk öffnest.</p></div>
+          <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></svg><h3>Updates</h3><p>Docker Sandboxes und die App selbst aktualisierst du im Statusmenü. Es wird nichts geladen, bevor du klickst.</p></div>
+        </div>
+        <p class="center"><a class="more" href="anleitung.html">Jede Seite erklärt in der Anleitung →</a></p>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="foot">
+      <div class="foot-brand">
+        <a class="brand" href="./"><img src="../icon.png" alt="" width="28" height="28"><strong>Sandbox Manager</strong></a>
+        <p><strong>Keine Verbindung zu Docker, Inc.</strong> Sandbox Manager ist ein unabhängiges Open-Source-Projekt (MIT-Lizenz). „Docker“ und „Docker Sandboxes“ sind Marken von Docker, Inc. und werden hier nur genannt, um zu sagen, mit welcher Software die App arbeitet.</p>
+      </div>
+      <div><h4>Produkt</h4><ul>
+        <li><a href="funktionen.html">Funktionen</a></li>
+        <li><a href="desktop.html">Linux-Desktop</a></li>
+        <li><a href="download.html">Download</a></li>
+        <li><a href="https://github.com/D3rAmigo/sandbox-manager/releases">Releases</a></li>
+      </ul></div>
+      <div><h4>Dokumentation</h4><ul>
+        <li><a href="anleitung.html">Anleitung</a></li>
+        <li><a href="sicherheit.html">Sicherheit</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+        <li><a href="https://docs.docker.com/ai/sandboxes/">Docker-Sandboxes-Doku</a></li>
+      </ul></div>
+      <div><h4>Projekt</h4><ul>
+        <li><a href="https://github.com/D3rAmigo/sandbox-manager">Quellcode</a></li>
+        <li><a href="https://github.com/D3rAmigo/sandbox-manager/blob/main/CHANGELOG.md">Änderungsprotokoll</a></li>
+        <li><a href="https://github.com/D3rAmigo/sandbox-manager/issues">Problem melden</a></li>
+        <li><a href="https://github.com/D3rAmigo/sandbox-manager/blob/main/LICENSE">Lizenz (MIT)</a></li>
+        <li><a href="https://github.com/D3rAmigo/sandbox-manager/blob/main/SECURITY.md">Sicherheitsrichtlinie</a></li>
+      </ul></div>
+    </div>
+  </footer>
+  <script>
+    // The language switch keeps the section you are reading.
+    for (const a of document.querySelectorAll('.langsw a')) a.addEventListener('click', () => { if (location.hash) a.href = a.href.split('#')[0] + location.hash })
+  </script>
+</body>
+</html>

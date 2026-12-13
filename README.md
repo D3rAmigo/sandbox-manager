@@ -80,7 +80,7 @@ open agent and shell terminals, and manage network rules, ports and approvals, w
 
 Download from the [releases](https://github.com/D3rAmigo/sandbox-manager/releases). The app needs
 Docker Sandboxes (`sbx`) and runs where it runs: Windows 11 x64, macOS 14+ on Apple silicon, and
-Ubuntu 24.04+ (x64 or arm64). Signing in needs a Docker account.
+Linux (Ubuntu 24.04+ and other Debian-based systems such as Debian or Kali; x64 or arm64). Signing in needs a Docker account.
 
 **Windows**
 
@@ -98,7 +98,7 @@ but not notarized by Apple (that needs a paid Apple Developer ID), so macOS refu
 open System Settings → Privacy & Security and click "Open Anyway" next to Sandbox Manager. The app
 can install Docker Sandboxes with Homebrew if it is missing.
 
-**Linux (Ubuntu 24.04+)**
+**Linux (Debian-based: Ubuntu 24.04+, Debian, Kali …)**
 
 ```sh
 sudo apt install ./SandboxManager-<version>-linux-<arch>.deb
@@ -147,6 +147,7 @@ npm run check            # typecheck, lint (Biome) and tests (Vitest)
 npm run build            # check, compile, portable EXE + installer into dist\
 npm run build:portable   # only the portable EXE
 npm run icon             # rebuild build\icon.png and build\icon.ico from build\icon.svg
+npm run site             # rebuild the web site in docs/ from scripts/build-site.mjs
 ```
 
 `scripts/package.js` runs electron-builder with its download caches under `.cache\` so packaging

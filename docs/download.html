@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Download and install – Sandbox Manager</title>
+  <meta name="description" content="Download Sandbox Manager for Windows 11, macOS 14+ (Apple silicon) and Linux (Ubuntu 24.04+, Debian, Kali and other Debian-based systems) and set up Docker Sandboxes.">
+  <link rel="canonical" href="https://d3ramigo.github.io/sandbox-manager/download.html">
+  <link rel="alternate" hreflang="en" href="https://d3ramigo.github.io/sandbox-manager/download.html">
+  <link rel="alternate" hreflang="de" href="https://d3ramigo.github.io/sandbox-manager/de/download.html">
+  <link rel="alternate" hreflang="x-default" href="https://d3ramigo.github.io/sandbox-manager/download.html">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="stylesheet" href="site.css">
+  <meta name="theme-color" content="#161618">
+  <meta name="google-site-verification" content="DHUMVWwYRhuRCE1jS6uZq4QlRKGniOENA7f-W4ko7a8">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Download and install – Sandbox Manager">
+  <meta property="og:description" content="Download Sandbox Manager for Windows 11, macOS 14+ (Apple silicon) and Linux (Ubuntu 24.04+, Debian, Kali and other Debian-based systems) and set up Docker Sandboxes.">
+  <meta property="og:url" content="https://d3ramigo.github.io/sandbox-manager/download.html">
+  <meta property="og:image" content="https://d3ramigo.github.io/sandbox-manager/images/overview.png">
+  <meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <a class="brand" href="./"><img src="icon.png" alt="" width="28" height="28"><strong>Sandbox Manager</strong></a>
+      <nav aria-label="Main navigation">
+        <a href="features.html">Features</a>
+        <a href="desktop.html">Linux desktop</a>
+        <a href="download.html" aria-current="page">Download</a>
+        <a href="guide.html">Guide</a>
+        <a href="security.html">Security</a>
+        <a href="faq.html">FAQ</a>
+        <a href="https://github.com/D3rAmigo/sandbox-manager">GitHub</a>
+      </nav>
+      <div class="langsw" role="group" aria-label="Language"><a href="de/download.html" hreflang="de" lang="de">DE</a><a href="download.html" hreflang="en" lang="en" aria-current="true">EN</a></div>
+    </div>
+  </header>
+  <main>
+
+    <section class="pagehead">
+      <div class="wrap">
+        <p class="eyebrow">Download</p>
+        <h1>Get Sandbox Manager</h1>
+        <p class="lead">Get the file for your system from the <a href="https://github.com/D3rAmigo/sandbox-manager/releases/latest">latest release</a>. The app needs Docker Sandboxes (<code>sbx</code>), which it can install for you on Windows and macOS. A free Docker account is enough to sign in.</p>
+        <div class="buttons left"><a class="btn primary" href="https://github.com/D3rAmigo/sandbox-manager/releases/latest"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/></svg>Latest release on GitHub</a></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2 id="windows">Windows 11</h2>
+        <p><code>SandboxManager-Setup-&lt;version&gt;.exe</code> – installs for your user, no admin rights. If Docker Sandboxes is missing, the app offers to install it with winget (you accept Docker’s license there).</p>
+        <p><code>SandboxManager-&lt;version&gt;-portable.exe</code> – runs without installing.</p>
+        <div class="note">The files are not code-signed yet. Windows therefore shows “Windows protected your PC”: click <strong>More info</strong>, then <strong>Run anyway</strong>.</div>
+
+        <h2 id="macos">macOS 14+ (Apple silicon)</h2>
+        <p><code>SandboxManager-&lt;version&gt;-mac-arm64.dmg</code> – open it and drag the app to Applications. The app can install Docker Sandboxes with Homebrew if it is missing.</p>
+        <div class="note">The app is signed ad hoc but not notarized by Apple, so macOS refuses the first start: open <strong>System Settings → Privacy &amp; Security</strong> and click <strong>Open Anyway</strong> next to Sandbox Manager.</div>
+
+        <h2 id="linux">Linux</h2>
+        <p>For <strong>Ubuntu 24.04 or later</strong> and other <strong>Debian-based systems</strong> such as Debian, Kali or Mint (x64 and arm64). Docker officially supports Docker Sandboxes on Ubuntu 24.04+; on other systems it works with the package from Docker’s releases, as described below.</p>
+        <h3>1. Install the app</h3>
+        <pre><code>sudo apt install ./SandboxManager-&lt;version&gt;-linux-&lt;arch&gt;.deb</code></pre>
+        <h3>2. Install Docker Sandboxes</h3>
+        <p>On Ubuntu 24.04 or later, as Docker describes it:</p>
+        <pre><code>curl -fsSL https://get.docker.com | sudo REPO_ONLY=1 sh
+sudo apt install docker-sbx</code></pre>
+        <p>On Debian, Kali, Mint and similar systems that script often sets up the wrong repository. Download the matching <code>DockerSandboxes-linux-&lt;arch&gt;-ubuntu2604.deb</code> from the <a href="https://github.com/docker/sbx-releases/releases/latest">Docker Sandboxes releases</a> and install it:</p>
+        <pre><code>sudo apt install ./DockerSandboxes-linux-amd64-ubuntu2604.deb</code></pre>
+        <p>On an ARM computer use <code>arm64</code> instead of <code>amd64</code>. If that file does not fit, try the <code>ubuntu2404</code> one.</p>
+        <h3>3. Enable KVM</h3>
+        <p>Local sandboxes need hardware virtualization (KVM), and your user must be in the <code>kvm</code> group. Sign out and in again after adding yourself.</p>
+        <div class="note">The package sets up Electron’s sandbox (an AppArmor profile on Ubuntu 24.04).</div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="wrap">
+        <h2>Good to know</h2>
+        <div class="grid">
+          <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><h3>Check the files</h3><p>Every release lists SHA-256 checksums of all files in <code>SHA256SUMS.txt</code>.</p></div>
+          <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></svg><h3>Updates</h3><p>A new release shows up in the status menu. The Windows installer and the Linux package install it on a click; nothing is downloaded before you click.</p></div>
+          <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><h3>Uninstall</h3><p>Windows: Settings → Apps. macOS: move the app to the Trash. Linux: <code>sudo apt remove sandbox-manager</code>. Your sandboxes stay.</p></div>
+        </div>
+        <p class="center">Next: the <a href="guide.html#setup">setup guide</a> walks you through the first start.</p>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="foot">
+      <div class="foot-brand">
+        <a class="brand" href="./"><img src="icon.png" alt="" width="28" height="28"><strong>Sandbox Manager</strong></a>
+        <p><strong>Not affiliated with Docker, Inc.</strong> Sandbox Manager is an independent open-source project (MIT license). “Docker” and “Docker Sandboxes” are trademarks of Docker, Inc. and are used here only to say which software this app works with.</p>
+      </div>
+      <div><h4>Product</h4><ul>
+        <li><a href="features.html">Features</a></li>
+        <li><a href="desktop.html">Linux desktop</a></li>
+        <li><a href="download.html">Download</a></li>
+        <li><a href="https://github.com/D3rAmigo/sandbox-manager/releases">Releases</a></li>
+      </ul></div>
+      <div><h4>Documentation</h4><ul>
+        <li><a href="guide.html">Guide</a></li>
+        <li><a href="security.html">Security</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+        <li><a href="https://docs.docker.com/ai/sandboxes/">Docker Sandboxes docs</a></li>
+      </ul></div>
+      <div><h4>Project</h4><ul>
+        <li><a href="https://github.com/D3rAmigo/sandbox-manager">Source code</a></li>
+        <li><a href="https://github.com/D3rAmigo/sandbox-manager/blob/main/CHANGELOG.md">Changelog</a></li>
+        <li><a href="https://github.com/D3rAmigo/sandbox-manager/issues">Report a problem</a></li>
+        <li><a href="https://github.com/D3rAmigo/sandbox-manager/blob/main/LICENSE">License (MIT)</a></li>
+        <li><a href="https://github.com/D3rAmigo/sandbox-manager/blob/main/SECURITY.md">Security policy</a></li>
+      </ul></div>
+    </div>
+  </footer>
+  <script>
+    // The language switch keeps the section you are reading.
+    for (const a of document.querySelectorAll('.langsw a')) a.addEventListener('click', () => { if (location.hash) a.href = a.href.split('#')[0] + location.hash })
+  </script>
+</body>
+</html>

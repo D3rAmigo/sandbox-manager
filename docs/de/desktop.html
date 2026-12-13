@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Linux-Desktop in einer Sandbox – Sandbox Manager</title>
+  <meta name="description" content="Einen vollständigen Linux-Desktop (Xfce mit Firefox) in einer Docker-Sandboxes-microVM betreiben mit Sandbox Manager: eigenes Fenster, nur von deinem Computer erreichbar, bei jedem Öffnen neues Passwort.">
+  <link rel="canonical" href="https://d3ramigo.github.io/sandbox-manager/de/desktop.html">
+  <link rel="alternate" hreflang="en" href="https://d3ramigo.github.io/sandbox-manager/desktop.html">
+  <link rel="alternate" hreflang="de" href="https://d3ramigo.github.io/sandbox-manager/de/desktop.html">
+  <link rel="alternate" hreflang="x-default" href="https://d3ramigo.github.io/sandbox-manager/desktop.html">
+  <link rel="icon" type="image/png" href="../icon.png">
+  <link rel="stylesheet" href="../site.css">
+  <meta name="theme-color" content="#161618">
+  <meta name="google-site-verification" content="DHUMVWwYRhuRCE1jS6uZq4QlRKGniOENA7f-W4ko7a8">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:title" content="Linux-Desktop in einer Sandbox – Sandbox Manager">
+  <meta property="og:description" content="Einen vollständigen Linux-Desktop (Xfce mit Firefox) in einer Docker-Sandboxes-microVM betreiben mit Sandbox Manager: eigenes Fenster, nur von deinem Computer erreichbar, bei jedem Öffnen neues Passwort.">
+  <meta property="og:url" content="https://d3ramigo.github.io/sandbox-manager/de/desktop.html">
+  <meta property="og:image" content="https://d3ramigo.github.io/sandbox-manager/images/desktop.png">
+  <meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <a class="brand" href="./"><img src="../icon.png" alt="" width="28" height="28"><strong>Sandbox Manager</strong></a>
+      <nav aria-label="Hauptnavigation">
+        <a href="funktionen.html">Funktionen</a>
+        <a href="desktop.html" aria-current="page">Linux-Desktop</a>
+        <a href="download.html">Download</a>
+        <a href="anleitung.html">Anleitung</a>
+        <a href="sicherheit.html">Sicherheit</a>
+        <a href="faq.html">FAQ</a>
+        <a href="https://github.com/D3rAmigo/sandbox-manager">GitHub</a>
+      </nav>
+      <div class="langsw" role="group" aria-label="Sprache"><a href="desktop.html" hreflang="de" lang="de" aria-current="true">DE</a><a href="../desktop.html" hreflang="en" lang="en">EN</a></div>
+    </div>
+  </header>
+  <main>
+
+    <section class="pagehead">
+      <div class="wrap">
+        <p class="eyebrow">Linux-Desktop</p>
+        <h1>Ein vollständiger Linux-Desktop in einer Sandbox</h1>
+        <p class="lead">Für Programme mit grafischer Oberfläche: Xfce mit Firefox, dunklem Theme und schlichtem Hintergrundbild in einem eigenen Fenster – innerhalb einer microVM.</p>
+        <div class="shot wide"><img src="../images/desktop.png" width="1600" height="900" alt="Der Linux-Desktop einer Sandbox mit Firefox und einem Terminal"></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>Was du bekommst</h2>
+        <div class="grid two">
+          <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><h3>Ein fertiger Desktop</h3><p>Xfce mit Dock, dunklem Theme (Arc-Dark), Papirus-Symbolen, schlichtem Hintergrundbild und festem 1600×900-Bildschirm, der ans Fenster angepasst wird.</p></div>
+          <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><h3>Firefox</h3><p>Ein funktionierender Browser von Anfang an, ohne Willkommensseiten und Telemetrie. Er erreicht nur, was die Netzwerkregeln der Sandbox erlauben.</p></div>
+          <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><h3>Dateimanager und Terminal</h3><p>Thunar und das Xfce-Terminal öffnen sich mit einem Klick – ohne Rückfrage, welches Programm genommen werden soll.</p></div>
+          <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg><h3>Installiere, was du brauchst</h3><p>Öffne das Terminal und nutze <code>sudo apt install …</code> für weitere Programme.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="wrap">
+        <h2>So funktioniert es</h2>
+        <ol class="steps">
+          <li><h3>Sandbox anlegen</h3><p>Wähle <strong>Neue Sandbox</strong> und die Art <strong>Linux-Desktop</strong>, dann gib ihr einen Namen.</p></li>
+          <li><h3>Einmal auf die Vorlage warten</h3><p>Beim ersten Mal baut die App eine Vorlage für alle Desktops. Das dauert einige Minuten und braucht einige hundert MB; spätere Desktops starten davon.</p></li>
+          <li><h3>Desktop drücken</h3><p>Der Desktop öffnet sich in einem eigenen Fenster. Das Fenster zu schließen stoppt die Sandbox nicht.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>Auf Sicherheit gebaut</h2>
+        <ul class="checks">
+          <li>Der VNC-Server lauscht nur innerhalb der Sandbox. Nur der Web-Viewer (noVNC) wird veröffentlicht, und zwar nur auf <code>127.0.0.1</code>: Andere Geräte in deinem Netzwerk erreichen den Desktop nicht.</li>
+          <li>Bei jedem Öffnen setzt die App ein neues zufälliges Passwort.</li>
+          <li>Das Desktop-Fenster hat keinen Zugriff auf die App und bekommt keine Berechtigungen wie Kamera oder Mikrofon.</li>
+          <li>Beim Bau der Vorlage ist <code>deb.debian.org</code> nur für die Bau-Sandbox erlaubt, und die Bau-Sandbox wird danach gelöscht.</li>
+        </ul>
+        <div class="note">Wie jede Sandbox braucht der Desktop Hardware-Virtualisierung (unter Linux: KVM). Details und Fehlerbehebung stehen in der <a href="anleitung.html#desktop">Anleitung</a>.</div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="foot">
+      <div class="foot-brand">
+        <a class="brand" href="./"><img src="../icon.png" alt="" width="28" height="28"><strong>Sandbox Manager</strong></a>
+        <p><strong>Keine Verbindung zu Docker, Inc.</strong> Sandbox Manager ist ein unabhängiges Open-Source-Projekt (MIT-Lizenz). „Docker“ und „Docker Sandboxes“ sind Marken von Docker, Inc. und werden hier nur genannt, um zu sagen, mit welcher Software die App arbeitet.</p>
+      </div>
+      <div><h4>Produkt</h4><ul>
+        <li><a href="funktionen.html">Funktionen</a></li>
+        <li><a href="desktop.html">Linux-Desktop</a></li>
+        <li><a href="download.html">Download</a></li>
+        <li><a href="https://github.com/D3rAmigo/sandbox-manager/releases">Releases</a></li>
+      </ul></div>
+      <div><h4>Dokumentation</h4><ul>
+        <li><a href="anleitung.html">Anleitung</a></li>
+        <li><a href="sicherheit.html">Sicherheit</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+        <li><a href="https://docs.docker.com/ai/sandboxes/">Docker-Sandboxes-Doku</a></li>
+      </ul></div>
+      <div><h4>Projekt</h4><ul>
+        <li><a href="https://github.com/D3rAmigo/sandbox-manager">Quellcode</a></li>
+        <li><a href="https://github.com/D3rAmigo/sandbox-manager/blob/main/CHANGELOG.md">Änderungsprotokoll</a></li>
+        <li><a href="https://github.com/D3rAmigo/sandbox-manager/issues">Problem melden</a></li>
+        <li><a href="https://github.com/D3rAmigo/sandbox-manager/blob/main/LICENSE">Lizenz (MIT)</a></li>
+        <li><a href="https://github.com/D3rAmigo/sandbox-manager/blob/main/SECURITY.md">Sicherheitsrichtlinie</a></li>
+      </ul></div>
+    </div>
+  </footer>
+  <script>
+    // The language switch keeps the section you are reading.
+    for (const a of document.querySelectorAll('.langsw a')) a.addEventListener('click', () => { if (location.hash) a.href = a.href.split('#')[0] + location.hash })
+  </script>
+</body>
+</html>
