@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { parseNotices, sourceUrl } from '../src/shared/notices'
@@ -35,7 +36,10 @@ describe('parseNotices', () => {
   })
 
   it('reads the generated file of this project', () => {
-    const entries = parseNotices(readFileSync(join(__dirname, '..', 'THIRD_PARTY_NOTICES.txt'), 'utf8'))
+    // The file is generated (npm run notices) and not in git; a fresh checkout such as CI has to make it first.
+    const file = join(__dirname, '..', 'THIRD_PARTY_NOTICES.txt')
+    if (!existsSync(file)) execFileSync(process.execPath, [join(__dirname, '..', 'scripts', 'notices.js')])
+    const entries = parseNotices(readFileSync(file, 'utf8'))
     expect(entries.length).toBeGreaterThan(3)
     expect(entries.some((e) => e.id.startsWith('electron@'))).toBe(true)
     for (const e of entries) expect(e.id).toMatch(/.@\d/)
