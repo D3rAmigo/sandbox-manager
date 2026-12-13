@@ -1,7 +1,21 @@
 import { agentInfo, agentLabel } from '@shared/agents'
 import { portExposed, workspaceRisk } from '@shared/security'
 import type { CmdResult, RecreatePlan, SecretEntry } from '@shared/types'
-import { FolderOpen, Plus, RotateCcw, ShieldAlert, SquareTerminal, Stethoscope, Trash2, TriangleAlert, X } from 'lucide-react'
+import {
+  ArrowLeft,
+  Bot,
+  ChevronRight,
+  FolderOpen,
+  Monitor,
+  Plus,
+  RotateCcw,
+  ShieldAlert,
+  SquareTerminal,
+  Stethoscope,
+  Trash2,
+  TriangleAlert,
+  X
+} from 'lucide-react'
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from 'react'
 import { openDesktop, rememberDesktop } from '../desktop'
 import { Rich, useI18n } from '../i18n'
@@ -107,6 +121,8 @@ function ListEditor({ values, onChange, placeholder, pick }: { values: string[];
   )
 }
 
+type CreateKind = 'agent' | 'shell' | 'desktop'
+
 function CreateDialog({ onClose }: { onClose: () => void }) {
   const { act, go, sandboxes } = useStore()
   const { t } = useI18n()
@@ -121,7 +137,9 @@ function CreateDialog({ onClose }: { onClose: () => void }) {
   const [memory, setMemory] = useState('')
   const [ports, setPorts] = useState<string[]>([])
   const [template, setTemplate] = useState('')
-  const [desktop, setDesktop] = useState(false)
+  // What to create; chosen first, the settings follow.
+  const [kind, setKind] = useState<CreateKind | null>(null)
+  const desktop = kind === 'desktop'
   // null while unknown; false means the first desktop builds the template first.
   const [desktopReady, setDesktopReady] = useState<boolean | null>(null)
   const [phase, setPhase] = useState<'build' | 'create' | null>(null)
@@ -166,7 +184,7 @@ function CreateDialog({ onClose }: { onClose: () => void }) {
       () =>
         api.create({
           name: name.trim(),
-          agent,
+          agent: kind === 'agent' ? agent : 'shell',
           workspace: workspace.trim() || undefined,
           extraWorkspaces: extra.filter((x) => x.trim()),
           cpus: cpus ? Number(cpus) : undefined,
@@ -190,14 +208,60 @@ function CreateDialog({ onClose }: { onClose: () => void }) {
     } else setErr(resultText(r))
   }
 
+  const agentChoices = agents.filter((a) => a !== 'shell')
+  const kinds: { id: CreateKind; icon: ReactNode; note?: string }[] = [
+    { id: 'agent', icon: <Bot className="size-6" /> },
+    { id: 'shell', icon: <SquareTerminal className="size-6" /> },
+    { id: 'desktop', icon: <Monitor className="size-6" />, note: desktopReady === false ? t('create.kind.desktopFirst') : undefined }
+  ]
+
+  if (!kind) {
+    return (
+      <Dialog
+        title={t('create.title')}
+        icon={<Plus className="size-4 text-accent" />}
+        onClose={onClose}
+        width="max-w-2xl"
+        footer={<Button onClick={onClose}>{t('common.cancel')}</Button>}
+      >
+        <p className="mb-3 text-[13px] text-muted">{t('create.kindQuestion')}</p>
+        <div className="grid gap-2.5">
+          {kinds.map((k) => (
+            <button
+              key={k.id}
+              type="button"
+              onClick={() => {
+                setKind(k.id)
+                if (k.id === 'agent' && !agentChoices.includes(agent) && agentChoices[0]) setAgent(agentChoices[0])
+              }}
+              className="group flex items-center gap-4 rounded-xl border border-line bg-surface-2/40 p-4 text-left transition-colors hover:border-accent hover:bg-accent/10"
+            >
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">{k.icon}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[15px] font-semibold text-fg">{t(`create.kind.${k.id}`)}</span>
+                <span className="mt-0.5 block text-[12.5px] leading-relaxed text-muted">{t(`create.kind.${k.id}Desc`)}</span>
+                {k.note && <span className="mt-1 block text-[12px] text-warn">{k.note}</span>}
+              </span>
+              <ChevronRight className="size-5 shrink-0 text-muted group-hover:text-accent" />
+            </button>
+          ))}
+        </div>
+      </Dialog>
+    )
+  }
+
   return (
     <Dialog
-      title={t('create.title')}
+      title={`${t('create.title')}: ${t(`create.kind.${kind}`)}`}
       icon={<Plus className="size-4 text-accent" />}
       onClose={busy ? () => {} : onClose}
       width="max-w-2xl"
       footer={
         <>
+          <Button icon={<ArrowLeft className="size-4" />} onClick={() => setKind(null)} disabled={busy}>
+            {t('create.back')}
+          </Button>
+          <div className="flex-1" />
           <Button onClick={onClose} disabled={busy}>
             {t('common.cancel')}
           </Button>
@@ -213,20 +277,17 @@ function CreateDialog({ onClose }: { onClose: () => void }) {
             <input autoFocus className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder={t('create.namePlaceholder')} />
           </Field>
         </div>
-        <div className="col-span-2">
-          <label className="flex items-start gap-2 text-[13px]">
-            <input type="checkbox" className="mt-0.5" checked={desktop} onChange={(e) => setDesktop(e.target.checked)} />
-            <span>
-              <span className="font-medium text-fg">{t('desktop.option')}</span>
-              <span className="block text-muted">{t('desktop.optionHint')}</span>
-              {desktop && desktopReady === false && <span className="mt-1 block text-warn">{t('desktop.firstBuild')}</span>}
-            </span>
-          </label>
-        </div>
-        {!desktop && (
+        {desktop && desktopReady === false && (
+          <div className="col-span-2">
+            <Callout tone="warn" icon={<Monitor className="size-4 text-warn" />}>
+              {t('desktop.firstBuild')}
+            </Callout>
+          </div>
+        )}
+        {kind === 'agent' && (
           <div className="col-span-2">
             <div className="mb-1 text-[12.5px] font-medium text-fg">{t('create.agent')}</div>
-            <AgentPicker agents={agents.length ? agents : [agent]} value={agent} onChange={setAgent} secrets={secrets} />
+            <AgentPicker agents={agentChoices.length ? agentChoices : [agent]} value={agent} onChange={setAgent} secrets={secrets} />
           </div>
         )}
         <div className="col-span-2">

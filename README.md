@@ -37,7 +37,7 @@ open agent and shell terminals, and manage network rules, ports and approvals, w
   computer.
 - **Notifications** when a sandbox waits for a network approval, an agent rings the bell or asks for
   attention (OSC 9/777), or an agent ends, plus a counter on the taskbar or dock icon.
-- **Command palette** (Ctrl+K / Cmd+K): jump to pages, sandboxes and terminals; open agents and
+- **Search** in the title bar (or Ctrl+K / Cmd+K), opening right on the field: jump to pages, sandboxes and terminals; open agents and
   shells; start and stop.
 - **Storage** page: disk usage (`sbx df`), cleanup of stopped sandboxes you pick one by one, and
   volumes. It never runs `sbx prune`.
@@ -69,7 +69,7 @@ open agent and shell terminals, and manage network rules, ports and approvals, w
   the portable exe and macOS get a link to the release page. Nothing is downloaded before you click;
   the check can be switched off in the settings.
 - **Hardened** Electron setup; see [SECURITY.md](SECURITY.md) for the security model.
-- **New sandbox** dialog: name, agent, workspace folder, extra workspaces (read-only or with a target
+- **New sandbox** dialog: first choose a coding agent, a shell or a Linux desktop, then name, agent, workspace folder, extra workspaces (read-only or with a target
   path), CPUs, memory, ports and an optional template.
 - **Network**: per-sandbox and global policy rules, port publishing, pending approvals and the
   policy log. Global changes need an extra confirmation.

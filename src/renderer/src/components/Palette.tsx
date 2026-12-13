@@ -189,6 +189,16 @@ export function Palette() {
     listRef.current?.querySelector(`[data-i="${sel}"]`)?.scrollIntoView({ block: 'nearest' })
   }, [sel])
 
+  // The search opens on the title bar's search field: same place, a little wider, results below.
+  const [anchor, setAnchor] = useState<DOMRect | null>(null)
+  useEffect(() => {
+    if (!paletteOpen) return
+    const place = () => setAnchor(document.getElementById('sbxm-search')?.getBoundingClientRect() ?? null)
+    place()
+    window.addEventListener('resize', place)
+    return () => window.removeEventListener('resize', place)
+  }, [paletteOpen])
+
   if (!paletteOpen) return null
   const close = () => setPaletteOpen(false)
   const run = (c?: Command) => {
@@ -198,24 +208,30 @@ export function Palette() {
   }
 
   return (
-    <div
-      className="fixed inset-0 z-[70] flex items-start justify-center bg-black/40 pt-[12vh] anim-fade"
-      onMouseDown={(e) => e.target === e.currentTarget && close()}
-    >
+    <div className="no-drag fixed inset-0 z-[70] bg-black/25 anim-fade" onMouseDown={(e) => e.target === e.currentTarget && close()}>
       <div
         role="dialog"
         aria-modal="true"
         aria-label={t('palette.title')}
-        className="w-full max-w-xl overflow-hidden rounded-xl border border-line-strong bg-surface shadow-2xl anim-pop"
+        style={
+          anchor
+            ? {
+                left: Math.max(8, Math.min(anchor.left - 6, window.innerWidth - Math.max(anchor.width + 12, 520) - 8)),
+                top: anchor.top - 3,
+                width: Math.min(Math.max(anchor.width + 12, 520), window.innerWidth - 16)
+              }
+            : { left: '50%', top: 4, width: 560, transform: 'translateX(-50%)' }
+        }
+        className="no-drag absolute overflow-hidden rounded-lg border border-line-strong bg-surface shadow-2xl anim-pop"
       >
-        <div className="flex items-center gap-2 border-b border-line px-4">
-          <Search className="size-4 text-muted" />
+        <div className="flex items-center gap-2 border-b border-line px-3">
+          <Search className="size-3.5 text-muted" />
           <input
             autoFocus
             value={q}
             placeholder={t('palette.placeholder')}
             aria-label={t('palette.placeholder')}
-            className="h-12 flex-1 bg-transparent text-[14px] outline-none"
+            className="h-[34px] flex-1 bg-transparent text-[13px] outline-none"
             onChange={(e) => {
               setQ(e.target.value)
               setSel(0)
@@ -238,7 +254,7 @@ export function Palette() {
           />
           <kbd className="rounded border border-line px-1.5 text-[11px] text-muted">Esc</kbd>
         </div>
-        <div ref={listRef} className="max-h-[50vh] overflow-auto p-1.5" role="listbox">
+        <div ref={listRef} className="max-h-[60vh] overflow-auto p-1.5" role="listbox">
           {shown.length === 0 && <div className="px-3 py-6 text-center text-[13px] text-muted">{t('palette.none')}</div>}
           {shown.map((c, i) => (
             <button

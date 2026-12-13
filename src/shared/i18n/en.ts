@@ -63,9 +63,16 @@ export const en: Record<keyof typeof de, string> = {
   'quick.agent': 'Agent',
   'quick.shell': 'Shell',
   'quick.desktop': 'Desktop',
-  'desktop.option': 'Linux desktop',
-  'desktop.optionHint':
-    'An Xfce desktop in its own window, reachable from this computer only and with a new password each time it opens. The agent is the shell.',
+  'create.kindQuestion': 'What do you want to create?',
+  'create.kind.agent': 'Coding agent',
+  'create.kind.agentDesc': 'An AI agent such as Claude Code, Codex or Gemini works in your project folder, walled off from the rest of your computer.',
+  'create.kind.shell': 'Shell',
+  'create.kind.shellDesc': 'An empty Linux with bash and no AI agent. For trying things, building or your own tools.',
+  'create.kind.desktop': 'Linux desktop',
+  'create.kind.desktopDesc':
+    'An Xfce desktop in its own window, for programs with a graphical interface. Reachable from this computer only, with a new password each time it opens.',
+  'create.kind.desktopFirst': 'The first time, a template is built once (about 300 MB, a few minutes).',
+  'create.back': 'Back',
   'desktop.firstBuild':
     'The first time, the app builds a template once: it downloads about 300 MB from Debian and takes a few minutes. Network access is allowed only for a build sandbox, which is deleted afterwards.',
   'desktop.buildLabel': 'Build desktop template',

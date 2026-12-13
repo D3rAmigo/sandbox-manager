@@ -31,7 +31,7 @@ löschen, Agent- und Shell-Terminals öffnen, Netzwerkregeln, Ports und Approval
   Diff. git läuft in der Sandbox, Hooks oder Filter aus dem Repository laufen nie auf deinem PC.
 - **Benachrichtigungen**, wenn eine Sandbox auf eine Netzwerk-Freigabe wartet, ein Agent sich meldet
   (Klingel, OSC 9/777) oder endet, dazu ein Zähler am Taskleisten- oder Dock-Symbol.
-- **Befehlspalette** (Strg+K / Cmd+K): zu Seiten, Sandboxes und Terminals springen, Agent und Shell
+- **Suche** in der Titelleiste (oder Strg+K / Cmd+K), klappt direkt am Feld auf: zu Seiten, Sandboxes und Terminals springen, Agent und Shell
   öffnen, starten und stoppen.
 - **Speicher**: Platzbedarf (`sbx df`), Aufräumen gestoppter Sandboxes (einzeln ausgewählt) und
   Volumes. `sbx prune` wird nie ausgeführt.

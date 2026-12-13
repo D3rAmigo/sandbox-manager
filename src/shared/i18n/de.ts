@@ -64,9 +64,16 @@ export const de = {
   'quick.agent': 'Agent',
   'quick.shell': 'Shell',
   'quick.desktop': 'Desktop',
-  'desktop.option': 'Linux-Desktop',
-  'desktop.optionHint':
-    'Ein Xfce-Desktop in einem eigenen Fenster, nur auf diesem PC erreichbar und bei jedem Öffnen mit neuem Passwort. Der Agent ist dann die Shell.',
+  'create.kindQuestion': 'Was möchtest du anlegen?',
+  'create.kind.agent': 'Coding-Agent',
+  'create.kind.agentDesc': 'Ein KI-Agent wie Claude Code, Codex oder Gemini arbeitet in deinem Projektordner, abgeschottet vom Rest deines PCs.',
+  'create.kind.shell': 'Shell',
+  'create.kind.shellDesc': 'Ein leeres Linux mit Bash, ohne KI-Agent. Zum Ausprobieren, Bauen oder für eigene Werkzeuge.',
+  'create.kind.desktop': 'Linux-Desktop',
+  'create.kind.desktopDesc':
+    'Ein Xfce-Desktop im eigenen Fenster, für Programme mit grafischer Oberfläche. Nur auf diesem PC erreichbar, bei jedem Öffnen mit neuem Passwort.',
+  'create.kind.desktopFirst': 'Beim ersten Mal wird einmalig eine Vorlage gebaut (etwa 300 MB, wenige Minuten).',
+  'create.back': 'Zurück',
   'desktop.firstBuild':
     'Beim ersten Mal baut die App einmalig eine Vorlage: Sie lädt etwa 300 MB von Debian und braucht einige Minuten. Der Netzzugang gilt nur für eine Bau-Sandbox, die danach gelöscht wird.',
   'desktop.buildLabel': 'Desktop-Vorlage bauen',

@@ -44,18 +44,19 @@ function TitleBar() {
       <div className="flex size-5 items-center justify-center rounded-md bg-gradient-to-br from-[#4cc2ff] to-[#0067c0]">
         <Boxes className="size-3 text-white" />
       </div>
-      <span className="text-[12.5px] font-medium">{t('app.name')}</span>
-      <div className="flex-1" />
+      <span className="shrink-0 text-[12.5px] font-medium">{t('app.name')}</span>
+      <div className="min-w-6 flex-1" />
       <button
+        id="sbxm-search"
         type="button"
         onClick={() => setPaletteOpen(true)}
-        className="no-drag flex h-7 w-64 items-center gap-2 rounded-md border border-line bg-surface-2/60 px-2.5 text-[12px] text-muted hover:border-line-strong hover:text-fg"
+        className="no-drag flex h-7 w-full min-w-56 max-w-[560px] flex-[3] items-center gap-2 rounded-md border border-line bg-surface-2/60 px-2.5 text-[12px] text-muted hover:border-line-strong hover:text-fg"
       >
         <Search className="size-3.5" />
         <span className="flex-1 text-left">{t('palette.open')}</span>
         <kbd className="rounded border border-line px-1 text-[10.5px]">{isMac ? '⌘K' : t('palette.key')}</kbd>
       </button>
-      <div className="flex-1" />
+      <div className="min-w-6 flex-1" />
       <StatusMenu />
     </div>
   )

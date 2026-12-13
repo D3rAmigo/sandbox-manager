@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-13
+
+### Changed
+- "New sandbox" first asks what to create (coding agent, shell or Linux desktop) as large cards,
+  then shows the settings for that choice.
+- The search field in the title bar is wider, and the search opens right on it instead of in the
+  middle of the window.
+- Website: new screenshots of the overview and the new sandbox dialog.
+
 ## [1.6.0] - 2026-12-13
 
 ### Added
@@ -135,7 +144,8 @@ this update.
 - First version: overview, terminals, lifecycle, recreate, network rules, ports, approvals, policy
   log, activity log, setup checklist and installer step for Docker Sandboxes.
 
-[Unreleased]: https://github.com/D3rAmigo/sandbox-manager/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/D3rAmigo/sandbox-manager/compare/v1.6.1...HEAD
+[1.6.1]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v1.6.1
 [1.6.0]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v1.6.0
 [1.5.1]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v1.5.1
 [1.5.0]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v1.5.0
