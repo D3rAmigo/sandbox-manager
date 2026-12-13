@@ -1,0 +1,169 @@
+// Desktop sandboxes: what gets published, which commands run, and that the build sandbox and its
+// network rule never outlive the build.
+import type { CmdResult, Sandbox } from '@shared/types'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { DESKTOP_PORT, desktopPort } from '../src/shared/desktop'
+
+vi.mock('@lydell/node-pty', () => ({ spawn: vi.fn() }))
+vi.mock('electron', () => ({ app: { isPackaged: true, commandLine: { hasSwitch: () => false } } }))
+const { Desktop, DESKTOP_TEMPLATE, START_SCRIPT_TEXT, desktopUrl, freePort, newPassword } = await import('../src/main/desktop')
+const { SbxService } = await import('../src/main/sbx')
+const { mt } = await import('../src/main/i18n')
+
+const ok = (stdout = ''): CmdResult => ({ ok: true, code: 0, stdout, stderr: '' })
+const bad = (stderr: string, code: number | null = 1): CmdResult => ({ ok: false, code, stdout: '', stderr })
+
+describe('desktopPort', () => {
+  it('takes noVNC published on this computer only', () => {
+    expect(desktopPort([{ host_ip: '127.0.0.1', host_port: 51234, sandbox_port: DESKTOP_PORT }])).toBe(51234)
+    expect(desktopPort([{ host_ip: '0.0.0.0', host_port: 51234, sandbox_port: DESKTOP_PORT }])).toBeNull()
+    expect(desktopPort([{ host_ip: '127.0.0.1', host_port: 51234, sandbox_port: 8080 }])).toBeNull()
+    expect(desktopPort([{ host_ip: '127.0.0.1', host_port: 51234, sandbox_port: DESKTOP_PORT, inactive: true }])).toBeNull()
+    expect(desktopPort([{ host_ip: '127.0.0.1', sandbox_port: DESKTOP_PORT }])).toBeNull()
+    expect(desktopPort(undefined)).toBeNull()
+  })
+})
+
+describe('desktopUrl and passwords', () => {
+  it('keeps the password in the fragment, which is never sent', () => {
+    const url = new URL(desktopUrl(51234, 'Ab3dEf7h'))
+    expect(url.origin).toBe('http://127.0.0.1:51234')
+    expect(url.pathname).toBe('/vnc.html')
+    expect(url.search).toBe('')
+    expect(url.hash).toContain('password=Ab3dEf7h')
+  })
+
+  it('refuses odd ports and passwords', () => {
+    expect(() => desktopUrl(0, 'Ab3dEf7h')).toThrow()
+    expect(() => desktopUrl(70000, 'Ab3dEf7h')).toThrow()
+    expect(() => desktopUrl(51234, 'a&b=c#d1')).toThrow()
+    expect(() => desktopUrl(51234, 'short')).toThrow()
+  })
+
+  it('makes 8 character passwords that differ', () => {
+    const a = newPassword()
+    expect(a).toMatch(/^[A-Za-z0-9]{8}$/)
+    expect(new Set(Array.from({ length: 20 }, newPassword)).size).toBeGreaterThan(18)
+  })
+
+  it('finds a free port on 127.0.0.1', async () => {
+    const p = await freePort()
+    expect(p).toBeGreaterThan(0)
+    expect(p).toBeLessThan(65536)
+  })
+})
+
+describe('start script', () => {
+  it('keeps VNC inside the sandbox and asks for the password', () => {
+    expect(START_SCRIPT_TEXT).toContain('-localhost yes')
+    expect(START_SCRIPT_TEXT).toContain('-SecurityTypes VncAuth')
+    expect(START_SCRIPT_TEXT).not.toMatch(/SecurityTypes None/)
+    expect(START_SCRIPT_TEXT).toContain(`websockify --web /usr/share/novnc ${DESKTOP_PORT} localhost:5901`)
+    expect(START_SCRIPT_TEXT.startsWith('#!/bin/bash\n')).toBe(true)
+  })
+})
+
+function fakeSbx(answer: (args: string[]) => CmdResult, sandboxes: Partial<Sandbox>[] = []) {
+  const calls: { args: string[]; input?: string }[] = []
+  const sbx = {
+    run: vi.fn(async (args: string[], opts: { input?: string } = {}) => {
+      calls.push({ args, input: opts.input })
+      return answer(args)
+    }),
+    templates: vi.fn(async () => [] as string[]),
+    list: vi.fn(async () => ({ health: { kind: 'ok' }, sandboxes })),
+    start: vi.fn(async (name: string) => {
+      calls.push({ args: ['run', '--name', name, '-d'] })
+      return ok()
+    })
+  }
+  // biome-ignore lint/suspicious/noExplicitAny: a stand-in with only what Desktop uses.
+  return { sbx: sbx as any, calls }
+}
+
+describe('Desktop.buildTemplate', () => {
+  it('builds in a throwaway sandbox, allows Debian for it only and removes it', async () => {
+    const { sbx, calls } = fakeSbx(() => ok())
+    const r = await new Desktop(sbx).buildTemplate()
+    expect(r.ok).toBe(true)
+    const name = calls[0].args[2]
+    expect(name).toMatch(/^sbxm-desktop-build-[0-9a-f]{6}$/)
+    expect(calls.map((c) => c.args[0])).toEqual(['create', 'policy', 'exec', 'exec', 'exec', 'stop', 'template', 'rm'])
+    expect(calls[1].args).toEqual(['policy', 'allow', 'network', '--sandbox', name, 'deb.debian.org'])
+    expect(calls[3].input).toBe(START_SCRIPT_TEXT)
+    expect(calls[5].args).toEqual(['stop', name])
+    expect(calls[6].args).toEqual(['template', 'save', name, DESKTOP_TEMPLATE])
+    expect(calls[7].args).toEqual(['rm', name, '--force'])
+    // Never a global rule, never a workspace.
+    for (const c of calls) if (c.args[0] === 'policy') expect(c.args).toContain('--sandbox')
+    expect(calls[0].args).toEqual(['create', '--name', name, '--no-progress', 'shell'])
+  })
+
+  it('removes the build sandbox when a step fails and stops there', async () => {
+    const { sbx, calls } = fakeSbx((a) => (a[0] === 'exec' ? bad('apt failed') : ok()))
+    const r = await new Desktop(sbx).buildTemplate()
+    expect(r.ok).toBe(false)
+    expect(r.stderr).toBe('apt failed')
+    expect(calls.map((c) => c.args[0])).toEqual(['create', 'policy', 'exec', 'rm'])
+  })
+})
+
+describe('Desktop.start', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  const desk: Partial<Sandbox> = { name: 'desk', status: 'running', ports: [{ host_ip: '127.0.0.1', host_port: 51234, sandbox_port: DESKTOP_PORT }] }
+
+  it('starts the desktop with a new password on stdin and waits for noVNC', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({ ok: true }))
+    )
+    const { sbx, calls } = fakeSbx(() => ok(), [desk])
+    const r = await new Desktop(sbx).start('desk')
+    expect(r.ok).toBe(true)
+    const exec = calls.find((c) => c.args[0] === 'exec')
+    expect(exec?.args).toEqual(['exec', '-i', 'desk', '/usr/local/bin/sbxm-desktop'])
+    const pw = exec?.input?.trim() ?? ''
+    expect(pw).toMatch(/^[A-Za-z0-9]{8}$/)
+    expect(r.ok && r.url).toBe(desktopUrl(51234, pw))
+    // The password goes on stdin, never into the arguments.
+    expect(exec?.args.join(' ')).not.toContain(pw)
+  })
+
+  it('always puts the sandbox in detached mode first, so sbx does not stop it', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({ ok: true }))
+    )
+    for (const status of ['stopped', 'running']) {
+      const { sbx, calls } = fakeSbx(() => ok(), [{ ...desk, status }])
+      await new Desktop(sbx).start('desk')
+      expect(calls[0].args).toEqual(['run', '--name', 'desk', '-d'])
+      expect(calls[1].args[0]).toBe('exec')
+    }
+  })
+
+  it('says so when the sandbox has no desktop', async () => {
+    const { sbx } = fakeSbx(() => bad('not found', 127), [desk])
+    const r = await new Desktop(sbx).start('desk')
+    expect(r).toEqual({ ok: false, error: mt('desktop.notDesktop') })
+    const { sbx: s2 } = fakeSbx(() => ok(), [{ ...desk, ports: [] }])
+    expect(await new Desktop(s2).start('desk')).toEqual({ ok: false, error: mt('desktop.noPort') })
+  })
+})
+
+describe('SbxService.create with desktop', () => {
+  it('uses the shell agent, the template and a port on 127.0.0.1', async () => {
+    const s = new SbxService()
+    vi.spyOn(s, 'agents').mockResolvedValue(['claude', 'shell'])
+    const run = vi.spyOn(s, 'run').mockResolvedValue(ok())
+    await s.create({ name: 'desk', agent: 'claude', extraWorkspaces: [], ports: ['8080:80'], template: 'other:1', desktop: true })
+    const args = run.mock.calls[0][0]
+    expect(args.slice(0, 2)).toEqual(['create', '--name'])
+    expect(args).toContain('shell')
+    expect(args).not.toContain('claude')
+    expect(args[args.indexOf('--template') + 1]).toBe(DESKTOP_TEMPLATE)
+    const published = args.filter((_, i) => args[i - 1] === '--publish')
+    expect(published[0]).toBe('8080:80')
+    expect(published[1]).toMatch(new RegExp(`^127\\.0\\.0\\.1:\\d+:${DESKTOP_PORT}$`))
+  })
+})

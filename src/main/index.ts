@@ -8,6 +8,7 @@ import { externalUrlAllowed } from '@shared/security'
 import type { AppInfo, NotifyRequest } from '@shared/types'
 import { app, BrowserWindow, dialog, type IpcMainInvokeEvent, ipcMain, Menu, Notification, nativeImage, protocol, session, shell } from 'electron'
 import { appUpdateCheck, installAppUpdate, latestSbxRelease } from './appUpdate'
+import { Desktop } from './desktop'
 import { Extras } from './extras'
 import { mt, setMainLang } from './i18n'
 import { PtyManager } from './pty'
@@ -154,6 +155,50 @@ function handle(channel: string, fn: (...args: any[]) => unknown): void {
   })
 }
 
+const desktopWindows = new Map<string, BrowserWindow>()
+
+/**
+ * A sandbox's desktop in its own window: noVNC from 127.0.0.1 in an in-memory session of its own,
+ * without preload, permissions or new windows. Opening it again replaces the page, since every
+ * opening sets a new password.
+ */
+function openDesktopWindow(name: string, url: string): void {
+  const u = new URL(url)
+  if (u.protocol !== 'http:' || u.hostname !== '127.0.0.1' || u.pathname !== '/vnc.html') throw new Error('desktop url')
+  let w = desktopWindows.get(name)
+  if (!w || w.isDestroyed()) {
+    const ses = session.fromPartition(`sbxm-desktop-${name}`)
+    ses.setPermissionRequestHandler((_wc, _p, cb) => cb(false))
+    ses.setPermissionCheckHandler(() => false)
+    w = new BrowserWindow({
+      width: 1440,
+      height: 900,
+      title: mt('desktop.windowTitle', { name }),
+      backgroundColor: '#000000',
+      autoHideMenuBar: true,
+      icon: join(__dirname, '../../build/icon.png'),
+      webPreferences: {
+        session: ses,
+        contextIsolation: true,
+        nodeIntegration: false,
+        sandbox: true,
+        webSecurity: true,
+        webviewTag: false,
+        devTools: !app.isPackaged,
+        spellcheck: false
+      }
+    })
+    w.setMenu(null)
+    // noVNC sets its own title; keep the sandbox's name.
+    w.on('page-title-updated', (e) => e.preventDefault())
+    w.on('closed', () => desktopWindows.delete(name))
+    desktopWindows.set(name, w)
+  }
+  void w.loadURL(url)
+  w.show()
+  w.focus()
+}
+
 function registerIpc(): void {
   ptys = new PtyManager(sbx, send)
   sbx.onActivity((e) => send('activity:entry', e))
@@ -208,6 +253,15 @@ function registerIpc(): void {
   })
 
   const extras = new Extras(sbx)
+  const desktop = new Desktop(sbx)
+  handle('desktop:ready', () => desktop.templateReady())
+  handle('desktop:build', () => desktop.buildTemplate())
+  handle('desktop:open', async (n: string) => {
+    const r = await desktop.start(n)
+    if (!r.ok) return r
+    openDesktopWindow(n, r.url)
+    return { ok: true }
+  })
   // Download targets the user picked; only these may be shown in the file manager afterwards.
   const downloads = new Set<string>()
   handle('files:list', (n: string, dir: unknown) => extras.list(n, dir))

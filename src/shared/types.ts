@@ -111,7 +111,11 @@ export interface CreateOptions {
   memory?: string
   ports: string[]
   template?: string
+  /** Linux desktop: shell agent from the desktop template, noVNC published on 127.0.0.1. */
+  desktop?: boolean
 }
+
+export type DesktopOpenResult = { ok: true } | { ok: false; error: string }
 
 export interface RecreatePlan {
   create: CreateOptions
@@ -287,6 +291,12 @@ export interface SbxmApi {
   daemonStart(): Promise<CmdResult>
   /** Moves the dead socket file out of sandboxd's way, then starts the daemon. */
   repairSocket(): Promise<CmdResult>
+  /** Is the desktop template built? */
+  desktopReady(): Promise<boolean>
+  /** Builds the desktop template (several minutes, downloads from Debian). */
+  desktopBuild(): Promise<CmdResult>
+  /** Starts the desktop of a sandbox and shows it in its own window. */
+  desktopOpen(name: string): Promise<DesktopOpenResult>
   setupCheck(): Promise<SetupState>
   updateCheck(): Promise<UpdateInfo>
   appUpdateCheck(): Promise<AppUpdateInfo>

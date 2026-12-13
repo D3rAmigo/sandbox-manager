@@ -2,9 +2,10 @@
 // execFile with an argv array (no shell) and records the call in the activity log.
 
 import { execFile } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, lstatSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { delimiter, dirname, isAbsolute, join } from 'node:path'
+import { DESKTOP_PORT } from '@shared/desktop'
 import { type Host, hostOf } from '@shared/i18n'
 import type {
   ActivityEntry,
@@ -26,6 +27,7 @@ import type {
   UpdateInfo
 } from '@shared/types'
 import { isNewer } from '@shared/version'
+import { DESKTOP_TEMPLATE, freePort } from './desktop'
 import { mt } from './i18n'
 import { repairSocket, sandboxdDir, stuckSocket } from './sockrepair'
 import * as v from './validate'
@@ -83,17 +85,32 @@ export function resolveSbxPath(): string {
  * (an app execution alias in WindowsApps, else PATH), Homebrew on macOS. Linux has none the
  * app runs for you: the documented install needs sudo and Docker's setup script.
  */
+/**
+ * Whether a program file is there. Windows app execution aliases (winget.exe in WindowsApps) are
+ * links that only the system can follow: stat, and with it existsSync, fails with EACCES although
+ * the program starts fine. The link itself counts then.
+ */
+export function present(p: string, lstat: (p: string) => { isSymbolicLink(): boolean; isFile(): boolean } = lstatSync): boolean {
+  if (existsSync(p)) return true
+  try {
+    const s = lstat(p)
+    return s.isSymbolicLink() || s.isFile()
+  } catch {
+    return false
+  }
+}
+
 export function resolveInstaller(): string | null {
   const override = testHooks() ? process.env.SBXM_INSTALLER_PATH : undefined
-  if (override) return existsSync(override) ? override : null
+  if (override) return present(override) ? override : null
   if (HOST === 'linux') return null
   const known = HOST === 'win' ? [join(localAppData(), 'Microsoft', 'WindowsApps', 'winget.exe')] : ['/opt/homebrew/bin/brew', '/usr/local/bin/brew']
-  const found = known.find((p) => existsSync(p))
+  const found = known.find((p) => present(p))
   if (found) return found
   const exe = HOST === 'win' ? 'winget.exe' : 'brew'
   for (const dir of pathDirs()) {
     const p = join(dir, exe)
-    if (existsSync(p)) return p
+    if (present(p)) return p
   }
   return null
 }
@@ -379,6 +396,7 @@ export class SbxService {
   }
 
   async create(o: CreateOptions): Promise<CmdResult> {
+    if (o.desktop) return this.createDesktop(o)
     const args = ['create', '--name', v.sandboxName(o.name), '--no-progress']
     const c = v.cpus(o.cpus)
     if (c !== undefined) args.push('--cpus', String(c))
@@ -395,6 +413,16 @@ export class SbxService {
       args.push(v.extraWorkspace(w))
     }
     return this.run(args, { timeoutMs: 15 * 60 * 1000 })
+  }
+
+  /**
+   * A desktop sandbox: always the shell agent and the desktop template, with noVNC published on a
+   * free port of 127.0.0.1. Other ports, workspaces and limits work as usual.
+   */
+  private async createDesktop(o: CreateOptions): Promise<CmdResult> {
+    const ports = (o.ports ?? []).filter((p) => p.trim())
+    const port = await freePort()
+    return this.create({ ...o, desktop: false, agent: 'shell', template: DESKTOP_TEMPLATE, ports: [...ports, `127.0.0.1:${port}:${DESKTOP_PORT}`] })
   }
 
   /** First-run checks: is sbx installed, signed in, policy initialized … (from `sbx diagnose --json`). */

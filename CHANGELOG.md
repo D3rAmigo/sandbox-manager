@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-13
+
+### Added
+- Linux desktop sandboxes: tick "Linux desktop" when creating a sandbox to get an Xfce desktop in
+  its own window. VNC listens only inside the sandbox, noVNC is published on 127.0.0.1 only, and
+  every opening sets a new random password. The first one builds a template once (about 300 MB
+  from Debian, a few minutes) in a throwaway sandbox that is the only one allowed to reach Debian
+  and is deleted afterwards.
+
+### Fixed
+- Windows: the app did not find winget, so it showed "Not installed with winget" for sbx and could
+  not update it. winget.exe is an app execution alias that Node cannot stat; the link now counts.
+
 ## [1.5.1] - 2026-12-13
 
 ### Fixed
@@ -122,7 +135,8 @@ this update.
 - First version: overview, terminals, lifecycle, recreate, network rules, ports, approvals, policy
   log, activity log, setup checklist and installer step for Docker Sandboxes.
 
-[Unreleased]: https://github.com/D3rAmigo/sandbox-manager/compare/v1.5.1...HEAD
+[Unreleased]: https://github.com/D3rAmigo/sandbox-manager/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v1.6.0
 [1.5.1]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v1.5.1
 [1.5.0]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v1.5.0
 [1.4.0]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v1.4.0

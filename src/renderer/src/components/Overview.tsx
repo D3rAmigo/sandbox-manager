@@ -9,6 +9,7 @@ import {
   Folder,
   LayoutGrid,
   List,
+  Monitor,
   Play,
   Plus,
   Power,
@@ -27,6 +28,7 @@ import {
   Wrench
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { isDesktop, openDesktop } from '../desktop'
 import { useI18n } from '../i18n'
 import { useStore } from '../store'
 import { api, fmtDate, fmtRelative, portLabel, shortPath } from '../util'
@@ -109,11 +111,24 @@ export function QuickActions({ sb }: { sb: Sandbox }) {
   const { t } = useI18n()
   const running = sb.status === 'running'
   const b = busy[`sb:${sb.name}`]
+  const desk = busy[`desk:${sb.name}`]
   return (
     <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
-      <Button size="sm" variant="primary" icon={<Bot className="size-3.5" />} onClick={() => void openTerminal(sb.name, 'agent')}>
-        {t('quick.agent')}
-      </Button>
+      {isDesktop(sb) ? (
+        <Button
+          size="sm"
+          variant="primary"
+          busy={!!desk}
+          icon={<Monitor className="size-3.5" />}
+          onClick={() => void act(`desk:${sb.name}`, t('desktop.opening', { name: sb.name }), () => openDesktop(sb.name))}
+        >
+          {t('quick.desktop')}
+        </Button>
+      ) : (
+        <Button size="sm" variant="primary" icon={<Bot className="size-3.5" />} onClick={() => void openTerminal(sb.name, 'agent')}>
+          {t('quick.agent')}
+        </Button>
+      )}
       <Button size="sm" icon={<SquareTerminal className="size-3.5" />} onClick={() => void openTerminal(sb.name, 'shell')}>
         {t('quick.shell')}
       </Button>

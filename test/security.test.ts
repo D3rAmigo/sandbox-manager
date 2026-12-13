@@ -1,10 +1,11 @@
+import { lstatSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import * as v from '../src/main/validate'
 import { externalUrlAllowed, portExposed, workspaceRisk } from '../src/shared/security'
 
 vi.mock('@lydell/node-pty', () => ({ spawn: vi.fn() }))
 vi.mock('electron', () => ({ app: { isPackaged: true, commandLine: { hasSwitch: () => false } } }))
-const { parseUpgrade, resolveSbxPath, allowTestHooks, wingetNotFound } = await import('../src/main/sbx')
+const { parseUpgrade, resolveSbxPath, allowTestHooks, wingetNotFound, present } = await import('../src/main/sbx')
 
 const HOME = 'C:\\Users\\alex'
 
@@ -60,6 +61,22 @@ Docker Sandboxes Docker.sbx 0.56.0  0.57.1    winget
   it('finds nothing when the package is up to date', () => {
     expect(parseUpgrade('Es wurde kein installiertes Paket gefunden, das den Eingabekriterien entspricht.')).toBeNull()
     expect(parseUpgrade('Docker Sandboxes Docker.sbx 0.56.0 winget')).toBeNull()
+  })
+  it('counts a Windows app alias that stat refuses as present', () => {
+    const link = { isSymbolicLink: () => true, isFile: () => false }
+    expect(present('Z:/nowhere/winget.exe', () => link)).toBe(true)
+    expect(
+      present('Z:/nowhere/winget.exe', () => {
+        throw Object.assign(new Error('ENOENT'), { code: 'ENOENT' })
+      })
+    ).toBe(false)
+    const alias = `${process.env.LOCALAPPDATA ?? ''}\\Microsoft\\WindowsApps\\winget.exe`
+    // On a Windows machine with winget this is the real alias that existsSync misses.
+    let linked = false
+    try {
+      linked = lstatSync(alias).isSymbolicLink()
+    } catch {}
+    if (linked) expect(present(alias)).toBe(true)
   })
   it('tells the winget code for "no package found" apart from other failures', () => {
     expect(wingetNotFound({ ok: false, code: 2316632084 })).toBe(true) // 0x8A150014 as Node reports it

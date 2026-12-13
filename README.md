@@ -46,6 +46,9 @@ open agent and shell terminals, and manage network rules, ports and approvals, w
 - **Repair on Windows**: if sbx cannot start because Windows blocks a socket file left from the last
   run (`containerd.sock.ttrpc`), the app moves it aside on a click, or by itself if you turn that on.
   Everything else in the folder is only renamed, never copied or deleted.
+- **Linux desktop** sandboxes: an Xfce desktop in its own window, for programs with a graphical
+  interface. Reachable from this computer only, with a new password every time it opens. The first
+  one builds a template once (about 300 MB from Debian).
 - **Licenses** of the app and its third-party packages, shown in the app.
 - **Lifecycle**: start, stop, delete (type the name to confirm) and recreate (reads the current
   settings and rules, shows the plan, then `sbx rm` + `sbx create` and re-adds the rules).
@@ -119,6 +122,10 @@ Sandboxes as Docker describes it (`curl -fsSL https://get.docker.com | sudo REPO
   and the main process ignores IPC from any other sender.
 - Links open in the default browser only for `https:` URLs.
 - The app never runs `sbx logout` and never overwrites an existing global network policy.
+- Desktop sandboxes: the VNC server listens only inside the sandbox; noVNC is published on
+  127.0.0.1 only and opens in a window with its own empty session, no preload and no permissions.
+  Each opening sets a new random password, passed on stdin and kept in the page's fragment.
+  Building the template allows `deb.debian.org` for the build sandbox only.
 - git for the Changes tab and `ls` for the Files tab run inside the sandbox through `sbx exec`,
   never on the host. MCP servers can only be added by address; servers that run as a local command
   would run on your computer with your rights and are not offered.

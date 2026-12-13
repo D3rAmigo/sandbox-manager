@@ -3,6 +3,7 @@ import { portExposed, workspaceRisk } from '@shared/security'
 import type { CmdResult, RecreatePlan, SecretEntry } from '@shared/types'
 import { FolderOpen, Plus, RotateCcw, ShieldAlert, SquareTerminal, Stethoscope, Trash2, TriangleAlert, X } from 'lucide-react'
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from 'react'
+import { openDesktop, rememberDesktop } from '../desktop'
 import { Rich, useI18n } from '../i18n'
 import { useStore } from '../store'
 import { api, resultText } from '../util'
@@ -120,6 +121,10 @@ function CreateDialog({ onClose }: { onClose: () => void }) {
   const [memory, setMemory] = useState('')
   const [ports, setPorts] = useState<string[]>([])
   const [template, setTemplate] = useState('')
+  const [desktop, setDesktop] = useState(false)
+  // null while unknown; false means the first desktop builds the template first.
+  const [desktopReady, setDesktopReady] = useState<boolean | null>(null)
+  const [phase, setPhase] = useState<'build' | 'create' | null>(null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [home, setHome] = useState('')
@@ -136,12 +141,25 @@ function CreateDialog({ onClose }: { onClose: () => void }) {
     void api.appInfo().then((i) => setHome(i.home))
     void api.secretList().then((r) => setSecrets(r.secrets))
     void api.templates().then(setTemplates)
+    void api.desktopReady().then((r) => setDesktopReady(r === true))
   }, [])
 
   const nameTaken = sandboxes.some((s) => s.name === name)
   const submit = async () => {
     setErr('')
     setBusy(true)
+    if (desktop && !desktopReady) {
+      setPhase('build')
+      const b = await act('desktop-build', t('desktop.buildLabel'), () => api.desktopBuild(), t('desktop.buildOk'))
+      if (!b.ok) {
+        setPhase(null)
+        setBusy(false)
+        setErr(resultText(b))
+        return
+      }
+      setDesktopReady(true)
+    }
+    setPhase('create')
     const r = await act(
       'create',
       t('create.label', { name }),
@@ -154,14 +172,21 @@ function CreateDialog({ onClose }: { onClose: () => void }) {
           cpus: cpus ? Number(cpus) : undefined,
           memory: memory.trim() || undefined,
           ports: ports.filter((x) => x.trim()),
-          template: template.trim() || undefined
+          template: desktop ? undefined : template.trim() || undefined,
+          desktop
         }),
       t('create.ok', { name })
     )
+    setPhase(null)
     setBusy(false)
     if (r.ok) {
+      const n = name.trim()
       onClose()
-      go({ page: 'detail', name: name.trim() })
+      go({ page: 'detail', name: n })
+      if (desktop) {
+        rememberDesktop(n)
+        void act(`desk:${n}`, t('desktop.opening', { name: n }), () => openDesktop(n))
+      }
     } else setErr(resultText(r))
   }
 
@@ -189,9 +214,21 @@ function CreateDialog({ onClose }: { onClose: () => void }) {
           </Field>
         </div>
         <div className="col-span-2">
-          <div className="mb-1 text-[12.5px] font-medium text-fg">{t('create.agent')}</div>
-          <AgentPicker agents={agents.length ? agents : [agent]} value={agent} onChange={setAgent} secrets={secrets} />
+          <label className="flex items-start gap-2 text-[13px]">
+            <input type="checkbox" className="mt-0.5" checked={desktop} onChange={(e) => setDesktop(e.target.checked)} />
+            <span>
+              <span className="font-medium text-fg">{t('desktop.option')}</span>
+              <span className="block text-muted">{t('desktop.optionHint')}</span>
+              {desktop && desktopReady === false && <span className="mt-1 block text-warn">{t('desktop.firstBuild')}</span>}
+            </span>
+          </label>
         </div>
+        {!desktop && (
+          <div className="col-span-2">
+            <div className="mb-1 text-[12.5px] font-medium text-fg">{t('create.agent')}</div>
+            <AgentPicker agents={agents.length ? agents : [agent]} value={agent} onChange={setAgent} secrets={secrets} />
+          </div>
+        )}
         <div className="col-span-2">
           <Field label={t('create.workspace')} hint={t('create.workspaceHint')}>
             <div className="flex gap-1.5">
@@ -226,7 +263,7 @@ function CreateDialog({ onClose }: { onClose: () => void }) {
           </Field>
           <RiskNote notes={portRisks} />
         </div>
-        <div className="col-span-2">
+        <div className={desktop ? 'hidden' : 'col-span-2'}>
           <Field label={t('create.template')} hint={t('create.templateHint')}>
             <input
               className={`${inputCls} font-mono text-[12.5px]`}
@@ -245,7 +282,7 @@ function CreateDialog({ onClose }: { onClose: () => void }) {
       </div>
       {busy && (
         <div className="mt-4 flex items-center gap-2 text-[13px] text-muted">
-          <Spinner /> {t('create.downloading')}
+          <Spinner /> {phase === 'build' ? t('desktop.buildBusy') : t('create.downloading')}
         </div>
       )}
       {err && (

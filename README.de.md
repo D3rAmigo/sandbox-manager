@@ -40,6 +40,9 @@ löschen, Agent- und Shell-Terminals öffnen, Netzwerkregeln, Ports und Approval
 - **Reparatur unter Windows**: Startet sbx nicht, weil Windows eine Socket-Datei vom letzten Lauf
   sperrt (`containerd.sock.ttrpc`), räumt die App sie per Klick beiseite, auf Wunsch auch automatisch.
   Alles andere im Ordner wird nur umbenannt, nie kopiert oder gelöscht.
+- **Linux-Desktop**-Sandboxes: ein Xfce-Desktop im eigenen Fenster, für Programme mit grafischer
+  Oberfläche. Nur von diesem PC erreichbar, bei jedem Öffnen mit neuem Passwort. Der erste baut
+  einmalig eine Vorlage (etwa 300 MB von Debian).
 - **Lizenzen** der App und der Drittanbieter-Pakete, direkt in der App.
 - **Alle Agents von sbx**, nicht nur Claude: Codex (OpenAI), GitHub Copilot, Cursor, Devin, Docker
   Agent, Droid (Factory), Kiro, OpenCode und eine Shell. Der Anlegen-Dialog erklärt jeden Agent und
