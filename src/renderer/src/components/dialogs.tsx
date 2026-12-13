@@ -367,7 +367,21 @@ function TypeToConfirm({ name, value, onChange }: { name: string; value: string;
   const { t } = useI18n()
   return (
     <Field label={t('confirm.typeName', { name })}>
-      <input autoFocus className={`${inputCls} font-mono`} value={value} onChange={(e) => onChange(e.target.value)} placeholder={name} spellCheck={false} />
+      <input
+        autoFocus
+        className={`${inputCls} font-mono`}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => {
+          // Enter confirms the dialog once the name matches: the last button of the dialog is its confirm button.
+          if (e.key !== 'Enter' || value !== name) return
+          const buttons = e.currentTarget.closest('[role="dialog"]')?.querySelectorAll('button')
+          const confirm = buttons?.[buttons.length - 1]
+          if (confirm && !confirm.disabled) confirm.click()
+        }}
+        placeholder={name}
+        spellCheck={false}
+      />
     </Field>
   )
 }

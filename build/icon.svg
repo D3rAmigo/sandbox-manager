@@ -17,7 +17,9 @@
     <path d="M60 90 L128 128 L128 206 L60 168 Z" fill="#cfe6ff" opacity=".92"/>
     <path d="M196 90 L128 128 L128 206 L196 168 Z" fill="#9ccbff" opacity=".95"/>
   </g>
-  <!-- terminal prompt on the front face -->
-  <path d="M146 142 L166 154 L146 166" fill="none" stroke="#0a4fa8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M152 184 L180 168" fill="none" stroke="#0a4fa8" stroke-width="9" stroke-linecap="round"/>
+  <!-- terminal prompt, centred on the right face -->
+  <g transform="translate(-1 -6)" fill="none" stroke="#0a4fa8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M146 142 L166 154 L146 166"/>
+    <path d="M152 184 L180 168"/>
+  </g>
 </svg>

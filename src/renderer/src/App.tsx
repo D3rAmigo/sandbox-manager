@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
 import { ActivityPage } from './components/Activity'
+import { AppIcon } from './components/AppIcon'
 import { CredentialsPage } from './components/Credentials'
 import { Detail } from './components/Detail'
 import { DialogsProvider } from './components/dialogs'
@@ -45,9 +46,7 @@ function TitleBar() {
   const { setPaletteOpen } = useStore()
   return (
     <div className={cx('drag flex h-12 shrink-0 items-center gap-2.5', isMac ? 'pr-3.5 pl-[84px]' : 'pr-[150px] pl-3.5')}>
-      <div className="flex size-6 items-center justify-center rounded-md bg-gradient-to-br from-[#4cc2ff] to-[#0067c0]">
-        <Boxes className="size-3.5 text-white" />
-      </div>
+      <AppIcon className="size-7 shrink-0" />
       <span className="shrink-0 text-[13px] font-semibold">{t('app.name')}</span>
       <div className="min-w-6 flex-1" />
       <button

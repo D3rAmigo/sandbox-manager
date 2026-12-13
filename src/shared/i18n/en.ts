@@ -236,6 +236,10 @@ export const en: Record<keyof typeof de, string> = {
   'log.count': 'Count',
   'log.last': 'Last',
   'log.reason': 'Reason',
+  'log.grouped': 'Group by domain',
+  'log.hosts': '{n} hosts',
+  'log.allowGroup': 'Allow all',
+  'log.allowGroupTip': 'Allows {rule} for this sandbox',
   'log.allowHost': 'Allow',
   'approvals.title': 'Pending approvals',
   'approvals.empty': 'No pending requests.',
@@ -464,6 +468,7 @@ export const en: Record<keyof typeof de, string> = {
   'wiz.policy.allowAll': 'Allows all outbound traffic. Convenient, but the least isolated.',
   'wiz.policy.denyAll': 'Blocks everything; you allow each target yourself. Most secure, but more work.',
   'wiz.policy.ok': 'The global policy is set up: {mode}. You can allow or block individual targets later under “Network”.',
+  'wiz.policy.nextHint': 'Clicking “Next” sets up the chosen policy.',
   'wiz.policy.apply': 'Set up policy',
 
   'wiz.sb.nav': 'Sandboxes',

@@ -172,7 +172,7 @@ sudo apt install docker-sbx</code></pre>
         <h2>Linux-Desktop</h2>
         <p>Für Programme mit grafischer Oberfläche legst du eine Sandbox vom Typ <strong>Linux-Desktop</strong> an. Der Knopf <strong>Desktop</strong> auf ihrer Karte öffnet einen Xfce-Desktop in einem eigenen Fenster.</p>
         <h3>Beim ersten Mal</h3>
-        <p>Die App baut einmalig eine Vorlage namens <code>sbxm-desktop:1</code>. Dafür legt sie eine Bau-Sandbox an, erlaubt nur dieser den Zugriff auf <code>deb.debian.org</code>, installiert Xfce, einen VNC-Server und noVNC (etwa 300 MB), speichert das Ergebnis als Vorlage und löscht die Bau-Sandbox wieder. Das dauert einige Minuten. Alle weiteren Desktop-Sandboxes starten aus dieser Vorlage.</p>
+        <p>Die App baut einmalig eine Vorlage namens <code>sbxm-desktop:2</code>. Dafür legt sie eine Bau-Sandbox an, erlaubt nur dieser den Zugriff auf <code>deb.debian.org</code>, installiert Xfce mit dunklem Theme und schlichtem Hintergrundbild, Firefox, einen VNC-Server und noVNC (einige hundert MB), speichert das Ergebnis als Vorlage und löscht die Bau-Sandbox wieder. Das dauert einige Minuten. Alle weiteren Desktop-Sandboxes starten aus dieser Vorlage.</p>
         <h3>Sicherheit</h3>
         <ul>
           <li>Der VNC-Server lauscht nur innerhalb der Sandbox. Nach außen geht nur noVNC, und zwar nur auf <code>127.0.0.1</code>: Andere Geräte in deinem Netz erreichen den Desktop nicht.</li>
@@ -181,7 +181,7 @@ sudo apt install docker-sbx</code></pre>
         </ul>
         <h3>Programme installieren</h3>
         <p>Im Desktop öffnest du ein Terminal und installierst mit <code>sudo apt install …</code>. Kommt apt nicht an <code>deb.debian.org</code> heran, erlaube den Host für diese Sandbox unter <strong>Netzwerk &amp; Ports</strong> (siehe <a href="#network">Netzwerk</a>).</p>
-        <p>Das Fenster zu schließen stoppt die Sandbox nicht. Die Vorlage entfernst du bei Bedarf im Terminal mit <code>sbx template rm sbxm-desktop:1</code>; die App baut sie beim nächsten Desktop neu.</p>
+        <p>Das Fenster zu schließen stoppt die Sandbox nicht. Die Vorlage entfernst du bei Bedarf im Terminal mit <code>sbx template rm sbxm-desktop:2</code>; die App baut sie beim nächsten Desktop neu.</p>
       </section>
 
       <section id="files">

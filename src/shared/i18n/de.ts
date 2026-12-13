@@ -237,6 +237,10 @@ export const de = {
   'log.count': 'Anzahl',
   'log.last': 'Zuletzt',
   'log.reason': 'Grund',
+  'log.grouped': 'Nach Domain bündeln',
+  'log.hosts': '{n} Hosts',
+  'log.allowGroup': 'Alle erlauben',
+  'log.allowGroupTip': 'Erlaubt {rule} für diese Sandbox',
   'log.allowHost': 'Erlauben',
   'approvals.title': 'Offene Approvals',
   'approvals.empty': 'Keine offenen Anfragen.',
@@ -468,6 +472,7 @@ export const de = {
   'wiz.policy.allowAll': 'Erlaubt jeden ausgehenden Verkehr. Bequem, aber am wenigsten abgeschottet.',
   'wiz.policy.denyAll': 'Blockiert alles; du erlaubst jedes Ziel einzeln. Am sichersten, aber aufwendig.',
   'wiz.policy.ok': 'Die globale Policy ist eingerichtet: {mode}. Einzelne Ziele erlaubst oder sperrst du später unter „Netzwerk“.',
+  'wiz.policy.nextHint': 'Mit „Weiter“ wird die gewählte Policy eingerichtet.',
   'wiz.policy.apply': 'Policy einrichten',
 
   'wiz.sb.nav': 'Sandboxes',

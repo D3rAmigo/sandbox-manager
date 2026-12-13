@@ -1,7 +1,8 @@
+import { groupHosts, groupRule } from '@shared/hostgroup'
 import { portExposed } from '@shared/security'
 import type { Approval, PolicyLog, PolicyRule, Sandbox } from '@shared/types'
-import { Ban, Cable, CircleCheck, Copy, Globe, Lock, Plus, RefreshCw, ShieldAlert, ShieldCheck, Trash2, TriangleAlert } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Ban, Cable, ChevronRight, CircleCheck, Copy, Globe, Lock, Plus, RefreshCw, ShieldAlert, ShieldCheck, Trash2, TriangleAlert } from 'lucide-react'
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import { Rich, useI18n } from '../i18n'
 import { useStore } from '../store'
 import { api, fmtDate, fmtRelative, portLabel, portSpecOf } from '../util'
@@ -215,11 +216,24 @@ function PolicyLogView({ sandbox, onChanged }: { sandbox?: string; onChanged?: (
   const { act, sandboxes } = useStore()
   const { t } = useI18n()
   const [which, setWhich] = useState<'blocked' | 'allowed'>('blocked')
+  const [grouped, setGrouped] = useState(() => localStorage.getItem('logGrouped') !== 'off')
+  const [open, setOpen] = useState<Set<string>>(new Set())
   const rows = data?.log[which] ?? []
+  const groups = grouped ? groupHosts(rows) : []
+  const toggleGroup = (key: string) =>
+    setOpen((o) => {
+      const n = new Set(o)
+      if (!n.delete(key)) n.add(key)
+      return n
+    })
+  const setGroupedSaved = (on: boolean) => {
+    setGrouped(on)
+    localStorage.setItem('logGrouped', on ? 'on' : 'off')
+  }
   // The log names a sandbox by id or by name; a rule is only ever added for one sandbox, never globally.
   const nameOf = (idOrName: string) => sandboxes.find((s) => s.id === idOrName || s.name === idOrName)?.name
   const allow = async (host: string, target: string) => {
-    const rule = `allow ${host}`
+    const rule = `allow ${host.replaceAll(',', ', ')}`
     const r = await act('policy', t('rule.addLabel', { rule }), () => api.policyAdd('allow', host, target), t('rule.added', { rule }))
     if (r.ok) {
       void reload()
@@ -231,6 +245,10 @@ function PolicyLogView({ sandbox, onChanged }: { sandbox?: string; onChanged?: (
       <SectionTitle
         right={
           <>
+            <label className="flex cursor-pointer items-center gap-1.5 text-[12.5px] text-muted">
+              <input type="checkbox" checked={grouped} onChange={(e) => setGroupedSaved(e.target.checked)} />
+              {t('log.grouped')}
+            </label>
             <Segmented
               value={which}
               onChange={setWhich}
@@ -266,31 +284,103 @@ function PolicyLogView({ sandbox, onChanged }: { sandbox?: string; onChanged?: (
                 </tr>
               </thead>
               <tbody>
-                {rows.map((e, i) => (
-                  <tr key={i} className="border-b border-line last:border-0">
-                    {!sandbox && <td className="px-3 py-1.5">{nameOf(e.sandbox_id) ?? e.sandbox_id}</td>}
-                    <td className="selectable px-3 py-1.5 font-mono">{e.host}</td>
-                    <td className="px-2">{e.count ?? ''}</td>
-                    <td className="px-2 whitespace-nowrap text-muted" title={fmtDate(e.last_seen)}>
-                      {fmtRelative(e.last_seen)}
-                    </td>
-                    {which === 'blocked' && <td className="px-2 text-muted">{e.reason}</td>}
-                    {which === 'blocked' && (
-                      <td className="px-2 py-1 text-right">
-                        {(sandbox ?? nameOf(e.sandbox_id)) ? (
-                          <Button
-                            size="sm"
-                            variant="subtle"
-                            icon={<CircleCheck className="size-3.5" />}
-                            onClick={() => void allow(e.host, (sandbox ?? nameOf(e.sandbox_id)) as string)}
-                          >
-                            {t('log.allowHost')}
-                          </Button>
-                        ) : null}
-                      </td>
-                    )}
-                  </tr>
-                ))}
+                {grouped
+                  ? groups.map((g) => {
+                      const target = sandbox ?? nameOf(g.sandbox_id)
+                      const many = g.entries.length > 1
+                      const isOpen = open.has(g.key)
+                      const rule = groupRule(g)
+                      return (
+                        <Fragment key={g.key}>
+                          <tr className="border-b border-line last:border-0">
+                            {!sandbox && <td className="px-3 py-1.5">{nameOf(g.sandbox_id) ?? g.sandbox_id}</td>}
+                            <td className="selectable px-3 py-1.5 font-mono">
+                              {many ? (
+                                <button
+                                  type="button"
+                                  aria-expanded={isOpen}
+                                  className="flex items-center gap-1 text-left hover:text-accent"
+                                  onClick={() => toggleGroup(g.key)}
+                                >
+                                  <ChevronRight className={cx('size-3.5 shrink-0 transition-transform', isOpen && 'rotate-90')} />
+                                  {g.domain}
+                                  <span className="ml-1 font-sans text-[11.5px] text-muted">{t('log.hosts', { n: g.entries.length })}</span>
+                                </button>
+                              ) : (
+                                <span className="pl-[18px]">{g.entries[0].host}</span>
+                              )}
+                            </td>
+                            <td className="px-2">{g.count || ''}</td>
+                            <td className="px-2 whitespace-nowrap text-muted" title={fmtDate(g.last_seen)}>
+                              {fmtRelative(g.last_seen)}
+                            </td>
+                            {which === 'blocked' && <td className="px-2 text-muted">{g.reason}</td>}
+                            {which === 'blocked' && (
+                              <td className="px-2 py-1 text-right">
+                                {target ? (
+                                  <Button
+                                    size="sm"
+                                    variant="subtle"
+                                    title={t('log.allowGroupTip', { rule: rule.replaceAll(',', ', ') })}
+                                    icon={<CircleCheck className="size-3.5" />}
+                                    onClick={() => void allow(rule, target)}
+                                  >
+                                    {many ? t('log.allowGroup') : t('log.allowHost')}
+                                  </Button>
+                                ) : null}
+                              </td>
+                            )}
+                          </tr>
+                          {many &&
+                            isOpen &&
+                            g.entries.map((e, i) => (
+                              <tr key={`${g.key}-${i}`} className="border-b border-line bg-surface-2/40 last:border-0">
+                                {!sandbox && <td />}
+                                <td className="selectable py-1 pl-9 pr-3 font-mono text-[12px]">{e.host}</td>
+                                <td className="px-2">{e.count ?? ''}</td>
+                                <td className="px-2 whitespace-nowrap text-muted" title={fmtDate(e.last_seen)}>
+                                  {fmtRelative(e.last_seen)}
+                                </td>
+                                {which === 'blocked' && <td className="px-2 text-muted">{e.reason}</td>}
+                                {which === 'blocked' && (
+                                  <td className="px-2 py-1 text-right">
+                                    {target ? (
+                                      <Button size="sm" variant="subtle" icon={<CircleCheck className="size-3.5" />} onClick={() => void allow(e.host, target)}>
+                                        {t('log.allowHost')}
+                                      </Button>
+                                    ) : null}
+                                  </td>
+                                )}
+                              </tr>
+                            ))}
+                        </Fragment>
+                      )
+                    })
+                  : rows.map((e, i) => (
+                      <tr key={i} className="border-b border-line last:border-0">
+                        {!sandbox && <td className="px-3 py-1.5">{nameOf(e.sandbox_id) ?? e.sandbox_id}</td>}
+                        <td className="selectable px-3 py-1.5 font-mono">{e.host}</td>
+                        <td className="px-2">{e.count ?? ''}</td>
+                        <td className="px-2 whitespace-nowrap text-muted" title={fmtDate(e.last_seen)}>
+                          {fmtRelative(e.last_seen)}
+                        </td>
+                        {which === 'blocked' && <td className="px-2 text-muted">{e.reason}</td>}
+                        {which === 'blocked' && (
+                          <td className="px-2 py-1 text-right">
+                            {(sandbox ?? nameOf(e.sandbox_id)) ? (
+                              <Button
+                                size="sm"
+                                variant="subtle"
+                                icon={<CircleCheck className="size-3.5" />}
+                                onClick={() => void allow(e.host, (sandbox ?? nameOf(e.sandbox_id)) as string)}
+                              >
+                                {t('log.allowHost')}
+                              </Button>
+                            ) : null}
+                          </td>
+                        )}
+                      </tr>
+                    ))}
               </tbody>
             </table>
           </div>

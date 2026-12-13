@@ -224,11 +224,9 @@ const MODES: { mode: PolicyMode; text: MessageKey }[] = [
   { mode: 'deny-all', text: 'wiz.policy.denyAll' }
 ]
 
-function PolicyStep() {
+function PolicyStep({ mode, setMode, init }: { mode: PolicyMode; setMode: (m: PolicyMode) => void; init: ReturnType<typeof usePolicyInit> }) {
   const { t } = useI18n()
   const st = useSetupStatus()
-  const [mode, setMode] = useState<PolicyMode>('balanced')
-  const init = usePolicyInit()
   return (
     <>
       <Heading icon={<ShieldCheck className="size-5" />} title={t('wiz.policy.title')} />
@@ -267,6 +265,7 @@ function PolicyStep() {
           <Button variant="primary" busy={init.busy} icon={<ShieldCheck className="size-4" />} onClick={() => void init.run(mode)}>
             {t('wiz.policy.apply')}
           </Button>
+          <p className="mt-3 text-[12.5px] text-muted">{t('wiz.policy.nextHint')}</p>
         </>
       )}
     </>
@@ -322,7 +321,9 @@ function DoneStep() {
   )
 }
 
-function StepContent({ id }: { id: StepId }) {
+type PolicyProps = Parameters<typeof PolicyStep>[0]
+
+function StepContent({ id, policy }: { id: StepId; policy: PolicyProps }) {
   switch (id) {
     case 'welcome':
       return <WelcomeStep />
@@ -331,7 +332,7 @@ function StepContent({ id }: { id: StepId }) {
     case 'login':
       return <LoginStep />
     case 'policy':
-      return <PolicyStep />
+      return <PolicyStep {...policy} />
     case 'sandboxes':
       return (
         <TourStep
@@ -407,6 +408,9 @@ export function Guide() {
   const { guide, setGuideStep, closeGuide, openGuide } = useStore()
   const { t } = useI18n()
   const done = useStepDone(guide.reached)
+  const st = useSetupStatus()
+  const [policyMode, setPolicyMode] = useState<PolicyMode>('balanced')
+  const policyInit = usePolicyInit()
   const panel = useRef<HTMLDivElement>(null)
   const step = Math.min(Math.max(guide.step, 0), STEPS.length - 1)
   const current = STEPS[step]
@@ -491,7 +495,7 @@ export function Guide() {
             </button>
           </div>
           <div key={current.id} className="min-h-0 flex-1 overflow-auto px-8 pb-4 pt-2 anim-fade">
-            <StepContent id={current.id} />
+            <StepContent id={current.id} policy={{ mode: policyMode, setMode: setPolicyMode, init: policyInit }} />
           </div>
           <div className="flex items-center gap-2 border-t border-line bg-surface-2/60 px-6 py-3">
             <Button variant="subtle" onClick={closeGuide}>
@@ -502,7 +506,16 @@ export function Guide() {
               {t('common.back')}
             </Button>
             {step < STEPS.length - 1 ? (
-              <Button variant="primary" onClick={() => setGuideStep(step + 1)}>
+              <Button
+                variant="primary"
+                busy={policyInit.busy}
+                onClick={async () => {
+                  // On the policy step, "Next" sets up the chosen policy first.
+                  const needsPolicy = current.id === 'policy' && st.known && st.sbxFound && st.authOk && !st.policyOk && !st.policyUnverified
+                  if (needsPolicy && !(await policyInit.run(policyMode))) return
+                  setGuideStep(step + 1)
+                }}
+              >
                 {t('common.next')}
                 <ArrowRight className="size-4" />
               </Button>

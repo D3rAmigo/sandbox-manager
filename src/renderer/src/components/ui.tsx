@@ -1,4 +1,4 @@
-import { ChevronRight, CircleCheck, CircleX, Copy, Info, LoaderCircle, TriangleAlert, X } from 'lucide-react'
+import { CircleCheck, CircleX, Copy, Info, LoaderCircle, TriangleAlert, X } from 'lucide-react'
 import { type ButtonHTMLAttributes, type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import { useI18n } from '../i18n'
 
@@ -343,25 +343,6 @@ export function Segmented<T extends string>({
           {o.label}
         </button>
       ))}
-    </div>
-  )
-}
-
-/** A heading with an arrow that folds its content in and out. */
-export function Fold({ title, children, defaultOpen = true, className }: { title: ReactNode; children: ReactNode; defaultOpen?: boolean; className?: string }) {
-  const [open, setOpen] = useState(defaultOpen)
-  return (
-    <div className={className}>
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center gap-1.5 rounded text-left font-semibold hover:text-accent"
-      >
-        <ChevronRight className={cx('size-4 shrink-0 text-muted transition-transform', open && 'rotate-90')} />
-        <span className="min-w-0 flex-1">{title}</span>
-      </button>
-      {open && <div className="mt-1.5 pl-[22px]">{children}</div>}
     </div>
   )
 }

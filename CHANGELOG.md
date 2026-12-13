@@ -6,6 +6,22 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.0.3] - 2026-12-13
+
+### Added
+- Linux desktop: the template now includes Firefox, a dark theme with icons and fonts, a plain wallpaper and a
+  fixed 1600×900 screen that noVNC scales to the window. File manager and terminal open without asking
+  which program to use, and the dock shows Firefox itself. The template is called `sbxm-desktop:2`, so it is
+  built again once.
+- Setup guide: “Next” on the network policy step sets up the chosen policy.
+- Network policy log: requests are bundled by domain (for example all `mozilla.com` hosts in one row that opens up),
+  with “Allow all” for a whole group and a switch to see single hosts again.
+- Pressing Enter confirms a dialog that asks you to type the sandbox name.
+
+### Changed
+- The setup checklist on the overview lists only open items, and the whole block can be folded with its arrow.
+- The app icon appears in the title bar, and its terminal prompt is centred on the cube side.
+
 ## [2.0.2] - 2026-12-13
 
 ### Added
@@ -221,7 +237,8 @@ this update.
 - First version: overview, terminals, lifecycle, recreate, network rules, ports, approvals, policy
   log, activity log, setup checklist and installer step for Docker Sandboxes.
 
-[Unreleased]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.2...HEAD
+[Unreleased]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.3...HEAD
+[2.0.3]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.2...v2.0.3
 [2.0.2]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v2.0.2
 [2.0.1]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v2.0.1
 [2.0.0]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v2.0.0

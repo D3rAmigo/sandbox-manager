@@ -12,9 +12,11 @@ import { mt } from './i18n'
 import type { SbxService } from './sbx'
 import * as v from './validate'
 
-export const DESKTOP_TEMPLATE = 'sbxm-desktop:1'
+export const DESKTOP_TEMPLATE = 'sbxm-desktop:2'
 const START_SCRIPT = '/usr/local/bin/sbxm-desktop'
 const MIRROR = 'deb.debian.org'
+/** The desktop's screen size; noVNC scales it to the window. */
+const SCREEN = '1600x900'
 
 const PACKAGES = [
   'xfce4',
@@ -26,7 +28,13 @@ const PACKAGES = [
   'python3-websockify',
   'xfonts-base',
   'fonts-dejavu-core',
-  'procps'
+  'fonts-noto-core',
+  'procps',
+  // A browser, a calm look and a wallpaper that works as SVG.
+  'firefox-esr',
+  'arc-theme',
+  'papirus-icon-theme',
+  'librsvg2-common'
 ]
 
 /**
@@ -41,7 +49,7 @@ mkdir -p "$HOME/.vnc"
 IFS= read -r pw
 printf '%s\\n' "$pw" | vncpasswd -f > "$HOME/.vnc/passwd"
 if ! pgrep -x Xvnc >/dev/null; then
-  setsid nohup Xvnc :1 -geometry 1600x900 -depth 24 -localhost yes -rfbport 5901 \\
+  setsid nohup Xvnc :1 -geometry ${SCREEN} -depth 24 -localhost yes -rfbport 5901 \\
     -SecurityTypes VncAuth -PasswordFile "$HOME/.vnc/passwd" >/tmp/sbxm-xvnc.log 2>&1 </dev/null &
   sleep 1
 fi
@@ -53,19 +61,79 @@ if ! pgrep -f "websockify.*${DESKTOP_PORT}" >/dev/null; then
 fi
 `
 
+/** A plain dark blue wallpaper. */
+const WALLPAPER = `<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2a41"/><stop offset="1" stop-color="#324a5f"/></linearGradient></defs><rect width="1920" height="1080" fill="url(#g)"/><circle cx="1500" cy="260" r="420" fill="#ffffff" fill-opacity="0.03"/><circle cx="380" cy="900" r="520" fill="#ffffff" fill-opacity="0.03"/></svg>`
+
+const xfconf = (channel: string, body: string) => `<?xml version="1.0" encoding="UTF-8"?>\n<channel name="${channel}" version="1.0">\n${body}\n</channel>`
+
+const monitor = (name: string) =>
+  `<property name="${name}" type="empty"><property name="workspace0" type="empty"><property name="color-style" type="int" value="0"/><property name="image-style" type="int" value="5"/><property name="last-image" type="string" value="/usr/share/backgrounds/sbxm.svg"/></property></property>`
+
+/** Defaults for every user of the template: dark theme, icons, fonts, wallpaper and the browser as default. */
+const XFCONF_DIR = '/etc/xdg/xfce4/xfconf/xfce-perchannel-xml'
+const FIREFOX_POLICIES = JSON.stringify({
+  policies: {
+    OverrideFirstRunPage: '',
+    OverridePostUpdatePage: '',
+    DisableTelemetry: true,
+    DisableFirefoxStudies: true,
+    NoDefaultBookmarks: true,
+    DontCheckDefaultBrowser: true,
+    Homepage: { URL: 'about:blank', StartPage: 'homepage' }
+  }
+})
+
+const LOOK_FILES: [string, string][] = [
+  ['/usr/share/backgrounds/sbxm.svg', WALLPAPER],
+  [
+    `${XFCONF_DIR}/xfce4-desktop.xml`,
+    xfconf(
+      'xfce4-desktop',
+      `<property name="backdrop" type="empty"><property name="screen0" type="empty">${monitor('monitorVNC-0')}${monitor('monitor0')}</property></property>`
+    )
+  ],
+  [
+    `${XFCONF_DIR}/xsettings.xml`,
+    xfconf(
+      'xsettings',
+      '<property name="Net" type="empty"><property name="ThemeName" type="string" value="Arc-Dark"/><property name="IconThemeName" type="string" value="Papirus-Dark"/></property>' +
+        '<property name="Gtk" type="empty"><property name="FontName" type="string" value="Noto Sans 10"/><property name="MonospaceFontName" type="string" value="DejaVu Sans Mono 10"/></property>' +
+        '<property name="Xft" type="empty"><property name="Antialias" type="int" value="1"/><property name="HintStyle" type="string" value="hintslight"/><property name="RGBA" type="string" value="rgb"/></property>'
+    )
+  ],
+  [
+    `${XFCONF_DIR}/xfwm4.xml`,
+    xfconf(
+      'xfwm4',
+      '<property name="general" type="empty"><property name="theme" type="string" value="Arc-Dark"/><property name="title_font" type="string" value="Noto Sans Bold 10"/><property name="use_compositing" type="bool" value="false"/></property>'
+    )
+  ],
+  ['/etc/xdg/xfce4/helpers.rc', 'WebBrowser=firefox\nFileManager=Thunar\nTerminalEmulator=xfce4-terminal\n'],
+  // No welcome pages, no telemetry, an empty start page.
+  ['/usr/lib/firefox-esr/distribution/policies.json', FIREFOX_POLICIES]
+]
+
+const LOOK_SCRIPT = [
+  'sudo mkdir -p /usr/share/backgrounds /usr/lib/firefox-esr/distribution ' + XFCONF_DIR,
+  ...LOOK_FILES.map(([path, text], i) => `sudo tee ${path} >/dev/null <<'SBXM_EOF_${i}'\n${text}\nSBXM_EOF_${i}`),
+  // The dock's browser button shows Firefox itself, not the generic "web browser" entry.
+  'sudo sed -i s/xfce4-web-browser.desktop/firefox-esr.desktop/ /etc/xdg/xfce4/panel/default.xml'
+].join('\n')
+
 const INSTALL_SCRIPT = [
   'set -e',
   'sudo apt-get update -q',
   `sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends ${PACKAGES.join(' ')}`,
   'sudo apt-get clean',
-  'sudo rm -rf /var/lib/apt/lists/*'
+  'sudo rm -rf /var/lib/apt/lists/*',
+  LOOK_SCRIPT
 ].join('\n')
 
 /** noVNC's page with everything in the fragment, so the password never travels in a request. */
 export function desktopUrl(port: number, password: string): string {
   if (!Number.isInteger(port) || port <= 0 || port >= 65536) throw new Error('port')
   if (!/^[A-Za-z0-9]{8}$/.test(password)) throw new Error('password')
-  return `http://127.0.0.1:${port}/vnc.html#autoconnect=1&resize=remote&reconnect=1&password=${password}`
+  return `http://127.0.0.1:${port}/vnc.html#autoconnect=1&resize=scale&reconnect=1&password=${password}`
 }
 
 /** VNC passwords count only their first 8 characters. */

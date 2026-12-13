@@ -1,12 +1,12 @@
 import { checkState } from '@shared/setup'
 import type { PolicyMode, SetupCheck } from '@shared/types'
-import { BookOpen, CircleCheck, CircleX, Compass, Download, LogIn, RefreshCw, ShieldCheck, TriangleAlert } from 'lucide-react'
+import { BookOpen, ChevronRight, CircleX, Compass, Download, LogIn, RefreshCw, ShieldCheck, TriangleAlert } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { Rich, useI18n } from '../i18n'
 import { useStore } from '../store'
 import { api } from '../util'
 import { LinuxInstallHelp } from './LinuxHelp'
-import { Button, Card, cx, Fold, inputCls, Spinner } from './ui'
+import { Button, Card, cx, inputCls, Spinner } from './ui'
 
 export const SBX_DOCS = 'https://docs.docker.com/ai/sandboxes/'
 export const SBX_RELEASES = 'https://github.com/docker/sbx-releases/releases/latest'
@@ -109,29 +109,27 @@ export function usePolicyInit() {
   const { act, checkSetup } = useStore()
   const { t } = useI18n()
   const [busy, setBusy] = useState(false)
-  const run = async (mode: PolicyMode) => {
+  const run = async (mode: PolicyMode): Promise<boolean> => {
     setBusy(true)
-    await act('policy-init', t('setup.policyLabel', { mode }), () => api.policyInit(mode), t('setup.policyDone', { mode }))
+    const r = await act('policy-init', t('setup.policyLabel', { mode }), () => api.policyInit(mode), t('setup.policyDone', { mode }))
     setBusy(false)
     void checkSetup()
+    return r.ok
   }
   return { busy, run }
 }
 
+/** One open item of the checklist. Finished items are not listed at all. */
 function Step({ done, title, children, action }: { done: boolean; title: string; children?: ReactNode; action?: ReactNode }) {
+  if (done) return null
   return (
     <div className="flex items-start gap-3 border-t border-line px-4 py-3 first:border-t-0">
-      {done ? <CircleCheck className="mt-0.5 size-4 shrink-0 text-ok" /> : <CircleX className="mt-0.5 size-4 shrink-0 text-bad" />}
+      <CircleX className="mt-0.5 size-4 shrink-0 text-bad" />
       <div className="min-w-0 flex-1">
-        {!done && children ? (
-          <Fold title={title} className="text-[13.5px]">
-            <div className="text-[12.5px] font-normal text-muted">{children}</div>
-          </Fold>
-        ) : (
-          <div className={cx('text-[13.5px] font-medium', done && 'text-muted')}>{title}</div>
-        )}
+        <div className="text-[13.5px] font-medium">{title}</div>
+        {children && <div className="mt-1 text-[12.5px] text-muted">{children}</div>}
       </div>
-      {!done && action && <div className="flex shrink-0 items-center gap-2">{action}</div>}
+      {action && <div className="flex shrink-0 items-center gap-2">{action}</div>}
     </div>
   )
 }
@@ -145,6 +143,7 @@ export function SetupPanel() {
   const { t } = useI18n()
   const st = useSetupStatus()
   const [mode, setMode] = useState<PolicyMode>('balanced')
+  const [open, setOpen] = useState(() => localStorage.getItem('setupOpen') !== 'off')
   const policyInit = usePolicyInit()
   if (!st.known) return null
   const allGood = st.sbxFound && st.authOk && st.policyOk && st.others.length === 0 && !st.error
@@ -153,8 +152,19 @@ export function SetupPanel() {
   return (
     <Card className="mb-4 overflow-hidden anim-fade">
       <div className="flex items-center gap-2 border-b border-line bg-surface-2/60 px-4 py-2.5">
-        <TriangleAlert className="size-4 text-warn" />
-        <div className="flex-1 text-[14px] font-semibold">{t('setup.title')}</div>
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => {
+            localStorage.setItem('setupOpen', open ? 'off' : 'on')
+            setOpen(!open)
+          }}
+          className="flex min-w-0 flex-1 items-center gap-2 rounded text-left hover:text-accent"
+        >
+          <ChevronRight className={`size-4 shrink-0 text-muted transition-transform ${open ? 'rotate-90' : ''}`} />
+          <TriangleAlert className="size-4 shrink-0 text-warn" />
+          <span className="text-[14px] font-semibold">{t('setup.title')}</span>
+        </button>
         {setupChecking && <Spinner />}
         <Button size="sm" variant="subtle" icon={<Compass className="size-3.5" />} onClick={() => openGuide(1)}>
           {t('setup.openGuide')}
@@ -162,64 +172,68 @@ export function SetupPanel() {
         <RecheckButton />
       </div>
 
-      <Step done={st.sbxFound} title={st.sbxFound ? t('setup.sbxOk') : t('setup.sbxMissing')} action={<InstallActions />}>
-        {api.platform === 'linux' ? <LinuxInstallHelp /> : <Rich text={st.installer ? t('setup.installHint') : t('setup.noWinget')} />}
-      </Step>
-
-      {st.sbxFound && (
-        <>
-          <Step
-            done={st.authOk}
-            title={st.authOk ? t('setup.authOk') : st.authUnverified ? t('setup.authUnknown') : t('setup.authMissing')}
-            action={<LoginAction />}
-          >
-            {st.authUnverified ? <Rich text={t('setup.unverified')} /> : <Rich text={t('setup.loginHint')} />}
-            {st.authHint ? <div className="mt-1">{st.authHint}</div> : null}
+      {open && (
+        <div>
+          <Step done={st.sbxFound} title={st.sbxFound ? t('setup.sbxOk') : t('setup.sbxMissing')} action={<InstallActions />}>
+            {api.platform === 'linux' ? <LinuxInstallHelp /> : <Rich text={st.installer ? t('setup.installHint') : t('setup.noWinget')} />}
           </Step>
 
-          <Step
-            done={st.policyOk}
-            title={st.policyOk ? t('setup.policyOk', { mode: st.policyMode }) : st.policyUnverified ? t('setup.policyUnknown') : t('setup.policyMissing')}
-            action={
-              st.policyUnverified ? null : (
-                <>
-                  <select
-                    className={`${inputCls} w-48`}
-                    value={mode}
-                    aria-label={t('wiz.policy.title')}
-                    onChange={(e) => setMode(e.target.value as PolicyMode)}
-                  >
-                    <option value="balanced">{t('setup.policyRecommended')}</option>
-                    <option value="allow-all">allow-all</option>
-                    <option value="deny-all">deny-all</option>
-                  </select>
-                  <Button
-                    size="sm"
-                    variant="primary"
-                    busy={policyInit.busy}
-                    icon={<ShieldCheck className="size-3.5" />}
-                    onClick={() => void policyInit.run(mode)}
-                  >
-                    {t('setup.policySet')}
-                  </Button>
-                </>
-              )
-            }
-          >
-            {st.policyUnverified ? <Rich text={t('setup.unverified')} /> : <Rich text={t('setup.policyHint')} />}
-          </Step>
+          {st.sbxFound && (
+            <>
+              <Step
+                done={st.authOk}
+                title={st.authOk ? t('setup.authOk') : st.authUnverified ? t('setup.authUnknown') : t('setup.authMissing')}
+                action={<LoginAction />}
+              >
+                {st.authUnverified ? <Rich text={t('setup.unverified')} /> : <Rich text={t('setup.loginHint')} />}
+                {st.authHint ? <div className="mt-1">{st.authHint}</div> : null}
+              </Step>
 
-          {st.others.map((c) => (
-            <Step key={c.id} done={false} title={`${c.name}: ${c.message}`}>
-              {c.hint || c.detail}
-            </Step>
-          ))}
-          {st.error && (
-            <Step done={false} title={t('setup.diagFailed')}>
-              {st.error}
-            </Step>
+              <Step
+                done={st.policyOk}
+                title={st.policyOk ? t('setup.policyOk', { mode: st.policyMode }) : st.policyUnverified ? t('setup.policyUnknown') : t('setup.policyMissing')}
+                action={
+                  st.policyUnverified ? null : (
+                    <>
+                      <select
+                        className={`${inputCls} w-48`}
+                        value={mode}
+                        aria-label={t('wiz.policy.title')}
+                        onChange={(e) => setMode(e.target.value as PolicyMode)}
+                      >
+                        <option value="balanced">{t('setup.policyRecommended')}</option>
+                        <option value="allow-all">allow-all</option>
+                        <option value="deny-all">deny-all</option>
+                      </select>
+                      <Button
+                        size="sm"
+                        variant="primary"
+                        busy={policyInit.busy}
+                        icon={<ShieldCheck className="size-3.5" />}
+                        onClick={() => void policyInit.run(mode)}
+                      >
+                        {t('setup.policySet')}
+                      </Button>
+                    </>
+                  )
+                }
+              >
+                {st.policyUnverified ? <Rich text={t('setup.unverified')} /> : <Rich text={t('setup.policyHint')} />}
+              </Step>
+
+              {st.others.map((c) => (
+                <Step key={c.id} done={false} title={`${c.name}: ${c.message}`}>
+                  {c.hint || c.detail}
+                </Step>
+              ))}
+              {st.error && (
+                <Step done={false} title={t('setup.diagFailed')}>
+                  {st.error}
+                </Step>
+              )}
+            </>
           )}
-        </>
+        </div>
       )}
     </Card>
   )
