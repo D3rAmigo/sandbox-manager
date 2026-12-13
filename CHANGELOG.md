@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-13
+
+### Fixed
+- "Install update" failed with "Cannot set properties of undefined (setting 'autoDownload')" in
+  1.4.0 and 1.5.0. Those versions have to be updated once by hand from the release page.
+- Windows: the sbx update check reported "Not installed with winget" whenever winget failed for
+  another reason. Now only winget's "no package found" means that; other failures show the error.
+
 ## [1.5.0] - 2026-12-13
 
 ### Added
@@ -114,7 +122,8 @@ this update.
 - First version: overview, terminals, lifecycle, recreate, network rules, ports, approvals, policy
   log, activity log, setup checklist and installer step for Docker Sandboxes.
 
-[Unreleased]: https://github.com/D3rAmigo/sandbox-manager/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/D3rAmigo/sandbox-manager/compare/v1.5.1...HEAD
+[1.5.1]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v1.5.1
 [1.5.0]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v1.5.0
 [1.4.0]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v1.4.0
 [1.3.0]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v1.3.0

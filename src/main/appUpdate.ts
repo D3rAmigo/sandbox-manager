@@ -80,6 +80,18 @@ export function selfUpdateKind(testHooks: boolean, env: NodeJS.ProcessEnv = proc
 let installing = false
 
 /**
+ * electron-updater is CommonJS and defines autoUpdater as a getter, which a dynamic import does not
+ * turn into a named export: it is only on the default export (module.exports). Without this the
+ * install failed with "Cannot set properties of undefined (setting 'autoDownload')".
+ */
+export function updaterExports<T extends object>(mod: T | { default: T }): T {
+  if (Object.getOwnPropertyDescriptor(mod, 'autoUpdater')) return mod as T
+  const def = (mod as { default?: T }).default
+  if (def && Object.getOwnPropertyDescriptor(def, 'autoUpdater')) return def
+  throw new Error('electron-updater: autoUpdater not found')
+}
+
+/**
  * Downloads the latest release for this system with electron-updater, which checks it against the
  * SHA-512 in the release's latest.yml (and the publisher's signature once the app is signed), then
  * quits and installs it: silently on Windows (the installer keeps the install folder) and with a
@@ -103,7 +115,7 @@ export async function installAppUpdate(
       }
       return { ok: false, error: mt('update.testMode') }
     }
-    const { autoUpdater } = await import('electron-updater')
+    const { autoUpdater } = updaterExports(await import('electron-updater'))
     autoUpdater.autoDownload = false
     autoUpdater.autoInstallOnAppQuit = false
     autoUpdater.allowPrerelease = false

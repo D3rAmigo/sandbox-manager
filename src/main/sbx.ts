@@ -612,14 +612,15 @@ export class SbxService {
     const opts = { background: true, timeoutMs: 90_000 }
     const installed = await this.exec(winget, ['list', ...flags], opts)
     if (!hasPackageLine(installed.stdout)) {
-      return installed.ok || installed.code !== null
-        ? { state: 'unmanaged', current, checkedAt }
-        : { state: 'unknown', current, checkedAt, error: errText(installed) }
+      // Only "no package found" means sbx came from elsewhere; any other failure of winget
+      // (sources busy or broken, timeout) says nothing about how sbx was installed.
+      return wingetNotFound(installed) ? { state: 'unmanaged', current, checkedAt } : { state: 'unknown', current, checkedAt, error: errText(installed) }
     }
     const up = await this.exec(winget, ['list', ...flags, '--upgrade-available'], opts)
     const latest = parseUpgrade(up.stdout)
     if (latest) return { state: 'available', current, latest, checkedAt, managed: true }
-    if (up.ok) return { state: 'current', current, checkedAt, managed: true }
+    // Up to date: winget finds no package with an upgrade and says so with its not-found code.
+    if (wingetNotFound(up)) return { state: 'current', current, checkedAt, managed: true }
     return { state: 'unknown', current, checkedAt, error: errText(up) }
   }
 
@@ -685,6 +686,14 @@ interface ExecOptions {
   timeoutMs?: number
   input?: string
   quiet?: boolean
+}
+
+/** winget's exit code APPINSTALLER_CLI_ERROR_NO_APPLICATIONS_FOUND (0x8A150014), signed or not. */
+const WINGET_NO_APPLICATIONS_FOUND = 0x8a150014
+
+export function wingetNotFound(r: { ok: boolean; code: number | null }): boolean {
+  if (r.ok) return true
+  return r.code !== null && r.code >>> 0 === WINGET_NO_APPLICATIONS_FOUND
 }
 
 const hasPackageLine = (out: string): boolean => /(^|\s)Docker\.sbx(\s|$)/im.test(out)

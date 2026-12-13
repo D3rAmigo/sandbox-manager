@@ -4,7 +4,7 @@ import { externalUrlAllowed, portExposed, workspaceRisk } from '../src/shared/se
 
 vi.mock('@lydell/node-pty', () => ({ spawn: vi.fn() }))
 vi.mock('electron', () => ({ app: { isPackaged: true, commandLine: { hasSwitch: () => false } } }))
-const { parseUpgrade, resolveSbxPath, allowTestHooks } = await import('../src/main/sbx')
+const { parseUpgrade, resolveSbxPath, allowTestHooks, wingetNotFound } = await import('../src/main/sbx')
 
 const HOME = 'C:\\Users\\alex'
 
@@ -60,6 +60,14 @@ Docker Sandboxes Docker.sbx 0.56.0  0.57.1    winget
   it('finds nothing when the package is up to date', () => {
     expect(parseUpgrade('Es wurde kein installiertes Paket gefunden, das den Eingabekriterien entspricht.')).toBeNull()
     expect(parseUpgrade('Docker Sandboxes Docker.sbx 0.56.0 winget')).toBeNull()
+  })
+  it('tells the winget code for "no package found" apart from other failures', () => {
+    expect(wingetNotFound({ ok: false, code: 2316632084 })).toBe(true) // 0x8A150014 as Node reports it
+    expect(wingetNotFound({ ok: false, code: -1978335212 })).toBe(true) // the same code, signed
+    expect(wingetNotFound({ ok: true, code: 0 })).toBe(true)
+    expect(wingetNotFound({ ok: false, code: 1 })).toBe(false)
+    expect(wingetNotFound({ ok: false, code: 0x8a15000f })).toBe(false) // source data missing
+    expect(wingetNotFound({ ok: false, code: null })).toBe(false) // timeout or not started
   })
 })
 
