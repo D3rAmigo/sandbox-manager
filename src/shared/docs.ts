@@ -57,6 +57,9 @@ export function docsSectionFor(page: string, tab?: string): DocsSection {
 }
 
 /** URL of the guide in the given language, optionally at a section. */
+/** The public project page, for release notes and bug reports. */
+export const REPO_URL = 'https://github.com/D3rAmigo/sandbox-manager'
+
 export function docsUrl(lang: string, section?: DocsSection): string {
   const page = lang === 'de' ? DOCS_PAGES.de : DOCS_PAGES.en
   return `${SITE_URL}${page}${section ? `#${section}` : ''}`

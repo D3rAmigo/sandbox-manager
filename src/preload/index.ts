@@ -19,8 +19,13 @@ const api: SbxmApi = {
   create: (o) => inv('sbx:create', o),
   recreatePlan: (n) => inv('sbx:recreatePlan', n),
   recreate: (n, p) => inv('sbx:recreate', n, p),
+  createFromPlan: (p) => inv('sbx:createFromPlan', p),
+  exportPlan: (n) => inv('plan:export', n),
+  importPlan: () => inv('plan:import'),
   diagnose: () => inv('sbx:diagnose'),
   daemonStart: () => inv('sbx:daemonStart'),
+  daemonRestart: () => inv('sbx:daemonRestart'),
+  logout: () => inv('sbx:logout'),
   repairSocket: () => inv('sbx:repairSocket'),
   desktopReady: () => inv('desktop:ready'),
   desktopBuild: () => inv('desktop:build'),
@@ -57,6 +62,9 @@ const api: SbxmApi = {
   clearActivity: () => inv('activity:clear'),
   onActivity: (cb) => listen<[ActivityEntry]>('activity:entry', cb),
   setTheme: (t) => ipcRenderer.send('theme:set', t),
+  applyLook: (look, theme) => inv('look:apply', look, theme),
+  accentColor: () => inv('app:accent'),
+  onAccentChanged: (cb) => listen<[string]>('accent:changed', cb),
 
   pickFolder: () => inv('dialog:pickFolder'),
 

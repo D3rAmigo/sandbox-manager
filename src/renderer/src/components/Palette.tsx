@@ -26,7 +26,7 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { useI18n } from '../i18n'
 import { useStore } from '../store'
 import { api } from '../util'
-import { useDialogs } from './dialogs'
+import { useDialogs, useStopSandbox } from './dialogs'
 import { cx } from './ui'
 
 interface Command {
@@ -63,6 +63,7 @@ function rank(list: Command[], q: string): Command[] {
 
 export function Palette() {
   const { paletteOpen, setPaletteOpen, sandboxes, go, openTerminal, act, terms, setActiveTerm, openGuide } = useStore()
+  const stopSandbox = useStopSandbox()
   const dialogs = useDialogs()
   const { t, lang } = useI18n()
   const [q, setQ] = useState('')
@@ -159,7 +160,7 @@ export function Palette() {
               title: t('palette.stop', { name: sb.name }),
               hint,
               icon: <Square className="size-4" />,
-              run: () => void act(`sb:${sb.name}`, t('sb.stopping', { name: sb.name }), () => api.stop(sb.name), t('sb.stopped', { name: sb.name }))
+              run: () => stopSandbox(sb.name)
             }
           : {
               id: `start:${sb.name}`,
@@ -171,7 +172,7 @@ export function Palette() {
       )
     }
     return list
-  }, [t, lang, dialogs, go, openGuide, terms, setActiveTerm, sandboxes, openTerminal, act])
+  }, [t, lang, dialogs, go, openGuide, terms, setActiveTerm, sandboxes, openTerminal, act, stopSandbox])
 
   // Without a query: pages, sandboxes and open terminals; with one: everything that matches.
   const shown = useMemo(() => {

@@ -30,8 +30,8 @@ export function McpPage() {
   const urlOk = validUrl(url.trim())
 
   return (
-    <div className="h-full overflow-auto">
-      <div className="mx-auto max-w-5xl space-y-6 px-6 py-5">
+    <div className="h-full overflow-auto [scrollbar-gutter:stable]">
+      <div className="page-x space-y-6 py-5">
         <div>
           <h1 className="text-[22px] font-semibold">{t('mcp.title')}</h1>
           <div className="text-[12.5px] text-muted">{t('mcp.subtitle')}</div>

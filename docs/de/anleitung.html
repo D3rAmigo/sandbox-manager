@@ -78,7 +78,7 @@
             <tr><td>Ubuntu 24.04+ (x64, arm64)</td><td><code>SandboxManager-&lt;Version&gt;-linux-&lt;arch&gt;.deb</code></td><td><code>sudo apt install ./SandboxManager-….deb</code></td></tr>
           </tbody>
         </table>
-        <div class="warn"><p><strong>Warnung beim ersten Start:</strong> Die App ist noch nicht signiert. Windows zeigt deshalb „Der Computer wurde durch Windows geschützt“: Klicke auf <strong>Weitere Informationen</strong> und dann <strong>Trotzdem ausführen</strong>. Auf dem Mac erlaubst du die App einmal unter <strong>Systemeinstellungen → Datenschutz &amp; Sicherheit</strong>.</p></div>
+        <div class="warn"><p><strong>Warnung beim ersten Start:</strong> Die App ist noch nicht signiert. Windows zeigt deshalb „Der Computer wurde durch Windows geschützt“: Klicke auf <strong>Weitere Informationen</strong> und dann <strong>Trotzdem ausführen</strong>. Die Mac-App ist ad hoc signiert, aber nicht von Apple beglaubigt; erlaube sie deshalb einmal unter <strong>Systemeinstellungen → Datenschutz &amp; Sicherheit</strong>.</p></div>
         <p>Jedes Release enthält die SHA-256-Prüfsummen aller Dateien in <code>SHA256SUMS.txt</code>.</p>
       </section>
 
@@ -140,10 +140,13 @@ sudo apt install docker-sbx</code></pre>
           <li><strong>Agent</strong> und <strong>Shell</strong> öffnen einen <a href="#terminals">Terminal-Tab</a>. Eine gestoppte Sandbox wird dabei gestartet. Bei einer Desktop-Sandbox heißt der Hauptknopf <strong>Desktop</strong>.</li>
           <li><strong>Starten</strong> und <strong>Stoppen</strong>: Eine gestoppte Sandbox belegt keinen Arbeitsspeicher und behält ihren Inhalt.</li>
           <li>Das Menü <strong>…</strong> enthält außerdem: Agent fortsetzen, Agent mit Optionen starten, Shell als root, eigener Befehl, Details, Netzwerk &amp; Ports, Neu erstellen und Löschen.</li>
-          <li>Ein Klick auf den Namen öffnet die <strong>Detailseite</strong> mit den Reitern Details, Dateien, Änderungen, Netzwerk &amp; Ports und <code>sbx inspect</code>.</li>
+          <li>Ein Klick auf den Namen öffnet die <strong>Detailseite</strong> mit den Reitern Details, Dateien, Änderungen, Netzwerk &amp; Ports und <code>sbx inspect</code>. Der Reiter Details ordnet die Werte in Gruppen und kopiert IDs und Pfade mit einem Klick; Werte, die sbx nicht meldet, erscheinen als „–“.</li>
+          <li><strong>Auswählen</strong> oben markiert mehrere Sandboxes, die du gemeinsam startest oder stoppst. Geschützte werden dabei nie gestoppt.</li>
+          <li><strong>Einstellungen exportieren</strong> (im Menü …) speichert die Einstellungen einer Sandbox als Datei; <strong>Aus Datei</strong> oben legt aus so einer Datei eine neue Sandbox an. Zugänge und der Inhalt der Sandbox gehören nicht dazu.</li>
+          <li><strong>Schützen</strong> (im Menü …) markiert eine Sandbox als wichtig: Löschen und Neu erstellen sind gesperrt, Stoppen fragt vorher nach, bis du die Markierung entfernst. Die Markierung gilt nur in dieser App und ändert nichts an sbx.</li>
         </ul>
         <h3>Neu erstellen und löschen</h3>
-        <p><strong>Löschen</strong> entfernt die Sandbox mit allem, was in ihr liegt, samt ihrer eigenen Netzwerkregeln und Zugänge. <strong>Neu erstellen</strong> löscht sie und legt sie mit denselben Einstellungen frisch an; die App zeigt vorher, was übernommen wird und was nicht. Bei beiden tippst du zur Bestätigung den Namen ein. Dateien in den eingebundenen Ordnern auf deinem Computer bleiben immer erhalten.</p>
+        <p><strong>Löschen</strong> entfernt die Sandbox mit allem, was in ihr liegt, samt ihrer eigenen Netzwerkregeln und Zugänge. <strong>Neu erstellen</strong> löscht sie und legt sie mit denselben Einstellungen frisch an (vorher sichert die App die Einstellungen als Datei im Datenordner der App, damit ein fehlgeschlagenes Anlegen nichts kostet); die App zeigt vorher, was übernommen wird und was nicht. Bei beiden tippst du zur Bestätigung den Namen ein. Dateien in den eingebundenen Ordnern auf deinem Computer bleiben immer erhalten.</p>
       </section>
 
       <section id="terminals">
@@ -158,7 +161,8 @@ sudo apt install docker-sbx</code></pre>
           <li><strong>Shell</strong> und <strong>Shell als root</strong> öffnen eine bash, <strong>Eigener Befehl</strong> führt einen einzelnen Befehl aus.</li>
           <li><strong>Einen Tab zu schließen stoppt die Sandbox nicht.</strong></li>
           <li>Kopieren und Einfügen mit <kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>C</kbd> und <kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>V</kbd>. Links öffnen sich im Browser.</li>
-          <li><kbd>Strg</kbd>+Klick auf einen Tab zeigt ihn neben dem aktuellen an, ein Mittelklick schließt ihn. Mit dem Suchfeld der Terminal-Seite durchsuchst du die Ausgabe.</li>
+          <li><kbd>Strg</kbd>+Klick auf einen Tab zeigt ihn neben dem aktuellen an, ein Mittelklick schließt ihn. Mit einem Doppelklick benennst du einen Tab um, durch Ziehen sortierst du ihn um, und mit dem Knopf oben rechts duplizierst du ihn. <kbd>Strg</kbd>+<kbd>F</kbd> durchsucht die Ausgabe.</li>
+          <li>Die Schriftgröße änderst du mit + und −, mit <kbd>Strg</kbd>+<kbd>+</kbd> / <kbd>−</kbd> oder <kbd>Strg</kbd>+Mausrad. Ein runder Knopf springt ans Ende zurück, wenn du nach oben gescrollt hast. In den Einstellungen kann das Terminal dunkel, hell oder wie die App sein.</li>
           <li>Nach einem Neustart der App bietet die Terminal-Seite an, die zuletzt offenen Tabs wieder zu öffnen.</li>
         </ul>
       </section>
@@ -201,7 +205,8 @@ sudo apt install docker-sbx</code></pre>
           <li><strong>Offene Approvals</strong>: Fragt eine Sandbox ein unbekanntes Ziel an, erlaubst oder verwirfst du es hier. Die App kann dich dazu auch benachrichtigen.</li>
           <li><strong>VM-Regeln</strong> gelten nur für eine Sandbox. Du bearbeitest sie auf deren Detailseite im Reiter <strong>Netzwerk &amp; Ports</strong>.</li>
           <li><strong>Globale Regeln</strong> gelten für alle Sandboxes. Änderungen daran bestätigst du zusätzlich mit dem Wort <code>global</code>.</li>
-          <li>Das <strong>Policy-Log</strong> zeigt, welche Ziele erlaubt und welche blockiert wurden.</li>
+          <li>Das <strong>Policy-Log</strong> zeigt, welche Ziele erlaubt und welche blockiert wurden. <strong>Erlauben</strong> an einer blockierten Zeile legt die Regel nur für diese Sandbox an.</li>
+          <li><strong>Regeln kopieren</strong> auf der Detailseite einer Sandbox übernimmt ihre eigenen Regeln in eine andere Sandbox.</li>
         </ul>
         <h3>Ports</h3>
         <p>Läuft in der Sandbox zum Beispiel ein Webserver, gibst du seinen Port im Reiter <strong>Netzwerk &amp; Ports</strong> frei und öffnest ihn im Browser. Das Format ist <code>[[HOST_IP:]HOST_PORT:]SANDBOX_PORT</code>, etwa <code>3000:3000</code>. Ohne IP-Adresse ist der Port nur auf diesem Computer erreichbar; mit <code>0.0.0.0</code> davor im ganzen Netzwerk, und davor warnt die App.</p>
@@ -237,6 +242,7 @@ sudo apt install docker-sbx</code></pre>
           <img src="../images/de/storage.png" width="1400" height="886" alt="Seite Speicher mit Platzbedarf, gestoppten Sandboxes und Volumes" loading="lazy">
         </figure>
         <ul>
+          <li><strong>Belegung</strong> zeigt Balken für Sandboxes, Images, Volumes und Cache, dazu den Anteil, der sich freigeben lässt, und die Größe jeder Sandbox. Die Rohausgabe von <code>sbx df</code> ist einen Klick entfernt.</li>
           <li><strong>Aufräumen</strong>: Gestoppte Sandboxes belegen weiter Platz. Wähle aus, welche weg können, und bestätige mit der Anzahl.</li>
           <li><strong>Volumes</strong> speichern Daten über Sandboxes hinweg, etwa Paket-Caches. Du kannst sie einzeln löschen.</li>
         </ul>
@@ -244,7 +250,7 @@ sudo apt install docker-sbx</code></pre>
 
       <section id="activity">
         <h2>Aktivität</h2>
-        <p>Unter <strong>Aktivität</strong> steht jeder <code>sbx</code>-Befehl, den die App ausgeführt hat, mit Ausgabe, Dauer und Exit-Code. So siehst du, was hinter jedem Klick steckt, und kannst Befehle im eigenen Terminal nachmachen. Die automatischen Abfragen sind ausgeblendet; ein Häkchen zeigt sie an. Ausgaben mit Angaben zu Zugängen blendet die App aus.</p>
+        <p>Unter <strong>Aktivität</strong> steht jeder <code>sbx</code>-Befehl, den die App ausgeführt hat, mit Ausgabe, Dauer und Exit-Code. So siehst du, was hinter jedem Klick steckt, und kannst Befehle im eigenen Terminal nachmachen. Die automatischen Abfragen sind ausgeblendet; ein Häkchen zeigt sie an. Ausgaben mit Angaben zu Zugängen blendet die App aus. Du kannst Befehle und ihre Ausgabe durchsuchen, nur Fehler zeigen (sie sind rot markiert) und einen Befehl oder die ganze Liste kopieren.</p>
       </section>
 
       <section id="search">
@@ -256,7 +262,11 @@ sudo apt install docker-sbx</code></pre>
             <tr><td><kbd>Strg</kbd>+<kbd>K</kbd> (Mac: <kbd>⌘</kbd>+<kbd>K</kbd>)</td><td>Suche öffnen</td></tr>
             <tr><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd> <kbd>Esc</kbd></td><td>In den Treffern wählen, ausführen, schließen</td></tr>
             <tr><td><kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>C</kbd> / <kbd>V</kbd></td><td>Im Terminal kopieren / einfügen</td></tr>
+            <tr><td><kbd>Strg</kbd>+<kbd>F</kbd></td><td>Ausgabe im Terminal durchsuchen</td></tr>
+            <tr><td><kbd>Strg</kbd>+<kbd>+</kbd> / <kbd>−</kbd> / <kbd>0</kbd></td><td>Terminal-Schrift größer / kleiner / zurücksetzen</td></tr>
             <tr><td><kbd>Strg</kbd>+Klick auf einen Tab</td><td>Terminal daneben anzeigen</td></tr>
+            <tr><td>Doppelklick auf einen Tab, <kbd>F2</kbd></td><td>Terminal umbenennen</td></tr>
+            <tr><td>Tab ziehen, <kbd>Alt</kbd>+<kbd>←</kbd> / <kbd>→</kbd></td><td>Tabs umsortieren</td></tr>
             <tr><td>Mittelklick auf einen Tab</td><td>Terminal schließen</td></tr>
           </tbody>
         </table>
@@ -265,8 +275,10 @@ sudo apt install docker-sbx</code></pre>
       <section id="settings">
         <h2>Einstellungen</h2>
         <ul>
-          <li><strong>Sprache</strong> (Deutsch, Englisch oder wie das System) und <strong>Design</strong> (dunkel oder hell).</li>
-          <li><strong>Benachrichtigungen</strong>, wenn eine Sandbox eine Netzwerk-Freigabe braucht oder ein Agent fertig ist oder auf dich wartet, solange das Fenster im Hintergrund ist. Die Zahl am Taskleisten-Symbol zeigt, wie viel auf dich wartet.</li>
+          <li><strong>Sprache</strong> (Deutsch, Englisch oder wie das System) und <strong>Design</strong> (wie das System, dunkel oder hell), das <strong>Aktualisierungs</strong>-Intervall der Sandbox-Liste und die <strong>Terminal</strong>-Farben.</li>
+          <li><strong>Optik</strong>: <em>Standard</em> ist die eigene Optik der App. <em>Modern</em> nutzt das Mica-Material hinter dem Fenster (ab Windows 11 22H2), die Akzentfarbe, die du in Windows gewählt hast, Schalter statt Kästchen, eine breite Navigation und die Windows-Schriftgrößen. Die Navigation lässt sich mit dem Knopf an ihrem unteren Ende auf Symbole einklappen; in der modernen Optik klappt sie bei schmalem Fenster von selbst ein.</li>
+          <li><strong>Benachrichtigungen</strong>, wenn eine Sandbox eine Netzwerk-Freigabe braucht oder eine Sandbox stoppt, die du nicht gestoppt hast, ein Agent fertig ist oder auf dich wartet, solange das Fenster im Hintergrund ist. Wenn du <strong>Taskleistensymbol</strong> einschaltest, zeigt eine Zahl am Symbol, wie viel auf dich wartet; standardmäßig ist das aus.</li>
+          <li><strong>Einstellungen zurücksetzen</strong> stellt alles auf eine frische Installation zurück. Sandboxes und Schutz-Markierungen bleiben.</li>
           <li><strong>App-Updates</strong>: zweimal am Tag bei GitHub nach einer neuen Version sehen.</li>
           <li><strong>sbx automatisch reparieren</strong> (Windows), siehe <a href="#troubleshooting">Wenn etwas nicht klappt</a>.</li>
           <li><strong>Einrichtungsassistent</strong> erneut starten, Version, Lizenzen.</li>
@@ -281,6 +293,8 @@ sudo apt install docker-sbx</code></pre>
           <img src="../images/de/status.png" width="1400" height="886" alt="Statusmenü mit Docker-Konto, Docker Sandboxes, Updates und Sandbox Manager" loading="lazy">
         </figure>
         <ul>
+          <li><strong>Docker-Konto</strong>: <strong>Abmelden</strong> stoppt alle laufenden Sandboxes (der Dialog nennt sie) und meldet dich bei Docker ab. Ihr Inhalt bleibt; zum Weiterarbeiten meldest du dich wieder an.</li>
+          <li><strong>Docker Sandboxes</strong>: <strong>Diagnose</strong> zeigt den Bericht von <code>sbx diagnose</code>, <strong>Daemon neu starten</strong> startet den Hintergrunddienst von sbx neu.</li>
           <li><strong>Docker Sandboxes</strong> aktualisierst du mit <strong>Aktualisieren</strong>: auf Windows mit winget, auf dem Mac mit Homebrew, unter Ubuntu mit apt. Sichere vorher die Arbeit in laufenden Sandboxes.</li>
           <li><strong>Sandbox Manager</strong>: Unter Windows (Installer) und Ubuntu installiert <strong>Update installieren</strong> die neue Version und startet die App neu. Offene Terminal-Tabs werden geschlossen, Sandboxes laufen weiter. Auf dem Mac und mit der portablen Windows-Version lädst du die neue Version selbst von der Download-Seite.</li>
         </ul>

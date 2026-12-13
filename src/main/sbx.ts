@@ -29,6 +29,7 @@ import type {
 import { isNewer } from '@shared/version'
 import { DESKTOP_TEMPLATE, freePort } from './desktop'
 import { mt } from './i18n'
+import { savePlanBackup } from './planBackup'
 import { repairSocket, sandboxdDir, stuckSocket } from './sockrepair'
 import * as v from './validate'
 
@@ -156,6 +157,8 @@ export class SbxService {
     if (!existsSync(this.path)) this.path = resolveSbxPath()
     return this.path
   }
+  /** Where the settings of a sandbox are saved before it is re-created (set by the main process; unset in tests). */
+  planBackupDir?: string
   private entries: ActivityEntry[] = []
   private nextId = 1
   private listeners = new Set<Listener>()
@@ -341,8 +344,7 @@ export class SbxService {
       return { ok: false, secrets: [], error: mt('sbx.notJson') }
     }
     if (!res.ok) return { ok: false, secrets: [], error: errText(res) }
-    const r = { data }
-    const secrets: SecretEntry[] = (r.data?.secrets ?? [])
+    const secrets: SecretEntry[] = (data?.secrets ?? [])
       .filter((s) => s.type === 'service' && typeof s.name === 'string')
       .map((s) => {
         const scope = String(s.scope ?? 'global')
@@ -503,6 +505,15 @@ export class SbxService {
     return this.run(['daemon', 'start', '--detach'], { timeoutMs: 120000 })
   }
 
+  daemonRestart(): Promise<CmdResult> {
+    return this.run(['daemon', 'restart'], { timeoutMs: 120000 })
+  }
+
+  /** Signs out of Docker. sbx stops all running local sandboxes first. */
+  logout(): Promise<CmdResult> {
+    return this.run(['logout', '--yes'], { timeoutMs: 120000 })
+  }
+
   /** Collects what `inspect`, `ls`, `port ls` and `policy ls` say about a sandbox. */
   async recreatePlan(name: string): Promise<{ ok: boolean; plan?: RecreatePlan; error?: string }> {
     v.sandboxName(name)
@@ -579,32 +590,70 @@ export class SbxService {
     }
   }
 
-  async recreate(name: string, plan: RecreatePlan): Promise<CmdResult> {
-    v.sandboxName(name)
-    if (plan.create.name !== name) throw new v.ValidationError(mt('v.planName'))
-    // Validate everything before deleting anything.
-    v.agentName(plan.create.agent, await this.agents())
-    if (plan.create.workspace) v.workspace(plan.create.workspace)
-    for (const w of plan.create.extraWorkspaces) v.extraWorkspace(w)
-    for (const p of plan.create.ports) v.portSpec(p)
-    v.cpus(plan.create.cpus)
-    v.memory(plan.create.memory)
+  /** Checks a plan, also one read from a file, before anything is created or deleted. */
+  async validatePlan(plan: RecreatePlan): Promise<void> {
+    const c = plan?.create
+    if (!c || typeof c !== 'object' || !Array.isArray(c.extraWorkspaces) || !Array.isArray(c.ports) || !Array.isArray(plan.rules)) {
+      throw new v.ValidationError(mt('v.planShape'))
+    }
+    v.sandboxName(c.name)
+    v.agentName(c.agent, await this.agents())
+    if (c.workspace) v.workspace(c.workspace)
+    for (const w of c.extraWorkspaces) v.extraWorkspace(w)
+    for (const p of c.ports) v.portSpec(p)
+    v.cpus(c.cpus)
+    v.memory(c.memory)
     for (const r of plan.rules) {
+      if (!r || typeof r !== 'object') throw new v.ValidationError(mt('v.planShape'))
       v.decision(r.decision)
       v.resources(r.resources)
     }
+  }
 
-    const rm = await this.remove(name)
-    if (!rm.ok) return { ...rm, stderr: `${mt('recreate.rmFailed')}\n${rm.stderr}` }
-    const cr = await this.create(plan.create)
-    if (!cr.ok) return { ...cr, stderr: `${mt('recreate.createFailed')}\n${cr.stderr}` }
-    let out = cr.stdout
+  /** The hand-made sandbox rules of a plan, added one by one; stops at the first one that fails. */
+  private async applyRules(name: string, plan: RecreatePlan, done: CmdResult): Promise<CmdResult> {
+    let out = done.stdout
     for (const r of plan.rules) {
       const pr = await this.policyAdd(r.decision, r.resources, name)
       out += pr.stdout
       if (!pr.ok) return { ...pr, stdout: out, stderr: `${mt('recreate.ruleFailed', { rule: `${r.decision} ${r.resources}` })}\n${pr.stderr}` }
     }
-    return { ...cr, stdout: out }
+    return { ...done, stdout: out }
+  }
+
+  /** Creates a sandbox from a plan (one the user exported earlier); an existing name is never touched. */
+  async createFromPlan(plan: RecreatePlan): Promise<CmdResult> {
+    await this.validatePlan(plan)
+    const lst = await this.list()
+    if (lst.sandboxes.some((s) => s.name === plan.create.name)) {
+      return {
+        ok: false,
+        code: null,
+        stdout: '',
+        stderr: mt('import.exists', { name: plan.create.name }),
+        error: mt('import.exists', { name: plan.create.name })
+      }
+    }
+    const cr = await this.create(plan.create)
+    return cr.ok ? this.applyRules(plan.create.name, plan, cr) : cr
+  }
+
+  async recreate(name: string, plan: RecreatePlan): Promise<CmdResult> {
+    v.sandboxName(name)
+    if (plan?.create?.name !== name) throw new v.ValidationError(mt('v.planName'))
+    // Validate everything before deleting anything.
+    await this.validatePlan(plan)
+
+    // The settings go to disk first: if `sbx create` fails after the delete, they are not lost.
+    const backup = this.planBackupDir ? savePlanBackup(this.planBackupDir, plan) : null
+    const rm = await this.remove(name)
+    if (!rm.ok) return { ...rm, stderr: `${mt('recreate.rmFailed')}\n${rm.stderr}` }
+    const cr = await this.create(plan.create)
+    if (!cr.ok) {
+      const saved = backup ? `\n${mt('recreate.backupSaved', { path: backup })}` : ''
+      return { ...cr, stderr: `${mt('recreate.createFailed')}\n${cr.stderr}${saved}` }
+    }
+    return this.applyRules(name, plan, cr)
   }
 
   // ---------- updates ----------

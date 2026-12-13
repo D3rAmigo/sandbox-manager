@@ -70,17 +70,17 @@ export function CredentialsPage() {
     })
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="flex items-end gap-3 px-6 pb-4 pt-5">
-        <div className="flex-1">
-          <h1 className="text-[22px] font-semibold">{t('cred.title')}</h1>
-          <div className="text-[12.5px] text-muted">{t('cred.subtitle')}</div>
+    <div className="h-full overflow-auto [scrollbar-gutter:stable]">
+      <div className="page-x space-y-6 py-5">
+        <div className="flex items-end gap-3">
+          <div className="flex-1">
+            <h1 className="text-[22px] font-semibold">{t('cred.title')}</h1>
+            <div className="text-[12.5px] text-muted">{t('cred.subtitle')}</div>
+          </div>
+          <Button icon={<RefreshCw className="size-4" />} onClick={() => void reload()}>
+            {t('common.reload')}
+          </Button>
         </div>
-        <Button icon={<RefreshCw className="size-4" />} onClick={() => void reload()}>
-          {t('common.reload')}
-        </Button>
-      </div>
-      <div className="min-h-0 max-w-5xl flex-1 space-y-6 overflow-auto px-6 pb-6">
         <Callout tone="accent" icon={<ShieldCheck className="size-4" />}>
           {t('cred.info')}
         </Callout>

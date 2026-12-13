@@ -9,6 +9,8 @@ import {
   History,
   Info,
   KeyRound,
+  PanelLeftClose,
+  PanelLeftOpen,
   Plug,
   Search,
   Settings as SettingsIcon,
@@ -16,7 +18,7 @@ import {
   SquareTerminal,
   X
 } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { ActivityPage } from './components/Activity'
 import { CredentialsPage } from './components/Credentials'
 import { Detail } from './components/Detail'
@@ -30,7 +32,7 @@ import { SettingsPage } from './components/Settings'
 import { StatusMenu } from './components/StatusMenu'
 import { StoragePage } from './components/Storage'
 import { Terminals } from './components/Terminals'
-import { cx } from './components/ui'
+import { Button, cx, InfoBar } from './components/ui'
 import { I18nProvider, useI18n } from './i18n'
 import { StoreProvider, useStore, type View } from './store'
 import { api } from './util'
@@ -64,36 +66,80 @@ function TitleBar() {
   )
 }
 
-function NavItem({ icon, label, active, onClick, badge }: { icon: ReactNode; label: string; active: boolean; onClick: () => void; badge?: number }) {
+type NavMode = 'stack' | 'row' | 'icon'
+
+function NavItem({
+  icon,
+  label,
+  active,
+  onClick,
+  badge,
+  mode
+}: {
+  icon: ReactNode
+  label: string
+  active: boolean
+  onClick: () => void
+  badge?: number
+  mode: NavMode
+}) {
+  const pill = (cls: string) =>
+    !!badge && <span className={cx('min-w-4 rounded-full bg-accent px-1 text-[10px] font-semibold leading-4 text-accent-fg', cls)}>{badge}</span>
   return (
     <button
       type="button"
       onClick={onClick}
       title={label}
+      aria-label={label}
       aria-current={active ? 'page' : undefined}
       className={cx(
-        'relative flex w-full flex-col items-center gap-1 rounded-lg py-2 text-[11px] transition-colors',
+        'relative flex w-full rounded-lg text-[11px] transition-colors',
+        mode === 'stack' && 'flex-col items-center gap-1 py-2',
+        mode === 'row' && 'h-10 items-center gap-3 px-3 text-[13px]',
+        mode === 'icon' && 'h-10 items-center justify-center',
         active ? 'bg-surface-2 text-fg' : 'text-muted hover:bg-surface-2/60 hover:text-fg'
       )}
     >
-      {active && <span className="absolute left-0 top-1/2 h-8 w-[3px] -translate-y-1/2 rounded-full bg-accent" />}
+      {active && <span className={cx('absolute left-0 top-1/2 -translate-y-1/2 rounded-full bg-accent', mode === 'row' ? 'h-4 w-[3px]' : 'h-8 w-[3px]')} />}
       {icon}
-      <span className="max-w-full truncate px-0.5">{label}</span>
-      {!!badge && (
-        <span className="absolute right-2 top-1 min-w-4 rounded-full bg-accent px-1 text-[10px] font-semibold leading-4 text-accent-fg">{badge}</span>
-      )}
+      {mode !== 'icon' && <span className={cx('truncate', mode === 'stack' ? 'max-w-full px-0.5' : 'min-w-0 flex-1 text-left')}>{label}</span>}
+      {mode === 'row' && pill('ml-auto')}
+      {mode === 'stack' && pill('absolute right-2 top-1')}
+      {mode === 'icon' && pill('absolute right-1 top-0.5')}
     </button>
   )
 }
 
 function Nav() {
-  const { view, go, terms, openGuide, guide, approvals } = useStore()
+  const { view, go, terms, openGuide, guide, approvals, look } = useStore()
   const { t, lang } = useI18n()
   const is = (p: View['page']) => view.page === p || (p === 'overview' && view.page === 'detail')
+  // The user's choice wins; without one the Windows 11 look folds the navigation up when the window is narrow.
+  const [pref, setPref] = useState<string | null>(() => localStorage.getItem('navCollapsed'))
+  const [narrow, setNarrow] = useState(() => window.innerWidth < 1100)
+  useEffect(() => {
+    const on = () => setNarrow(window.innerWidth < 1100)
+    window.addEventListener('resize', on)
+    return () => window.removeEventListener('resize', on)
+  }, [])
+  const wide = look === 'windows11'
+  const collapsed = pref ? pref === 'on' : wide && narrow
+  const mode: NavMode = collapsed ? 'icon' : wide ? 'row' : 'stack'
+  const toggle = () => {
+    const next = collapsed ? 'off' : 'on'
+    localStorage.setItem('navCollapsed', next)
+    setPref(next)
+  }
   return (
-    <nav className="flex w-[96px] shrink-0 flex-col gap-1 px-1.5 pb-3">
-      <NavItem icon={<Boxes className="size-5" />} label={t('nav.sandboxes')} active={is('overview')} onClick={() => go({ page: 'overview' })} />
+    <nav
+      className={cx(
+        'flex min-h-0 shrink-0 flex-col gap-1 overflow-y-auto overflow-x-hidden px-1.5 pb-3 transition-[width] duration-150',
+        mode === 'icon' ? 'w-14' : mode === 'row' ? 'w-[208px]' : 'w-[96px]'
+      )}
+    >
+      <NavItem mode={mode} icon={<Boxes className="size-5" />} label={t('nav.sandboxes')} active={is('overview')} onClick={() => go({ page: 'overview' })} />
       <NavItem
+        mode={mode}
         icon={<SquareTerminal className="size-5" />}
         label={t('nav.terminals')}
         active={is('terminals')}
@@ -101,30 +147,52 @@ function Nav() {
         badge={terms.length}
       />
       <NavItem
+        mode={mode}
         icon={<ShieldCheck className="size-5" />}
         label={t('nav.network')}
         active={is('network')}
         onClick={() => go({ page: 'network' })}
         badge={approvals.length}
       />
-      <NavItem icon={<KeyRound className="size-5" />} label={t('nav.credentials')} active={is('credentials')} onClick={() => go({ page: 'credentials' })} />
-      <NavItem icon={<Plug className="size-5" />} label={t('nav.mcp')} active={is('mcp')} onClick={() => go({ page: 'mcp' })} />
-      <NavItem icon={<HardDrive className="size-5" />} label={t('nav.storage')} active={is('storage')} onClick={() => go({ page: 'storage' })} />
-      <NavItem icon={<History className="size-5" />} label={t('nav.activity')} active={is('activity')} onClick={() => go({ page: 'activity' })} />
+      <NavItem
+        mode={mode}
+        icon={<KeyRound className="size-5" />}
+        label={t('nav.credentials')}
+        active={is('credentials')}
+        onClick={() => go({ page: 'credentials' })}
+      />
+      <NavItem mode={mode} icon={<Plug className="size-5" />} label={t('nav.mcp')} active={is('mcp')} onClick={() => go({ page: 'mcp' })} />
+      <NavItem mode={mode} icon={<HardDrive className="size-5" />} label={t('nav.storage')} active={is('storage')} onClick={() => go({ page: 'storage' })} />
+      <NavItem mode={mode} icon={<History className="size-5" />} label={t('nav.activity')} active={is('activity')} onClick={() => go({ page: 'activity' })} />
       <div className="flex-1" />
       <NavItem
+        mode={mode}
         icon={<BookOpen className="size-5" />}
         label={t('nav.help')}
         active={false}
         onClick={() => api.openExternal(docsUrl(lang, docsSectionFor(view.page, view.page === 'detail' ? view.tab : undefined)))}
       />
       <NavItem
+        mode={mode}
         icon={<Compass className="size-5" />}
         label={t('nav.guide')}
         active={guide.open && !guide.minimized}
         onClick={() => openGuide(guide.open ? guide.step : 0)}
       />
-      <NavItem icon={<SettingsIcon className="size-5" />} label={t('nav.settings')} active={is('settings')} onClick={() => go({ page: 'settings' })} />
+      <NavItem
+        mode={mode}
+        icon={collapsed ? <PanelLeftOpen className="size-5" /> : <PanelLeftClose className="size-5" />}
+        label={collapsed ? t('nav.expand') : t('nav.collapse')}
+        active={false}
+        onClick={toggle}
+      />
+      <NavItem
+        mode={mode}
+        icon={<SettingsIcon className="size-5" />}
+        label={t('nav.settings')}
+        active={is('settings')}
+        onClick={() => go({ page: 'settings' })}
+      />
     </nav>
   )
 }
@@ -156,6 +224,76 @@ function Toasts() {
   )
 }
 
+/** Opens the status menu in the title bar, for the buttons of the info bars. */
+const OPEN_STATUS = 'sbxm:open-status'
+
+/**
+ * Messages that matter on every page: an update that is out, or sbx that does not answer.
+ * The overview shows the setup and health panels itself, so the two sbx bars only appear on other pages.
+ * A closed update bar stays closed for that version.
+ */
+function InfoBars() {
+  const { health, update, appUpdate, view, go } = useStore()
+  const { t } = useI18n()
+  const [closed, setClosed] = useState<string[]>(() => {
+    try {
+      const v = JSON.parse(localStorage.getItem('closedBars') ?? '[]')
+      return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []
+    } catch {
+      return []
+    }
+  })
+  const close = (id: string) => {
+    const next = [...closed.slice(-19), id]
+    setClosed(next)
+    localStorage.setItem('closedBars', JSON.stringify(next))
+  }
+  const details = (
+    <Button size="sm" onClick={() => window.dispatchEvent(new Event(OPEN_STATUS))}>
+      {t('bar.details')}
+    </Button>
+  )
+  const bars: ReactNode[] = []
+  const overview = view.page === 'overview'
+  if (!overview && health?.kind === 'missing')
+    bars.push(
+      <InfoBar
+        key="missing"
+        tone="warn"
+        title={t('bar.sbxMissing')}
+        actions={
+          <Button size="sm" onClick={() => go({ page: 'overview' })}>
+            {t('bar.setup')}
+          </Button>
+        }
+      >
+        {t('bar.sbxMissingHint')}
+      </InfoBar>
+    )
+  else if (!overview && (health?.kind === 'daemon-down' || health?.kind === 'error'))
+    bars.push(
+      <InfoBar key="health" tone="bad" title={health.kind === 'daemon-down' ? t('healthBanner.daemonDown') : t('healthBanner.error')} actions={details}>
+        {health.detail}
+      </InfoBar>
+    )
+  const appId = `app:${appUpdate?.latest}`
+  if (appUpdate?.state === 'available' && !closed.includes(appId))
+    bars.push(
+      <InfoBar key="app" tone="info" title={t('bar.appUpdate')} actions={details} onClose={() => close(appId)}>
+        {t('status.appAvailable', { latest: appUpdate.latest ?? '?', current: appUpdate.current })}
+      </InfoBar>
+    )
+  const sbxId = `sbx:${update?.latest}`
+  if (update?.state === 'available' && !closed.includes(sbxId))
+    bars.push(
+      <InfoBar key="sbx" tone="info" title={t('bar.sbxUpdate')} actions={details} onClose={() => close(sbxId)}>
+        {t('status.available', { latest: update.latest ?? '?', current: update.current ?? '?' })}
+      </InfoBar>
+    )
+  if (bars.length === 0) return null
+  return <div className="flex shrink-0 flex-col gap-2 px-4 pt-3">{bars}</div>
+}
+
 function Main() {
   const { view } = useStore()
   return (
@@ -163,16 +301,19 @@ function Main() {
       <TitleBar />
       <div className="flex min-h-0 flex-1">
         <Nav />
-        <main className="min-w-0 flex-1 overflow-hidden rounded-tl-xl border-l border-t border-line bg-surface/40">
-          <Terminals visible={view.page === 'terminals'} />
-          {view.page === 'overview' && <Overview />}
-          {view.page === 'detail' && <Detail key={view.name} name={view.name} tab={view.tab} />}
-          {view.page === 'network' && <NetworkPage />}
-          {view.page === 'activity' && <ActivityPage />}
-          {view.page === 'credentials' && <CredentialsPage />}
-          {view.page === 'mcp' && <McpPage />}
-          {view.page === 'storage' && <StoragePage />}
-          {view.page === 'settings' && <SettingsPage />}
+        <main className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-tl-xl border-l border-t border-line bg-surface/40">
+          <InfoBars />
+          <div className="relative min-h-0 flex-1">
+            <Terminals visible={view.page === 'terminals'} />
+            {view.page === 'overview' && <Overview />}
+            {view.page === 'detail' && <Detail key={view.name} name={view.name} tab={view.tab} />}
+            {view.page === 'network' && <NetworkPage />}
+            {view.page === 'activity' && <ActivityPage />}
+            {view.page === 'credentials' && <CredentialsPage />}
+            {view.page === 'mcp' && <McpPage />}
+            {view.page === 'storage' && <StoragePage />}
+            {view.page === 'settings' && <SettingsPage />}
+          </div>
         </main>
       </div>
       <Guide />

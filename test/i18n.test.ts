@@ -11,6 +11,14 @@ describe('dictionaries', () => {
     expect(Object.keys(en).sort()).toEqual(Object.keys(de).sort())
   })
 
+  it('only have @mac / @linux variants of keys that also exist without the suffix', () => {
+    for (const [lang, dict] of Object.entries({ de, en })) {
+      for (const key of Object.keys(dict).filter((k) => /@(mac|linux)$/.test(k))) {
+        expect(Object.keys(dict), `${lang}:${key}`).toContain(key.replace(/@(mac|linux)$/, ''))
+      }
+    }
+  })
+
   it('use the same placeholders in every message', () => {
     for (const key of Object.keys(de) as (keyof typeof de)[]) {
       expect(placeholders(en[key]), key).toEqual(placeholders(de[key]))

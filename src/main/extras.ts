@@ -4,6 +4,7 @@
 
 import { existsSync, statSync } from 'node:fs'
 import { posix } from 'node:path'
+import { parseDfSandboxes, type StorageSandbox } from '@shared/storage'
 import type { ChangedFile, ChangesResult, CmdResult, FileEntry, FileListResult, McpServer, NamedList } from '@shared/types'
 import { mt } from './i18n'
 import { errText, type SbxService } from './sbx'
@@ -168,15 +169,15 @@ export class Extras {
     return { ok: true, path, entries: parseLs(r.stdout) }
   }
 
-  upload(name: string, sources: unknown, destDir: unknown): Promise<CmdResult[]> {
+  async upload(name: string, sources: unknown, destDir: unknown): Promise<CmdResult[]> {
     if (!Array.isArray(sources) || sources.length === 0 || sources.length > 200) throw new v.ValidationError(mt('v.hostSource'))
     const dest = sandboxPath(destDir)
     const target = `${v.sandboxName(name)}:${dest === '/' ? '/' : `${dest}/`}`
-    return sources.reduce<Promise<CmdResult[]>>(async (acc, src) => {
-      const done = await acc
-      done.push(await this.sbx.run(['cp', hostSource(src), target], { timeoutMs: 30 * 60 * 1000 }))
-      return done
-    }, Promise.resolve([]))
+    // Check every source first: one bad path must not throw away the results of the files already copied.
+    const paths = sources.map(hostSource)
+    const results: CmdResult[] = []
+    for (const p of paths) results.push(await this.sbx.run(['cp', p, target], { timeoutMs: 30 * 60 * 1000 }))
+    return results
   }
 
   download(name: string, path: unknown, destDir: string): Promise<CmdResult> {
@@ -227,9 +228,12 @@ export class Extras {
 
   // ---------- storage ----------
 
-  async storage(): Promise<{ ok: boolean; text: string; error?: string }> {
+  async storage(): Promise<{ ok: boolean; text: string; sandboxes?: StorageSandbox[]; error?: string }> {
     const r = await this.sbx.run(['df'], { background: true, timeoutMs: 120000 })
-    return r.ok ? { ok: true, text: r.stdout.trimEnd() } : { ok: false, text: '', error: errText(r) }
+    if (!r.ok) return { ok: false, text: '', error: errText(r) }
+    // The size of each sandbox only comes with the JSON form; the page works without it.
+    const j = await this.sbx.run(['df', '--format', 'json'], { background: true, timeoutMs: 120000 })
+    return { ok: true, text: r.stdout.trimEnd(), sandboxes: j.ok ? parseDfSandboxes(j.stdout) : [] }
   }
 
   async volumes(): Promise<{ ok: boolean; volumes: NamedList[]; error?: string }> {

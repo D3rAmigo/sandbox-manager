@@ -36,7 +36,7 @@ open agent and shell terminals, and manage network rules, ports and approvals, w
   colored diff. git runs inside the sandbox, so hooks or filters in the repository never run on your
   computer.
 - **Notifications** when a sandbox waits for a network approval, an agent rings the bell or asks for
-  attention (OSC 9/777), or an agent ends, plus a counter on the taskbar or dock icon.
+  attention (OSC 9/777), or an agent ends, plus an optional counter on the taskbar or dock icon (off by default).
 - **Search** in the title bar (or Ctrl+K / Cmd+K), opening right on the field: jump to pages, sandboxes and terminals; open agents and
   shells; start and stop.
 - **Storage** page: disk usage (`sbx df`), cleanup of stopped sandboxes you pick one by one, and

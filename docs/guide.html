@@ -78,7 +78,7 @@
             <tr><td>Ubuntu 24.04+ (x64, arm64)</td><td><code>SandboxManager-&lt;version&gt;-linux-&lt;arch&gt;.deb</code></td><td><code>sudo apt install ./SandboxManager-….deb</code></td></tr>
           </tbody>
         </table>
-        <div class="warn"><p><strong>Warning on first start:</strong> the app is not code-signed yet. Windows therefore shows “Windows protected your PC”: click <strong>More info</strong>, then <strong>Run anyway</strong>. On a Mac, allow the app once under <strong>System Settings → Privacy &amp; Security</strong>.</p></div>
+        <div class="warn"><p><strong>Warning on first start:</strong> the app is not code-signed yet. Windows therefore shows “Windows protected your PC”: click <strong>More info</strong>, then <strong>Run anyway</strong>. The Mac app is signed ad hoc but not notarized by Apple, so allow it once under <strong>System Settings → Privacy &amp; Security</strong>.</p></div>
         <p>Every release lists the SHA-256 checksums of all files in <code>SHA256SUMS.txt</code>.</p>
       </section>
 
@@ -140,10 +140,13 @@ sudo apt install docker-sbx</code></pre>
           <li><strong>Agent</strong> and <strong>Shell</strong> open a <a href="#terminals">terminal tab</a>. A stopped sandbox is started for it. On a desktop sandbox the main button is <strong>Desktop</strong>.</li>
           <li><strong>Start</strong> and <strong>Stop</strong>: a stopped sandbox uses no memory and keeps its contents.</li>
           <li>The <strong>…</strong> menu also has: continue agent, start agent with options, shell as root, custom command, details, network &amp; ports, recreate and delete.</li>
-          <li>Clicking the name opens the <strong>detail page</strong> with the tabs Details, Files, Changes, Network &amp; ports and <code>sbx inspect</code>.</li>
+          <li>Clicking the name opens the <strong>detail page</strong> with the tabs Details, Files, Changes, Network &amp; ports and <code>sbx inspect</code>. The Details tab groups the values and copies IDs and paths with one click; values sbx does not report show as “–”.</li>
+          <li><strong>Select</strong> at the top ticks several sandboxes to start or stop them together. Protected ones are never stopped this way.</li>
+          <li><strong>Export settings</strong> (in the … menu) saves a sandbox’s settings as a file; <strong>From file</strong> at the top creates a new sandbox from such a file. Credentials and the contents of the sandbox are not part of it.</li>
+          <li><strong>Protect</strong> (in the … menu) marks a sandbox as important: Delete and Recreate are blocked and Stop asks first until you remove the mark. The mark lives only in this app and changes nothing in sbx.</li>
         </ul>
         <h3>Recreate and delete</h3>
-        <p><strong>Delete</strong> removes the sandbox with everything in it, including its own network rules and access keys. <strong>Recreate</strong> deletes it and creates it again with the same settings; the app shows first what is carried over and what is not. For both you type the name to confirm. Files in the mounted folders on your computer always stay.</p>
+        <p><strong>Delete</strong> removes the sandbox with everything in it, including its own network rules and access keys. <strong>Recreate</strong> deletes it and creates it again with the same settings (it first saves them as a file in the app’s data folder, so a failed create loses nothing); the app shows first what is carried over and what is not. For both you type the name to confirm. Files in the mounted folders on your computer always stay.</p>
       </section>
 
       <section id="terminals">
@@ -158,7 +161,8 @@ sudo apt install docker-sbx</code></pre>
           <li><strong>Shell</strong> and <strong>Shell as root</strong> open bash, <strong>Custom command</strong> runs a single command.</li>
           <li><strong>Closing a tab never stops the sandbox.</strong></li>
           <li>Copy and paste with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>. Links open in your browser.</li>
-          <li><kbd>Ctrl</kbd>+click a tab to show it next to the current one, middle-click to close it. The search field on the terminal page searches the output.</li>
+          <li><kbd>Ctrl</kbd>+click a tab to show it next to the current one, middle-click to close it. Double-click a tab to rename it, drag it to reorder, and duplicate it with the button at the top right. <kbd>Ctrl</kbd>+<kbd>F</kbd> searches the output.</li>
+          <li>The text size changes with the + and − buttons, with <kbd>Ctrl</kbd>+<kbd>+</kbd> / <kbd>−</kbd> or <kbd>Ctrl</kbd>+mouse wheel. A round button jumps back to the end when you have scrolled up. In the settings the terminal can be dark, light or follow the app.</li>
           <li>After the app restarts, the terminal page offers to reopen the tabs you had open.</li>
         </ul>
       </section>
@@ -201,7 +205,8 @@ sudo apt install docker-sbx</code></pre>
           <li><strong>Pending approvals</strong>: when a sandbox asks for an unknown target, allow or dismiss it here. The app can also notify you.</li>
           <li><strong>VM rules</strong> apply to one sandbox only. Edit them on its detail page in the <strong>Network &amp; ports</strong> tab.</li>
           <li><strong>Global rules</strong> apply to all sandboxes. Changing them needs an extra confirmation with the word <code>global</code>.</li>
-          <li>The <strong>policy log</strong> shows which targets were allowed and which were blocked.</li>
+          <li>The <strong>policy log</strong> shows which targets were allowed and which were blocked. <strong>Allow</strong> on a blocked line adds the rule for that sandbox only.</li>
+          <li><strong>Copy rules</strong> on a sandbox’s detail page copies its own rules to another sandbox.</li>
         </ul>
         <h3>Ports</h3>
         <p>If a web server runs in the sandbox, publish its port in the <strong>Network &amp; ports</strong> tab and open it in your browser. The format is <code>[[HOST_IP:]HOST_PORT:]SANDBOX_PORT</code>, for example <code>3000:3000</code>. Without an IP address the port is reachable from this computer only; with <code>0.0.0.0</code> in front it is reachable from your whole network, and the app warns you about that.</p>
@@ -237,6 +242,7 @@ sudo apt install docker-sbx</code></pre>
           <img src="images/storage.png" width="1400" height="886" alt="Storage page with disk usage, stopped sandboxes and volumes" loading="lazy">
         </figure>
         <ul>
+          <li><strong>Usage</strong> shows bars for sandboxes, images, volumes and cache, with the share that can be freed, and the size of each sandbox. The raw <code>sbx df</code> output is one click away.</li>
           <li><strong>Clean up</strong>: stopped sandboxes still take up space. Pick the ones that can go and confirm with their number.</li>
           <li><strong>Volumes</strong> keep data across sandboxes, such as package caches. You can delete them one by one.</li>
         </ul>
@@ -244,7 +250,7 @@ sudo apt install docker-sbx</code></pre>
 
       <section id="activity">
         <h2>Activity</h2>
-        <p><strong>Activity</strong> lists every <code>sbx</code> command the app ran, with output, duration and exit code. You see what is behind each click and can repeat commands in your own terminal. The automatic checks are hidden; a checkbox shows them. Output that contains details of stored access is hidden.</p>
+        <p><strong>Activity</strong> lists every <code>sbx</code> command the app ran, with output, duration and exit code. You see what is behind each click and can repeat commands in your own terminal. The automatic checks are hidden; a checkbox shows them. Output that contains details of stored access is hidden. Search the commands and their output, show only errors (they are marked red), copy a command or the whole list.</p>
       </section>
 
       <section id="search">
@@ -256,7 +262,11 @@ sudo apt install docker-sbx</code></pre>
             <tr><td><kbd>Ctrl</kbd>+<kbd>K</kbd> (Mac: <kbd>⌘</kbd>+<kbd>K</kbd>)</td><td>Open the search</td></tr>
             <tr><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd> <kbd>Esc</kbd></td><td>Pick a result, run it, close</td></tr>
             <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> / <kbd>V</kbd></td><td>Copy / paste in the terminal</td></tr>
+            <tr><td><kbd>Ctrl</kbd>+<kbd>F</kbd></td><td>Search the output in the terminal</td></tr>
+            <tr><td><kbd>Ctrl</kbd>+<kbd>+</kbd> / <kbd>−</kbd> / <kbd>0</kbd></td><td>Terminal text larger / smaller / reset</td></tr>
             <tr><td><kbd>Ctrl</kbd>+click a tab</td><td>Show the terminal side by side</td></tr>
+            <tr><td>Double-click a tab, <kbd>F2</kbd></td><td>Rename the terminal</td></tr>
+            <tr><td>Drag a tab, <kbd>Alt</kbd>+<kbd>←</kbd> / <kbd>→</kbd></td><td>Reorder tabs</td></tr>
             <tr><td>Middle-click a tab</td><td>Close the terminal</td></tr>
           </tbody>
         </table>
@@ -265,8 +275,10 @@ sudo apt install docker-sbx</code></pre>
       <section id="settings">
         <h2>Settings</h2>
         <ul>
-          <li><strong>Language</strong> (German, English or like the system) and <strong>theme</strong> (dark or light).</li>
-          <li><strong>Notifications</strong> when a sandbox needs a network approval or an agent is done or waits for you, while the window is in the background. The number on the taskbar icon shows how much is waiting for you.</li>
+          <li><strong>Language</strong> (German, English or like the system) and <strong>theme</strong> (like the system, dark or light), the <strong>refresh</strong> interval of the sandbox list and the <strong>terminal</strong> colors.</li>
+          <li><strong>Look</strong>: <em>Standard</em> is the app's own look. <em>Modern</em> uses the Mica material behind the window (Windows 11 22H2 or newer), the accent color you chose in Windows, switches instead of check boxes, a wide navigation and the Windows type sizes. The navigation can be folded to icons with the button at its bottom; in the Modern look it folds by itself when the window is narrow.</li>
+          <li><strong>Notifications</strong> when a sandbox needs a network approval, a sandbox stops that you did not stop, or an agent is done or waits for you, while the window is in the background. If you switch on <strong>Taskbar icon</strong>, a number on the icon shows how much is waiting for you; it is off by default.</li>
+          <li><strong>Reset settings</strong> returns all of this to a fresh install. Sandboxes and protection marks stay.</li>
           <li><strong>App updates</strong>: check GitHub twice a day for a new version.</li>
           <li><strong>Repair sbx automatically</strong> (Windows), see <a href="#troubleshooting">Troubleshooting</a>.</li>
           <li>Start the <strong>setup guide</strong> again, version, licenses.</li>
@@ -281,6 +293,8 @@ sudo apt install docker-sbx</code></pre>
           <img src="images/status.png" width="1400" height="886" alt="Status menu with Docker account, Docker Sandboxes, updates and Sandbox Manager" loading="lazy">
         </figure>
         <ul>
+          <li><strong>Docker account</strong>: <strong>Sign out</strong> stops all running sandboxes (the dialog lists them) and signs you out of Docker. Their contents stay; sign in again to continue.</li>
+          <li><strong>Docker Sandboxes</strong>: <strong>Diagnose</strong> shows the report of <code>sbx diagnose</code>, <strong>Restart daemon</strong> restarts sbx’s background service.</li>
           <li>Update <strong>Docker Sandboxes</strong> with <strong>Update</strong>: with winget on Windows, Homebrew on a Mac and apt on Ubuntu. Save your work in running sandboxes first.</li>
           <li><strong>Sandbox Manager</strong>: on Windows (installer) and Ubuntu, <strong>Install update</strong> installs the new version and restarts the app. Open terminal tabs are closed, sandboxes keep running. On a Mac and with the portable Windows version, download the new version from the download page yourself.</li>
         </ul>

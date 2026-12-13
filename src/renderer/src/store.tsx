@@ -1,3 +1,4 @@
+import { accentFor, parseAccent } from '@shared/accent'
 import type { Approval, AppUpdateInfo, CmdResult, Health, NotifyRequest, Sandbox, SetupState, TerminalInfo, TerminalKind, UpdateInfo } from '@shared/types'
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { t } from './i18n'
@@ -54,13 +55,22 @@ interface SavedTab {
   sandbox: string
   kind: TerminalKind
   extra?: string
+  /** The tab's name, so a name the user chose survives a restart. */
+  title?: string
+  /** This tab was the one in front. */
+  active?: boolean
 }
 const RESTORABLE: TerminalKind[] = ['agent', 'agent-continue', 'agent-args', 'shell', 'shell-root', 'custom']
 
 function readSaved(): SavedTab[] {
   try {
     const v = JSON.parse(localStorage.getItem('lastTerminals') ?? '[]') as SavedTab[]
-    return Array.isArray(v) ? v.filter((t) => t && typeof t.sandbox === 'string' && RESTORABLE.includes(t.kind)).slice(0, 12) : []
+    return Array.isArray(v)
+      ? v
+          .filter((t) => t && typeof t.sandbox === 'string' && RESTORABLE.includes(t.kind))
+          .slice(0, 12)
+          .map((t) => ({ ...t, title: typeof t.title === 'string' ? t.title.slice(0, 60) : undefined, active: t.active === true || undefined }))
+      : []
   } catch {
     return []
   }
@@ -101,7 +111,8 @@ interface Store {
   activeTerm: string | null
   setActiveTerm: (id: string) => void
   /** extra is the command line for 'custom' and the agent options for 'agent-args'. */
-  openTerminal: (sandbox: string, kind: TerminalKind, extra?: string) => Promise<void>
+  /** Opens a tab and returns its id (undefined if it could not be opened). */
+  openTerminal: (sandbox: string, kind: TerminalKind, extra?: string) => Promise<string | undefined>
   /** Opens a global tab that is not bound to a sandbox, e.g. registering an MCP server. */
   openGlobalTerminal: (kind: TerminalKind, extra: { mcpName?: string; mcpUrl?: string }) => Promise<void>
   closeTerminal: (id: string) => void
@@ -117,6 +128,9 @@ interface Store {
   approvals: Approval[]
   reloadApprovals: () => Promise<void>
   notifyOn: boolean
+  /** Number on the taskbar or dock icon; off by default. */
+  badgeOn: boolean
+  setBadgeOn: (on: boolean) => void
   setNotifyOn: (on: boolean) => void
   /** Move a dead sbx socket file away without asking (see main/sockrepair.ts). */
   autoRepairOn: boolean
@@ -144,14 +158,38 @@ interface Store {
   setGuideStep: (step: number) => void
   minimizeGuide: () => void
   closeGuide: () => void
-  theme: 'dark' | 'light'
-  setTheme: (t: 'dark' | 'light') => void
+  /** What the user chose; 'system' follows the operating system. */
+  theme: ThemeSetting
+  setTheme: (t: ThemeSetting) => void
+  /** What is actually shown. */
+  resolvedTheme: 'dark' | 'light'
+  /** The look of the window: the app's own, or one that follows Windows 11 (Mica, system accent, switches). */
+  look: LookSetting
+  setLook: (l: LookSetting) => void
+  /** The Mica material is active behind the window (Windows 11 look on Windows 11). */
+  mica: boolean
+  /** Seconds between two looks at the sandbox list. */
+  pollSeconds: number
+  setPollSeconds: (n: number) => void
+  termFont: number
+  setTermFont: (n: number) => void
+  termTheme: TermThemeSetting
+  setTermTheme: (t: TermThemeSetting) => void
+  renameTerm: (id: string, title: string) => void
+  moveTerm: (id: string, to: number) => void
+  duplicateTerm: (id: string) => Promise<void>
 }
+
+export type ThemeSetting = 'system' | 'dark' | 'light'
+export type LookSetting = 'classic' | 'windows11'
+export type TermThemeSetting = 'dark' | 'light' | 'app'
+export const POLL_CHOICES = [2, 4, 10, 30]
+export const TERM_FONT = { min: 9, max: 28, default: 13 }
+const clampFont = (n: number) => Math.min(TERM_FONT.max, Math.max(TERM_FONT.min, Math.round(n)))
 
 const Ctx = createContext<Store | null>(null)
 export const useStore = (): Store => useContext(Ctx)!
 
-const POLL_MS = 4000
 const APPROVALS_MS = 8000
 const UPDATE_EVERY_MS = 12 * 60 * 60 * 1000
 
@@ -168,12 +206,32 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [savedTerms, setSavedTerms] = useState<SavedTab[]>(readSaved)
   const [approvals, setApprovals] = useState<Approval[]>([])
   const [notifyOn, setNotifyOnState] = useState(() => localStorage.getItem('notify') !== 'off')
+  const [badgeOn, setBadgeOnState] = useState(() => localStorage.getItem('taskbarBadge') === 'on')
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [autoRepairOn, setAutoRepairOnState] = useState(() => localStorage.getItem('autoRepairSocket') === 'on')
   const notifyOnRef = useRef(notifyOn)
   const seenApprovals = useRef<Set<string> | null>(null)
   const viewRef = useRef<View>({ page: 'overview' })
-  const [theme, setThemeState] = useState<'dark' | 'light'>(() => (localStorage.getItem('theme') === 'light' ? 'light' : 'dark'))
+  const [theme, setThemeState] = useState<ThemeSetting>(() => {
+    const v = localStorage.getItem('theme')
+    return v === 'light' || v === 'system' ? v : 'dark'
+  })
+  const [look, setLookState] = useState<LookSetting>(() => (localStorage.getItem('look') === 'windows11' ? 'windows11' : 'classic'))
+  const [mica, setMica] = useState(false)
+  const [accentRaw, setAccentRaw] = useState<string | null>(null)
+  const [systemDark, setSystemDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches)
+  const [pollSeconds, setPollSecondsState] = useState(() => {
+    const n = Number(localStorage.getItem('pollSeconds'))
+    return POLL_CHOICES.includes(n) ? n : 4
+  })
+  const [termFont, setTermFontState] = useState(() => {
+    const n = Number(localStorage.getItem('termFont'))
+    return n ? clampFont(n) : TERM_FONT.default
+  })
+  const [termTheme, setTermThemeState] = useState<TermThemeSetting>(() => {
+    const v = localStorage.getItem('termTheme')
+    return v === 'light' || v === 'app' ? v : 'dark'
+  })
   const [setup, setSetup] = useState<SetupState | null>(null)
   const [setupChecking, setSetupChecking] = useState(false)
   const [secretsTick, setSecretsTick] = useState(0)
@@ -185,6 +243,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [guide, setGuide] = useState<GuideState>(() => ({ open: !localStorage.getItem('guideDone'), minimized: false, step: 0, reached: readReached() }))
   viewRef.current = view
   const lastJson = useRef('')
+  // When the app last ran a command of its own; stops shortly after that are the user's own doing.
+  const lastActAt = useRef(0)
+  const prevStatus = useRef<Map<string, string>>(new Map())
   const termsRef = useRef<TermTab[]>([])
   termsRef.current = terms
   const pending = useRef(0)
@@ -219,9 +280,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     void refresh(false)
     const t = setInterval(() => {
       if (document.visibilityState === 'visible') void refresh(true)
-    }, POLL_MS)
+    }, pollSeconds * 1000)
     return () => clearInterval(t)
-  }, [refresh])
+  }, [refresh, pollSeconds])
 
   const checkSetup = useCallback(async () => {
     setSetupChecking(true)
@@ -289,6 +350,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     localStorage.setItem('notify', on ? 'on' : 'off')
   }, [])
 
+  // A sandbox that was running and is now stopped, without the app having done it, may have crashed
+  // or run out of memory. Tell the user, if the window is in the background.
+  useEffect(() => {
+    const before = prevStatus.current
+    const now = new Map(sandboxes.map((x) => [x.name, x.status]))
+    prevStatus.current = now
+    if (before.size === 0 || Date.now() - lastActAt.current < 30000) return
+    for (const [name, status] of before) {
+      const after = now.get(name)
+      if (status === 'running' && after !== undefined && after !== 'running') {
+        notify({ title: t('notify.stoppedTitle', { name }), body: t('notify.stoppedBody'), route: { page: 'detail', name } })
+      }
+    }
+  }, [sandboxes, notify])
+
   // Pending approvals: polled also while the window is in the background, so a sandbox
   // waiting for a network decision can ask for it with a notification.
   const reloadApprovals = useCallback(async () => {
@@ -341,6 +417,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const act = useCallback(
     async (key: string, label: string, fn: () => Promise<CmdResult>, okText?: string) => {
+      lastActAt.current = Date.now()
       setBusy((b) => ({ ...b, [key]: label }))
       try {
         let r: CmdResult
@@ -354,6 +431,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         else toast({ tone: 'bad', title: t('act.failed', { label }), body: resultText(r) })
         return r
       } finally {
+        lastActAt.current = Date.now()
         setBusy((b) => {
           const n = { ...b }
           delete n[key]
@@ -392,12 +470,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       })
       if (!r.ok || !r.info) {
         toast({ tone: 'bad', title: t('term.openFailed'), body: r.error })
-        return
+        return undefined
       }
       const info = r.info
       setTerms((t) => [...t, { ...info, sandbox, kind, extra }])
       setActiveTermState(info.id)
       void refresh(true)
+      return info.id
     },
     [toast, refresh]
   )
@@ -420,14 +499,24 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   // Remember the open sandbox tabs, so they can be opened again after a restart.
   useEffect(() => {
     if (terms.length === 0) return
-    const list = terms.filter((x) => RESTORABLE.includes(x.kind) && x.exited === undefined).map(({ sandbox, kind, extra }) => ({ sandbox, kind, extra }))
+    const list: SavedTab[] = terms
+      .filter((x) => RESTORABLE.includes(x.kind) && x.exited === undefined)
+      .map(({ id, sandbox, kind, extra, title }) => ({ sandbox, kind, extra, title, active: id === activeTerm || undefined }))
     localStorage.setItem('lastTerminals', JSON.stringify(list))
-  }, [terms])
+  }, [terms, activeTerm])
 
   const restoreTerminals = useCallback(async () => {
     const list = savedTerms
     setSavedTerms([])
-    for (const s of list) await openTerminal(s.sandbox, s.kind, s.extra)
+    let front: string | undefined
+    for (const s of list) {
+      const id = await openTerminal(s.sandbox, s.kind, s.extra)
+      if (!id) continue
+      if (s.title) setTerms((ts) => ts.map((x) => (x.id === id ? { ...x, title: s.title as string } : x)))
+      if (s.active) front = id
+    }
+    // The tab that was in front before the restart is in front again.
+    if (front) setActiveTermState(front)
   }, [savedTerms, openTerminal])
 
   const setActiveTerm = useCallback((id: string) => {
@@ -461,22 +550,48 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   splitRef.current = splitTerm
 
   // Taskbar or dock badge: approvals waiting plus terminals that asked for attention.
-  const attentionCount = approvals.length + terms.filter((x) => x.attention).length
+  // Only when the user turned it on in the settings; otherwise the icon stays clean.
+  const attentionCount = badgeOn ? approvals.length + terms.filter((x) => x.attention).length : 0
   useEffect(() => {
     api.setBadge(attentionCount, attentionCount > 0 && api.platform === 'win32' ? badgePng(attentionCount) : undefined)
   }, [attentionCount])
 
   const closeTerminal = useCallback((id: string) => {
     api.termClose(id)
+    const list = termsRef.current
+    const idx = list.findIndex((x) => x.id === id)
+    const next = list.filter((x) => x.id !== id)
+    if (next.length === 0) localStorage.removeItem('lastTerminals')
     setSplitTermState((s) => (s === id ? null : s))
-    setTerms((t) => {
-      const idx = t.findIndex((x) => x.id === id)
-      const next = t.filter((x) => x.id !== id)
-      if (next.length === 0) localStorage.removeItem('lastTerminals')
-      setActiveTermState((a) => (a === id ? (next[Math.max(0, idx - 1)]?.id ?? null) : a))
+    setActiveTermState((a) => (a === id ? (next[Math.max(0, idx - 1)]?.id ?? null) : a))
+    setTerms((t) => t.filter((x) => x.id !== id))
+  }, [])
+
+  const renameTerm = useCallback((id: string, title: string) => {
+    const name = title.trim().slice(0, 60)
+    if (name) setTerms((ts) => ts.map((x) => (x.id === id ? { ...x, title: name } : x)))
+  }, [])
+
+  /** Puts the tab at position `to` (0-based, clamped). */
+  const moveTerm = useCallback((id: string, to: number) => {
+    setTerms((ts) => {
+      const from = ts.findIndex((x) => x.id === id)
+      if (from < 0) return ts
+      const next = ts.slice()
+      const [tab] = next.splice(from, 1)
+      next.splice(Math.min(Math.max(0, to), next.length), 0, tab)
       return next
     })
   }, [])
+
+  /** Opens the same program again in a new tab (not for sign-in or install tabs, which make no sense twice). */
+  const duplicateTerm = useCallback(
+    async (id: string) => {
+      const tab = termsRef.current.find((x) => x.id === id)
+      if (tab && RESTORABLE.includes(tab.kind)) await openTerminal(tab.sandbox, tab.kind, tab.extra)
+    },
+    [openTerminal]
+  )
 
   useEffect(
     () =>
@@ -511,14 +626,66 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setGuide((g) => ({ ...g, open: false, minimized: false }))
   }, [])
 
-  const setTheme = useCallback((t: 'dark' | 'light') => {
+  const setTheme = useCallback((t: ThemeSetting) => {
     setThemeState(t)
     localStorage.setItem('theme', t)
   }, [])
   useEffect(() => {
-    document.documentElement.classList.toggle('light', theme === 'light')
-    api.setTheme(theme)
-  }, [theme])
+    const q = window.matchMedia('(prefers-color-scheme: dark)')
+    const on = () => setSystemDark(q.matches)
+    q.addEventListener('change', on)
+    return () => q.removeEventListener('change', on)
+  }, [])
+  const resolvedTheme: 'dark' | 'light' = theme === 'system' ? (systemDark ? 'dark' : 'light') : theme
+  useEffect(() => {
+    document.documentElement.classList.toggle('light', resolvedTheme === 'light')
+    api.setTheme(resolvedTheme)
+  }, [resolvedTheme])
+  const setLook = useCallback((l: LookSetting) => {
+    setLookState(l)
+    localStorage.setItem('look', l)
+  }, [])
+  useEffect(() => {
+    void api.accentColor().then((c) => setAccentRaw(parseAccent(c)))
+    return api.onAccentChanged((c) => setAccentRaw(parseAccent(c)))
+  }, [])
+  // The window material comes from the main process; the page only turns transparent once it is really there.
+  useEffect(() => {
+    document.documentElement.classList.toggle('look-win11', look === 'windows11')
+    let current = true
+    void api.applyLook(look, theme).then((r) => current && setMica(!!r?.mica))
+    return () => {
+      current = false
+    }
+  }, [look, theme])
+  useEffect(() => {
+    document.documentElement.classList.toggle('mica', look === 'windows11' && mica)
+  }, [look, mica])
+  // Windows 11 look: the accent colour is the one the user chose in Windows.
+  useEffect(() => {
+    const style = document.documentElement.style
+    if (look === 'windows11' && accentRaw) {
+      const c = accentFor(accentRaw, resolvedTheme)
+      style.setProperty('--accent', c.accent)
+      style.setProperty('--accent-fg', c.fg)
+    } else {
+      style.removeProperty('--accent')
+      style.removeProperty('--accent-fg')
+    }
+  }, [look, accentRaw, resolvedTheme])
+  const setPollSeconds = useCallback((n: number) => {
+    setPollSecondsState(n)
+    localStorage.setItem('pollSeconds', String(n))
+  }, [])
+  const setTermFont = useCallback((n: number) => {
+    const v = clampFont(n)
+    setTermFontState(v)
+    localStorage.setItem('termFont', String(v))
+  }, [])
+  const setTermTheme = useCallback((t: TermThemeSetting) => {
+    setTermThemeState(t)
+    localStorage.setItem('termTheme', t)
+  }, [])
 
   return (
     <Ctx.Provider
@@ -551,6 +718,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         approvals,
         reloadApprovals,
         notifyOn,
+        badgeOn,
+        setBadgeOn: (on: boolean) => {
+          setBadgeOnState(on)
+          localStorage.setItem('taskbarBadge', on ? 'on' : 'off')
+        },
         setNotifyOn,
         notify,
         paletteOpen,
@@ -571,7 +743,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         minimizeGuide,
         closeGuide,
         theme,
-        setTheme
+        setTheme,
+        resolvedTheme,
+        look,
+        setLook,
+        mica,
+        pollSeconds,
+        setPollSeconds,
+        termFont,
+        setTermFont,
+        termTheme,
+        setTermTheme,
+        renameTerm,
+        moveTerm,
+        duplicateTerm
       }}
     >
       {children}

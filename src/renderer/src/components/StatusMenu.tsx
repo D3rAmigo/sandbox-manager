@@ -1,9 +1,13 @@
+import { docsUrl, REPO_URL } from '@shared/docs'
+import { localeOf } from '@shared/i18n'
 import type { AppUpdateProgress } from '@shared/types'
-import { AppWindow, Boxes, Download, RefreshCw, UserRound } from 'lucide-react'
+import { AppWindow, Boxes, Download, LogOut, Power, RefreshCw, Stethoscope, UserRound } from 'lucide-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
-import { useI18n } from '../i18n'
+import { Rich, useI18n } from '../i18n'
+import { useProtected } from '../protect'
 import { useStore } from '../store'
 import { api } from '../util'
+import { useDialogs } from './dialogs'
 import { cx } from './ui'
 
 type Tone = 'ok' | 'warn' | 'bad' | 'accent'
@@ -28,9 +32,13 @@ const small = 'no-drag rounded-md border border-line px-2.5 py-1 text-[12px] fon
 
 /** One status pill in the title bar; a click shows account, sbx and update details. */
 export function StatusMenu() {
-  const { health, setup, setupChecking, checkSetup, update, updateChecking, checkUpdate, appUpdate, openTerminal, act, refresh, repairSocket } = useStore()
+  const { health, setup, setupChecking, checkSetup, update, updateChecking, checkUpdate, appUpdate, openTerminal, act, refresh, repairSocket, sandboxes } =
+    useStore()
   const { t, lang } = useI18n()
+  const dialogs = useDialogs()
+  const { has } = useProtected()
   const [open, setOpen] = useState(false)
+  const [diagBusy, setDiagBusy] = useState(false)
   // App update the user started: progress while it downloads, an error if it failed.
   const [installing, setInstalling] = useState<AppUpdateProgress | null>(null)
   const [installError, setInstallError] = useState('')
@@ -45,6 +53,12 @@ export function StatusMenu() {
     }
   }
   const box = useRef<HTMLDivElement>(null)
+  // The info bars at the top of the content open this menu.
+  useEffect(() => {
+    const on = () => setOpen(true)
+    window.addEventListener('sbxm:open-status', on)
+    return () => window.removeEventListener('sbxm:open-status', on)
+  }, [])
 
   useEffect(() => {
     if (!open) return
@@ -57,6 +71,46 @@ export function StatusMenu() {
       window.removeEventListener('keydown', key)
     }
   }, [open])
+
+  const signOut = () => {
+    setOpen(false)
+    // sbx stops every running local sandbox before it signs out: say which ones.
+    const running = sandboxes.filter((s) => s.status === 'running')
+    dialogs.open({
+      kind: 'confirm',
+      title: t('status.signOutTitle'),
+      confirmLabel: t('status.signOut'),
+      danger: running.length > 0,
+      body: (
+        <div className="space-y-2 text-[13px]">
+          <Rich text={t('status.signOutBody')} />
+          {running.length > 0 ? (
+            <>
+              <div className="text-muted">{t('status.signOutRunning', { count: running.length })}</div>
+              <ul className="list-disc pl-5">
+                {running.map((s) => (
+                  <li key={s.name}>
+                    <span className="font-mono">{s.name}</span>
+                    {has(s.name) && <span className="text-warn"> · {t('protect.badge')}</span>}
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <div className="text-muted">{t('status.signOutNone')}</div>
+          )}
+        </div>
+      ),
+      onConfirm: async () => {
+        setOpen(false)
+        const r = await act('logout', t('status.signOut'), () => api.logout(), t('status.signedOutDone'))
+        if (r.ok) {
+          void refresh(false)
+          void checkSetup()
+        }
+      }
+    })
+  }
 
   if (!health) return null
   const auth = setup?.sbxFound ? setup.checks.find((c) => c.id === 'authentication') : undefined
@@ -82,7 +136,13 @@ export function StatusMenu() {
     label = t('status.updateAvailable')
   }
   const version = update?.current ?? (health.kind === 'ok' ? health.version.replace(/^v/, '') : '')
-  const time = update ? new Date(update.checkedAt).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' }) : ''
+  // Today: just the time; otherwise the day as well, so an old check does not look fresh.
+  const checkedAt = update ? new Date(update.checkedAt) : null
+  const time = checkedAt
+    ? checkedAt.toDateString() === new Date().toDateString()
+      ? checkedAt.toLocaleTimeString(localeOf(lang), { hour: '2-digit', minute: '2-digit' })
+      : checkedAt.toLocaleString(localeOf(lang), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+    : ''
   const busy = setupChecking || updateChecking
 
   return (
@@ -114,7 +174,13 @@ export function StatusMenu() {
             {signedIn === undefined ? (
               <p>{health.kind === 'ok' ? t('status.checking') : '–'}</p>
             ) : signedIn ? (
-              <p>{t('status.signedInText')}</p>
+              <>
+                <p>{t('status.signedInText')}</p>
+                <button type="button" className={cx(small, 'inline-flex items-center gap-1.5')} onClick={signOut}>
+                  <LogOut className="size-3.5" />
+                  {t('status.signOut')}
+                </button>
+              </>
             ) : (
               <>
                 <p>{t('status.signedOutText')}</p>
@@ -127,6 +193,47 @@ export function StatusMenu() {
           <div className="border-t border-line" />
           <Row icon={<Boxes className="size-4" />} title={t('status.engine')} tone={engineTone}>
             <p>{health.kind === 'ok' ? t('status.engineRunning', { version: version || '?' }) : (health.detail ?? engineText)}</p>
+            {health.kind !== 'missing' && (
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  disabled={diagBusy}
+                  className={cx(small, 'inline-flex items-center gap-1.5 disabled:opacity-60')}
+                  onClick={async () => {
+                    setDiagBusy(true)
+                    const r = await api.diagnose()
+                    setDiagBusy(false)
+                    setOpen(false)
+                    dialogs.open({ kind: 'output', title: 'sbx diagnose', result: r })
+                  }}
+                >
+                  <Stethoscope className="size-3.5" />
+                  {t('status.diagnose')}
+                </button>
+                {health.kind === 'ok' && (
+                  <button
+                    type="button"
+                    className={cx(small, 'inline-flex items-center gap-1.5')}
+                    onClick={() => {
+                      setOpen(false)
+                      dialogs.open({
+                        kind: 'confirm',
+                        title: t('status.restartTitle'),
+                        confirmLabel: t('status.restart'),
+                        body: <div className="text-[13px]">{t('status.restartBody')}</div>,
+                        onConfirm: async () => {
+                          const r = await act('daemon', t('status.restart'), () => api.daemonRestart(), t('status.restarted'))
+                          if (r.ok) void refresh(false)
+                        }
+                      })
+                    }}
+                  >
+                    <Power className="size-3.5" />
+                    {t('status.restart')}
+                  </button>
+                )}
+              </div>
+            )}
             {health.kind === 'daemon-down' && health.stuckSocket && (
               <button type="button" className={small} onClick={() => void repairSocket()}>
                 {t('repair.button')}
@@ -159,7 +266,7 @@ export function StatusMenu() {
                   {update.managed && (
                     <button
                       type="button"
-                      className={cx(small, 'border-accent bg-accent text-white hover:bg-accent/90')}
+                      className={cx(small, 'border-accent bg-accent text-accent-fg hover:bg-accent/90')}
                       onClick={() => void openTerminal('', 'update-sbx').then(() => setOpen(false))}
                     >
                       {t('status.update')}
@@ -171,7 +278,12 @@ export function StatusMenu() {
                 </div>
               </>
             ) : (
-              <p>{update.state === 'current' ? t('status.upToDate') : update.state === 'unmanaged' ? t('status.unmanaged') : t('status.unknown')}</p>
+              <>
+                <p>{update.state === 'current' ? t('status.upToDate') : update.state === 'unmanaged' ? t('status.unmanaged') : t('status.unknown')}</p>
+                <button type="button" className={small} onClick={() => api.openExternal('https://docs.docker.com/ai/sandboxes/release-notes/')}>
+                  {t('status.releaseNotes')}
+                </button>
+              </>
             )}
           </Row>
           {appUpdate && appUpdate.state !== 'off' && (
@@ -200,7 +312,7 @@ export function StatusMenu() {
                           <div className="flex gap-2">
                             <button
                               type="button"
-                              className={cx(small, 'border-accent bg-accent text-white hover:bg-accent/90')}
+                              className={cx(small, 'border-accent bg-accent text-accent-fg hover:bg-accent/90')}
                               onClick={() => void installUpdate()}
                             >
                               {t('status.appInstall')}
@@ -219,7 +331,7 @@ export function StatusMenu() {
                         {appUpdate.url && (
                           <button
                             type="button"
-                            className={cx(small, 'border-accent bg-accent text-white hover:bg-accent/90')}
+                            className={cx(small, 'border-accent bg-accent text-accent-fg hover:bg-accent/90')}
                             onClick={() => api.openExternal(appUpdate.url ?? '')}
                           >
                             {t('status.appDownload')}
@@ -229,7 +341,20 @@ export function StatusMenu() {
                     )}
                   </>
                 ) : (
-                  <p>{appUpdate.state === 'current' ? t('status.appCurrent', { current: appUpdate.current }) : t('status.unknown')}</p>
+                  <>
+                    <p>{appUpdate.state === 'current' ? t('status.appCurrent', { current: appUpdate.current }) : t('status.unknown')}</p>
+                    <div className="flex flex-wrap gap-2">
+                      <button type="button" className={small} onClick={() => api.openExternal(docsUrl(lang))}>
+                        {t('status.appGuide')}
+                      </button>
+                      <button type="button" className={small} onClick={() => api.openExternal(`${REPO_URL}/releases`)}>
+                        {t('status.appChanges')}
+                      </button>
+                      <button type="button" className={small} onClick={() => api.openExternal(`${REPO_URL}/issues`)}>
+                        {t('status.appIssue')}
+                      </button>
+                    </div>
+                  </>
                 )}
               </Row>
             </>

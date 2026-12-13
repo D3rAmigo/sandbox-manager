@@ -1,6 +1,6 @@
 import { portExposed } from '@shared/security'
 import type { Approval, PolicyLog, PolicyRule, Sandbox } from '@shared/types'
-import { Ban, Cable, CircleCheck, Globe, Lock, Plus, RefreshCw, ShieldAlert, ShieldCheck, Trash2, TriangleAlert } from 'lucide-react'
+import { Ban, Cable, CircleCheck, Copy, Globe, Lock, Plus, RefreshCw, ShieldAlert, ShieldCheck, Trash2, TriangleAlert } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Rich, useI18n } from '../i18n'
 import { useStore } from '../store'
@@ -14,12 +14,16 @@ export function useLoader<T>(fn: () => Promise<T>, deps: unknown[]): { data: T |
   // fn changes on every render; the caller says through deps when it has to run again.
   const fnRef = useRef(fn)
   fnRef.current = fn
+  // Only the newest request may set the data: a slow answer to an older one is dropped.
+  const latest = useRef(0)
   const reload = useCallback(async () => {
+    const mine = ++latest.current
     setLoading(true)
     try {
-      setData(await fnRef.current())
+      const result = await fnRef.current()
+      if (mine === latest.current) setData(result)
     } finally {
-      setLoading(false)
+      if (mine === latest.current) setLoading(false)
     }
   }, [])
   const key = JSON.stringify(deps)
@@ -81,17 +85,35 @@ function RuleRow({ rule, onRemove }: { rule: PolicyRule; onRemove?: () => void }
   )
 }
 
+/** More rules than this get a search box. */
+const SEARCH_FROM = 5
+
 function RulesTable({ rules, onRemove }: { rules: PolicyRule[]; onRemove?: (r: PolicyRule) => void }) {
   const { t } = useI18n()
+  const [query, setQuery] = useState('')
   if (!rules.length) return <div className="px-3 py-4 text-[13px] text-muted">{t('rules.none')}</div>
+  const q = query.trim().toLowerCase()
+  const shown = q ? rules.filter((r) => `${r.decision} ${r.name} ${r.resources.join(' ')}`.toLowerCase().includes(q)) : rules
   return (
-    <table className="w-full text-[13px]">
-      <tbody>
-        {rules.map((r) => (
-          <RuleRow key={r.id} rule={r} onRemove={onRemove ? () => onRemove(r) : undefined} />
-        ))}
-      </tbody>
-    </table>
+    <>
+      {rules.length > SEARCH_FROM && (
+        <div className="flex items-center gap-2 border-b border-line px-3 py-2">
+          <input className={inputCls} placeholder={t('rules.search')} aria-label={t('rules.search')} value={query} onChange={(e) => setQuery(e.target.value)} />
+          <span className="shrink-0 text-[12px] text-muted">{t('rules.shown', { shown: shown.length, total: rules.length })}</span>
+        </div>
+      )}
+      {shown.length === 0 ? (
+        <div className="px-3 py-4 text-[13px] text-muted">{t('rules.noMatches')}</div>
+      ) : (
+        <table className="w-full text-[13px]">
+          <tbody>
+            {shown.map((r) => (
+              <RuleRow key={r.id} rule={r} onRemove={onRemove ? () => onRemove(r) : undefined} />
+            ))}
+          </tbody>
+        </table>
+      )}
+    </>
   )
 }
 
@@ -188,11 +210,22 @@ function useRemoveRule(sandbox: string | undefined, reload: () => void) {
   }
 }
 
-function PolicyLogView({ sandbox }: { sandbox?: string }) {
+function PolicyLogView({ sandbox, onChanged }: { sandbox?: string; onChanged?: () => void }) {
   const { data, loading, reload } = useLoader<{ ok: boolean; log: PolicyLog; error?: string }>(() => api.policyLog(sandbox), [sandbox])
+  const { act, sandboxes } = useStore()
   const { t } = useI18n()
   const [which, setWhich] = useState<'blocked' | 'allowed'>('blocked')
   const rows = data?.log[which] ?? []
+  // The log names a sandbox by id or by name; a rule is only ever added for one sandbox, never globally.
+  const nameOf = (idOrName: string) => sandboxes.find((s) => s.id === idOrName || s.name === idOrName)?.name
+  const allow = async (host: string, target: string) => {
+    const rule = `allow ${host}`
+    const r = await act('policy', t('rule.addLabel', { rule }), () => api.policyAdd('allow', host, target), t('rule.added', { rule }))
+    if (r.ok) {
+      void reload()
+      onChanged?.()
+    }
+  }
   return (
     <div>
       <SectionTitle
@@ -229,18 +262,33 @@ function PolicyLogView({ sandbox }: { sandbox?: string }) {
                   <th className="px-2 font-medium">{t('log.count')}</th>
                   <th className="px-2 font-medium">{t('log.last')}</th>
                   {which === 'blocked' && <th className="px-2 font-medium">{t('log.reason')}</th>}
+                  {which === 'blocked' && <th className="px-2" />}
                 </tr>
               </thead>
               <tbody>
                 {rows.map((e, i) => (
                   <tr key={i} className="border-b border-line last:border-0">
-                    {!sandbox && <td className="px-3 py-1.5">{e.sandbox_id}</td>}
+                    {!sandbox && <td className="px-3 py-1.5">{nameOf(e.sandbox_id) ?? e.sandbox_id}</td>}
                     <td className="selectable px-3 py-1.5 font-mono">{e.host}</td>
                     <td className="px-2">{e.count ?? ''}</td>
                     <td className="px-2 whitespace-nowrap text-muted" title={fmtDate(e.last_seen)}>
                       {fmtRelative(e.last_seen)}
                     </td>
                     {which === 'blocked' && <td className="px-2 text-muted">{e.reason}</td>}
+                    {which === 'blocked' && (
+                      <td className="px-2 py-1 text-right">
+                        {(sandbox ?? nameOf(e.sandbox_id)) ? (
+                          <Button
+                            size="sm"
+                            variant="subtle"
+                            icon={<CircleCheck className="size-3.5" />}
+                            onClick={() => void allow(e.host, (sandbox ?? nameOf(e.sandbox_id)) as string)}
+                          >
+                            {t('log.allowHost')}
+                          </Button>
+                        ) : null}
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
@@ -391,22 +439,82 @@ export function PortsPanel({ sb }: { sb: Sandbox }) {
 }
 
 /** Network section inside a sandbox's detail page. */
+/** Copy a sandbox's own rules to another sandbox, one sbx call per rule; what fails is reported at the end. */
+function useCopyRules(from: string, rules: PolicyRule[]) {
+  const { act, sandboxes } = useStore()
+  const { t } = useI18n()
+  const dialogs = useDialogs()
+  const others = sandboxes.filter((s) => s.name !== from)
+  return () => {
+    const choice = { target: others[0]?.name ?? '' }
+    dialogs.open({
+      kind: 'confirm',
+      title: t('rules.copyTitle', { name: from }),
+      confirmLabel: t('rules.copyConfirm'),
+      body: (
+        <div className="space-y-3 text-[13px]">
+          <div>{t('rules.copyBody', { count: rules.length })}</div>
+          <select className={inputCls} defaultValue={choice.target} aria-label={t('rules.copyTarget')} onChange={(e) => (choice.target = e.target.value)}>
+            {others.map((o) => (
+              <option key={o.name} value={o.name}>
+                {o.name}
+              </option>
+            ))}
+          </select>
+          <div className="text-[12px] text-muted">{t('rules.copyHint')}</div>
+        </div>
+      ),
+      onConfirm: () => {
+        const target = choice.target
+        if (!target) return
+        void act(
+          'policy',
+          t('rules.copyLabel', { target }),
+          async () => {
+            const failed: string[] = []
+            for (const r of rules) {
+              const res = await api.policyAdd(r.decision === 'deny' ? 'deny' : 'allow', r.resources.join(','), target)
+              if (!res.ok) failed.push(`${r.decision} ${r.resources.join(',')}: ${res.error ?? res.stderr}`.trim())
+            }
+            return failed.length
+              ? { ok: false, code: 1, stdout: '', stderr: failed.join('\n'), error: failed.join('\n') }
+              : { ok: true, code: 0, stdout: '', stderr: '' }
+          },
+          t('rules.copied', { count: rules.length, target })
+        )
+      }
+    })
+  }
+}
+
 export function SandboxNetwork({ sb }: { sb: Sandbox }) {
-  const { go } = useStore()
+  const { go, sandboxes } = useStore()
   const { t } = useI18n()
   const { data, loading, reload } = useLoader(() => api.policyList(sb.name), [sb.name])
   const remove = useRemoveRule(sb.name, () => void reload())
   const vmRules = (data?.rules ?? []).filter((r) => !isGlobal(r))
   const globalRules = (data?.rules ?? []).filter(isGlobal)
   const [showGlobal, setShowGlobal] = useState(false)
+  const copyRules = useCopyRules(sb.name, vmRules)
   return (
     <div className="space-y-6">
       <div>
         <SectionTitle
           right={
-            <IconButton title={t('common.reload')} onClick={() => void reload()}>
-              <RefreshCw className={cx('size-4', loading && 'animate-spin')} />
-            </IconButton>
+            <>
+              <Button
+                size="sm"
+                variant="subtle"
+                icon={<Copy className="size-3.5" />}
+                disabled={vmRules.length === 0 || sandboxes.length < 2}
+                onClick={copyRules}
+              >
+                {t('rules.copy')}
+              </Button>
+              <IconButton title={t('common.reload')} onClick={() => void reload()}>
+                <RefreshCw className={cx('size-4', loading && 'animate-spin')} />
+              </IconButton>
+            </>
           }
         >
           {t('net.vmRules')}
@@ -441,7 +549,7 @@ export function SandboxNetwork({ sb }: { sb: Sandbox }) {
       </div>
       <PortsPanel sb={sb} />
       <ApprovalsView sandbox={sb.name} />
-      <PolicyLogView sandbox={sb.name} />
+      <PolicyLogView sandbox={sb.name} onChanged={() => void reload()} />
     </div>
   )
 }
@@ -461,7 +569,7 @@ export function NetworkPage() {
   }
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center gap-3 px-6 pb-4 pt-5">
+      <div className="flex items-center gap-3 page-x pb-4 pt-5">
         <div className="flex-1">
           <h1 className="text-[22px] font-semibold">{t('net.title')}</h1>
           <div className="text-[12.5px] text-muted">{t('net.subtitle')}</div>
@@ -470,7 +578,7 @@ export function NetworkPage() {
           {t('common.reload')}
         </Button>
       </div>
-      <div className="min-h-0 flex-1 space-y-6 overflow-auto px-6 pb-6">
+      <div className="min-h-0 flex-1 space-y-6 overflow-auto page-x pb-6">
         <ApprovalsView />
         <div>
           <SectionTitle>{t('net.vmRulesAll')}</SectionTitle>
@@ -502,7 +610,7 @@ export function NetworkPage() {
             </div>
           </Card>
         </div>
-        <PolicyLogView />
+        <PolicyLogView onChanged={() => void reload()} />
       </div>
     </div>
   )

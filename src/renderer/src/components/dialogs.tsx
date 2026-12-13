@@ -6,6 +6,7 @@ import {
   Bot,
   ChevronRight,
   FolderOpen,
+  Lock,
   Monitor,
   Plus,
   RotateCcw,
@@ -17,8 +18,9 @@ import {
   X
 } from 'lucide-react'
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from 'react'
-import { openDesktop, rememberDesktop } from '../desktop'
+import { forgetDesktop, openDesktop, rememberDesktop } from '../desktop'
 import { Rich, useI18n } from '../i18n'
+import { isProtected, setProtected, useProtected } from '../protect'
 import { useStore } from '../store'
 import { api, resultText } from '../util'
 import { AgentPicker } from './Agents'
@@ -166,7 +168,9 @@ function CreateDialog({ onClose }: { onClose: () => void }) {
   const submit = async () => {
     setErr('')
     setBusy(true)
-    if (desktop && !desktopReady) {
+    // The template check may not have answered yet; ask again instead of rebuilding a template that exists.
+    const ready = desktop && desktopReady === null ? (await api.desktopReady()) === true : desktopReady
+    if (desktop && !ready) {
       setPhase('build')
       const b = await act('desktop-build', t('desktop.buildLabel'), () => api.desktopBuild(), t('desktop.buildOk'))
       if (!b.ok) {
@@ -368,11 +372,112 @@ function TypeToConfirm({ name, value, onChange }: { name: string; value: string;
   )
 }
 
+/** Shown instead of the Delete and Re-create dialogs for a sandbox the user marked as protected. */
+function ProtectedBlock({ name, onClose }: { name: string; onClose: () => void }) {
+  const { t } = useI18n()
+  return (
+    <Dialog
+      title={t('protect.blockedTitle', { name })}
+      icon={<Lock className="size-4 text-warn" />}
+      onClose={onClose}
+      footer={
+        <>
+          <Button onClick={onClose}>{t('common.cancel')}</Button>
+          <Button onClick={() => setProtected(name, false)}>{t('protect.off')}</Button>
+        </>
+      }
+    >
+      <Callout tone="warn" icon={<Lock className="size-4 text-warn" />}>
+        <Rich text={t('protect.blockedBody')} />
+      </Callout>
+    </Dialog>
+  )
+}
+
+/** Stops a sandbox; a protected one only after the user confirms. */
+/** Saves a sandbox's settings to a file the user picks. */
+export function useExportPlan(): (name: string) => void {
+  const { toast } = useStore()
+  const { t } = useI18n()
+  return (name: string) =>
+    void api.exportPlan(name).then((r) => {
+      if (r.ok) toast({ tone: 'ok', title: t('plan.exported'), body: r.path })
+      else if (!r.canceled) toast({ tone: 'bad', title: t('plan.exportFailed'), body: r.error })
+    })
+}
+
+/** Creates a sandbox from a settings file: the user picks the file, sees what is in it, and confirms. */
+export function useImportPlan(): () => void {
+  const { act, toast } = useStore()
+  const { t } = useI18n()
+  const dialogs = useDialogs()
+  return () =>
+    void api.importPlan().then((r) => {
+      if (!r.ok || !r.plan) {
+        if (!r.canceled) toast({ tone: 'bad', title: t('plan.importFailed'), body: r.error })
+        return
+      }
+      const plan = r.plan
+      const c = plan.create
+      dialogs.open({
+        kind: 'confirm',
+        title: t('plan.importConfirmTitle', { name: c.name }),
+        confirmLabel: t('plan.importConfirm'),
+        body: (
+          <div className="space-y-2 text-[13px]">
+            <dl className="grid grid-cols-[110px_1fr] gap-y-1">
+              <dt className="text-muted">{t('col.name')}</dt>
+              <dd className="font-mono">{c.name}</dd>
+              <dt className="text-muted">{t('col.agent')}</dt>
+              <dd>{c.agent}</dd>
+              <dt className="text-muted">{t('detail.workdir')}</dt>
+              <dd className="font-mono break-all">{c.workspace || '–'}</dd>
+              <dt className="text-muted">{t('col.ports')}</dt>
+              <dd>{c.ports.length ? c.ports.join(', ') : '–'}</dd>
+              <dt className="text-muted">{t('plan.rulesLabel')}</dt>
+              <dd>{plan.rules.length}</dd>
+            </dl>
+            {plan.notes.map((n) => (
+              <div key={n} className="text-[12px] text-warn">
+                {n}
+              </div>
+            ))}
+            <div className="text-[12px] text-muted">{t('plan.importHint')}</div>
+          </div>
+        ),
+        onConfirm: () => void act('create', t('plan.importLabel', { name: c.name }), () => api.createFromPlan(plan), t('plan.imported', { name: c.name }))
+      })
+    })
+}
+
+export function useStopSandbox(): (name: string) => void {
+  const { act } = useStore()
+  const { t } = useI18n()
+  const dialogs = useDialogs()
+  return (name: string) => {
+    const stop = () => void act(`sb:${name}`, t('sb.stopping', { name }), () => api.stop(name), t('sb.stopped', { name }))
+    if (!isProtected(name)) return stop()
+    dialogs.open({
+      kind: 'confirm',
+      title: t('protect.stopTitle', { name }),
+      confirmLabel: t('protect.stopConfirm'),
+      body: (
+        <Callout tone="warn" icon={<Lock className="size-4 text-warn" />}>
+          <Rich text={t('protect.stopBody')} />
+        </Callout>
+      ),
+      onConfirm: stop
+    })
+  }
+}
+
 function DeleteDialog({ name, onClose }: { name: string; onClose: () => void }) {
   const { act, go, view } = useStore()
   const { t } = useI18n()
+  const { has } = useProtected()
   const [typed, setTyped] = useState('')
   const [busy, setBusy] = useState(false)
+  if (has(name)) return <ProtectedBlock name={name} onClose={onClose} />
   return (
     <Dialog
       title={t('delete.title', { name })}
@@ -392,6 +497,7 @@ function DeleteDialog({ name, onClose }: { name: string; onClose: () => void }) 
               const r = await act(`sb:${name}`, t('delete.label', { name }), () => api.remove(name), t('delete.ok', { name }))
               setBusy(false)
               if (r.ok) {
+                forgetDesktop(name)
                 onClose()
                 if (view.page === 'detail') go({ page: 'overview' })
               }
@@ -421,6 +527,7 @@ function RecreateDialog({ name, onClose }: { name: string; onClose: () => void }
   const [busy, setBusy] = useState(false)
   const [cpus, setCpus] = useState('')
   const [memory, setMemory] = useState('')
+  const { has } = useProtected()
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: read the plan once per sandbox; a language switch must not reset the form.
   useEffect(() => {
@@ -432,6 +539,7 @@ function RecreateDialog({ name, onClose }: { name: string; onClose: () => void }
       } else setErr(r.error ?? t('recreate.readFailed'))
     })
   }, [name])
+  if (has(name)) return <ProtectedBlock name={name} onClose={onClose} />
 
   const c = plan?.create
   return (

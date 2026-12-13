@@ -67,6 +67,11 @@ body {
   overflow: hidden;
 }
 .selectable, pre, code, input, textarea { user-select: text; }
+/* A visible focus ring for keyboard users; the mouse does not trigger it. */
+button:focus-visible, a:focus-visible, [role="tab"]:focus-visible, [role="menuitem"]:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
 .drag { -webkit-app-region: drag; }
 .no-drag { -webkit-app-region: no-drag; }
 
@@ -80,4 +85,36 @@ body {
 .anim-pop { animation: pop-in 160ms ease-out; }
 
 .xterm { padding: 8px 0 0 10px; height: 100%; }
-.xterm-viewport::-webkit-scrollbar-thumb { background: rgba(255,255,255,.18); background-clip: content-box; }
+.xterm-viewport::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--term-fg, #fff) 25%, transparent); background-clip: content-box; }
+
+/* xterm paints its scroll area black by default; follow the terminal colors (dark or light) instead. */
+.xterm .xterm-viewport {
+  background-color: var(--term-bg) !important;
+}
+
+/* ---- Windows 11 look (Settings > Look) ---- */
+/* Mica: the window material shows through wherever the page has no colour of its own. */
+.mica {
+  --bg: transparent;
+}
+/* Type ramp of Windows: 14 px body text, 12 px captions, Display face for page titles. */
+.look-win11 {
+  line-height: 1.4286;
+}
+.look-win11 h1 {
+  font-family: "Segoe UI Variable Display", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+.look-win11 [class*="text-[13px]"] { font-size: 14px; }
+.look-win11 [class*="text-[12.5px]"],
+.look-win11 [class*="text-[11.5px]"] { font-size: 12px; }
+/* Spacing on the 4 px grid: the 10 px steps become 12 px and the 6 px gaps between an icon and its text 8 px. */
+.look-win11 [class*="px-2.5"]:not([class*="pl-"], [class*="pr-"]) { padding-inline: 12px; }
+.look-win11 [class*="py-2.5"]:not([class*="pt-"], [class*="pb-"]) { padding-block: 12px; }
+.look-win11 [class*="gap-2.5"] { gap: 12px; }
+.look-win11 [class*="gap-1.5"] { gap: 8px; }
+
+/* Every page uses the same column: at least 24 px from the edge, and on wide windows a centred column of 72 rem. */
+.page-x {
+  padding-inline: max(1.5rem, calc((100% - 72rem) / 2));
+}

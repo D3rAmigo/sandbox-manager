@@ -6,6 +6,56 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-13
+
+### Added
+- Settings → Look: choose between the standard look and a Modern look (Mica background, the
+  Windows accent color, switches, wide navigation, Windows type sizes and a 4 px grid).
+- The navigation can be folded to icons.
+- Info bars across the top of every page for an app or sbx update, and for an sbx that is missing
+  or does not answer.
+- Status menu: sign out of Docker (the dialog lists the running sandboxes that sbx stops first), a
+  diagnose report, restart of the daemon, links to the guide, changes and bug reports, and the day
+  of the last check when it is not today.
+- Overview: Select several sandboxes to start or stop them together (protected ones are never
+  stopped this way).
+- Export a sandbox's settings to a file and create a sandbox from such a file.
+- Network: copy the rules of one sandbox to another.
+- A notification when a sandbox stops that you did not stop.
+- Terminals: after a restart the restored tabs keep their names and the tab that was in front.
+- Protect: mark a sandbox as important in its … menu. Delete and Recreate are blocked, Stop asks
+  first, and the storage cleanup skips it. The mark only exists in the app.
+- Recreate saves the sandbox's settings as a file in the app's data folder before it deletes
+  anything (the newest 20 are kept), and names the file if creating it again fails.
+- Storage: bars per type with the share that can be freed, and the size of every sandbox; the raw
+  `sbx df` output stays one click away.
+- Activity: search, an errors-only filter, red marking of failed commands, copy a command or the
+  whole list.
+- Network: "Allow" on a blocked host in the policy log adds the rule for that sandbox only;
+  search for long rule lists.
+- Details tab: grouped values, copy buttons for IDs and paths, "–" for values sbx does not report.
+- Terminals: text size (buttons, Ctrl +/−/0, Ctrl+wheel), rename, duplicate and reorder tabs, a
+  light terminal theme, and a button that jumps back to the end.
+- Settings: theme "System", refresh interval, terminal colors, taskbar counter, and a reset.
+
+### Changed
+- The counter on the taskbar or dock icon is now off by default (Settings → Taskbar icon).
+- The sandbox list hides columns when the window is narrow, and the sidebar scrolls on low windows.
+- All pages share one centred column on wide windows, so Settings, Credentials, MCP, Storage and the
+  list pages line up.
+- Menus and dialogs work with the keyboard: Escape closes them, Tab stays inside a dialog, and
+  there is a visible focus ring.
+
+### Fixed
+- The ... menu of a sandbox card no longer slips under the card below it.
+- The Details tab no longer shows "undefined"; missing values show as a dash.
+- Pasting into a terminal (Ctrl+Shift+V) now uses the terminal's own paste, so programs that ask
+  for bracketed paste get it.
+- Slow answers to an older request no longer overwrite newer data on the network pages.
+- An upload with one bad path no longer discards the results of the files already copied.
+- The time in the status menu uses the app's language; the icon counter no longer disappears
+  above 999.
+
 ## [1.6.1] - 2026-12-13
 
 ### Added
@@ -151,7 +201,8 @@ this update.
 - First version: overview, terminals, lifecycle, recreate, network rules, ports, approvals, policy
   log, activity log, setup checklist and installer step for Docker Sandboxes.
 
-[Unreleased]: https://github.com/D3rAmigo/sandbox-manager/compare/v1.6.1...HEAD
+[Unreleased]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v2.0.0
 [1.6.1]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v1.6.1
 [1.6.0]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v1.6.0
 [1.5.1]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v1.5.1

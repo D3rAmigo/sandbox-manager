@@ -1,4 +1,4 @@
-import { LoaderCircle, X } from 'lucide-react'
+import { CircleCheck, CircleX, Info, LoaderCircle, TriangleAlert, X } from 'lucide-react'
 import { type ButtonHTMLAttributes, type ReactNode, useEffect, useId, useRef } from 'react'
 import { useI18n } from '../i18n'
 
@@ -114,6 +114,10 @@ export function Field({ label, hint, children }: { label: string; hint?: ReactNo
 export const inputCls =
   'h-8 w-full rounded-md border border-line bg-surface-2 px-2.5 text-[13px] text-fg outline-none transition-colors placeholder:text-muted/70 focus:border-accent focus:bg-surface'
 
+/** Open dialogs, innermost last: only the one on top reacts to Escape and Tab. */
+const dialogStack: symbol[] = []
+const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
+
 export function Dialog({
   title,
   icon,
@@ -132,11 +136,53 @@ export function Dialog({
   const { t } = useI18n()
   const ref = useRef<HTMLDivElement>(null)
   const titleId = useId()
+  // The latest onClose without re-registering the keyboard handling on every render.
+  const closeRef = useRef(onClose)
   useEffect(() => {
-    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', k)
-    return () => window.removeEventListener('keydown', k)
-  }, [onClose])
+    closeRef.current = onClose
+  })
+  useEffect(() => {
+    const box = ref.current
+    const token = Symbol('dialog')
+    dialogStack.push(token)
+    const before = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    // Focus moves into the dialog (unless a field already took it with autoFocus) and comes back when it closes.
+    if (box && !box.contains(document.activeElement)) {
+      const body = box.querySelector<HTMLElement>('[data-dialog-body]')
+      ;(body?.querySelector<HTMLElement>(FOCUSABLE) ?? box).focus()
+    }
+    const key = (e: KeyboardEvent) => {
+      if (dialogStack[dialogStack.length - 1] !== token) return
+      if (e.key === 'Escape') {
+        // Only the dialog on top closes, and nothing else listening for Escape reacts as well.
+        e.preventDefault()
+        e.stopPropagation()
+        closeRef.current()
+      } else if (e.key === 'Tab' && box) {
+        const items = [...box.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.offsetParent !== null)
+        const first = items[0]
+        const last = items[items.length - 1]
+        const active = document.activeElement
+        const inside = box.contains(active)
+        if (!first || !last) {
+          e.preventDefault()
+          box.focus()
+        } else if (e.shiftKey && (active === first || !inside || active === box)) {
+          e.preventDefault()
+          last.focus()
+        } else if (!e.shiftKey && (active === last || !inside)) {
+          e.preventDefault()
+          first.focus()
+        }
+      }
+    }
+    window.addEventListener('keydown', key, true)
+    return () => {
+      window.removeEventListener('keydown', key, true)
+      dialogStack.splice(dialogStack.indexOf(token), 1)
+      if (before?.isConnected) before.focus()
+    }
+  }, [])
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-6 anim-fade"
@@ -147,7 +193,11 @@ export function Dialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={cx('flex max-h-full w-full flex-col overflow-hidden rounded-xl border border-line-strong bg-surface shadow-2xl anim-pop', width)}
+        tabIndex={-1}
+        className={cx(
+          'flex max-h-full w-full flex-col overflow-hidden rounded-xl border border-line-strong bg-surface shadow-2xl outline-none anim-pop',
+          width
+        )}
       >
         <div className="flex items-center gap-2 border-b border-line px-5 py-3.5">
           {icon}
@@ -158,7 +208,9 @@ export function Dialog({
             <X className="size-4" />
           </IconButton>
         </div>
-        <div className="min-h-0 flex-1 overflow-auto px-5 py-4">{children}</div>
+        <div data-dialog-body className="min-h-0 flex-1 overflow-auto px-5 py-4">
+          {children}
+        </div>
         {footer && <div className="flex justify-end gap-2 border-t border-line bg-surface-2/60 px-5 py-3">{footer}</div>}
       </div>
     </div>
@@ -172,6 +224,76 @@ export function Callout({ tone, icon, children }: { tone: 'warn' | 'bad' | 'acce
       {icon && <div className="mt-0.5 shrink-0">{icon}</div>}
       <div className="min-w-0 flex-1">{children}</div>
     </div>
+  )
+}
+
+/**
+ * A bar across the top of the content, like the Windows InfoBar: a coloured edge, an icon, a title with its message,
+ * buttons on the right and a close button when it can be dismissed.
+ */
+export function InfoBar({
+  tone,
+  title,
+  children,
+  actions,
+  onClose
+}: {
+  tone: 'info' | 'ok' | 'warn' | 'bad'
+  title: string
+  children?: ReactNode
+  actions?: ReactNode
+  onClose?: () => void
+}) {
+  const { t } = useI18n()
+  const look = {
+    info: { cls: 'border-accent/40 bg-accent/10', bar: 'bg-accent', icon: <Info className="size-4 text-accent" /> },
+    ok: { cls: 'border-ok/40 bg-ok/10', bar: 'bg-ok', icon: <CircleCheck className="size-4 text-ok" /> },
+    warn: { cls: 'border-warn/40 bg-warn/10', bar: 'bg-warn', icon: <TriangleAlert className="size-4 text-warn" /> },
+    bad: { cls: 'border-bad/40 bg-bad/10', bar: 'bg-bad', icon: <CircleX className="size-4 text-bad" /> }
+  }[tone]
+  return (
+    <div
+      role={tone === 'bad' ? 'alert' : 'status'}
+      className={cx('relative flex items-center gap-3 overflow-hidden rounded-lg border py-2.5 pl-4 pr-2 text-[13px] anim-fade', look.cls)}
+    >
+      <span className={cx('absolute inset-y-0 left-0 w-1', look.bar)} />
+      <span className="shrink-0">{look.icon}</span>
+      <div className="min-w-0 flex-1">
+        <span className="font-semibold">{title}</span>
+        {children && <span className="ml-2 text-muted">{children}</span>}
+      </div>
+      {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+      {onClose && (
+        <button
+          type="button"
+          title={t('common.close')}
+          aria-label={t('common.close')}
+          className="shrink-0 rounded p-1 text-muted hover:bg-surface-3 hover:text-fg"
+          onClick={onClose}
+        >
+          <X className="size-3.5" />
+        </button>
+      )}
+    </div>
+  )
+}
+
+/** A Windows-style on/off switch. */
+export function Switch({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label?: string }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={() => onChange(!checked)}
+      className={cx(
+        'relative inline-flex h-5 w-10 shrink-0 items-center rounded-full border transition-colors duration-150',
+        checked ? 'border-transparent bg-accent' : 'border-fg/50 bg-transparent hover:bg-surface-3'
+      )}
+    >
+      <span className={cx('absolute size-3 rounded-full transition-all duration-150', checked ? 'left-[22px] bg-accent-fg' : 'left-1 bg-fg/70')} />
+    </button>
   )
 }
 
@@ -210,6 +332,8 @@ export function Segmented<T extends string>({
           type="button"
           key={o.value}
           title={o.title}
+          aria-label={o.title}
+          aria-pressed={value === o.value}
           onClick={() => onChange(o.value)}
           className={cx(
             'inline-flex h-7 items-center gap-1 rounded px-2 text-[12.5px] transition-colors',

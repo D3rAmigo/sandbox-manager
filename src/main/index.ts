@@ -1,12 +1,26 @@
 import { existsSync } from 'node:fs'
-import { readFile } from 'node:fs/promises'
-import { homedir } from 'node:os'
+import { readFile, stat, writeFile } from 'node:fs/promises'
+import { homedir, release } from 'node:os'
 import { extname, join, resolve, sep } from 'node:path'
 import { hostOf, type Lang, resolveLang, setHost } from '@shared/i18n'
 import { type Notices, parseNotices } from '@shared/notices'
 import { externalUrlAllowed } from '@shared/security'
 import type { AppInfo, NotifyRequest } from '@shared/types'
-import { app, BrowserWindow, dialog, type IpcMainInvokeEvent, ipcMain, Menu, Notification, nativeImage, protocol, session, shell } from 'electron'
+import {
+  app,
+  BrowserWindow,
+  dialog,
+  type IpcMainInvokeEvent,
+  ipcMain,
+  Menu,
+  Notification,
+  nativeImage,
+  nativeTheme,
+  protocol,
+  session,
+  shell,
+  systemPreferences
+} from 'electron'
 import { appUpdateCheck, installAppUpdate, latestSbxRelease } from './appUpdate'
 import { Desktop } from './desktop'
 import { Extras } from './extras'
@@ -64,12 +78,34 @@ function serveUi(): void {
 setHost(hostOf(process.platform))
 const isMac = process.platform === 'darwin'
 const sbx = new SbxService()
+sbx.planBackupDir = join(app.getPath('userData'), 'recreate-backups')
 let win: BrowserWindow | null = null
 let ptys: PtyManager
 
 const THEME = {
   dark: { color: '#1c1c1f', symbolColor: '#e6e6e6' },
   light: { color: '#f3f3f3', symbolColor: '#1b1b1b' }
+}
+
+let currentTheme: 'dark' | 'light' = 'dark'
+/** True while the Windows 11 look has the system Mica material behind a transparent page. */
+let micaOn = false
+
+/** Mica needs Windows 11 22H2 (build 22621) or newer. */
+function micaSupported(): boolean {
+  return process.platform === 'win32' && Number(release().split('.')[2]) >= 22621
+}
+
+/** Window background and the caption buttons follow the theme; with Mica both stay transparent so the material shows. */
+function applyChrome(): void {
+  if (!win || win.isDestroyed()) return
+  const theme = THEME[currentTheme]
+  try {
+    if (!isMac) win.setTitleBarOverlay({ color: micaOn ? '#00000000' : theme.color, symbolColor: theme.symbolColor, height: 40 })
+    win.setBackgroundColor(micaOn ? '#00000000' : theme.color)
+  } catch {
+    /* overlay not supported */
+  }
 }
 
 function send(channel: string, ...args: unknown[]): void {
@@ -211,8 +247,50 @@ function registerIpc(): void {
   handle('sbx:create', (o) => sbx.create(o))
   handle('sbx:recreatePlan', (n: string) => sbx.recreatePlan(n))
   handle('sbx:recreate', (n: string, plan) => sbx.recreate(n, plan))
+  handle('sbx:createFromPlan', (plan) => sbx.createFromPlan(plan))
+  // A sandbox's settings as a file the user keeps, and the way back in.
+  handle('plan:export', async (n: string) => {
+    const r = await sbx.recreatePlan(n)
+    if (!r.ok || !r.plan) return { ok: false, error: r.error }
+    if (!win) return { ok: false, canceled: true }
+    const pick = await dialog.showSaveDialog(win, {
+      title: mt('plan.exportTitle'),
+      defaultPath: `${n}.sandbox.json`,
+      filters: [{ name: 'JSON', extensions: ['json'] }]
+    })
+    if (pick.canceled || !pick.filePath) return { ok: false, canceled: true }
+    await writeFile(pick.filePath, `${JSON.stringify(r.plan, null, 2)}\n`, 'utf8')
+    return { ok: true, path: pick.filePath }
+  })
+  handle('plan:import', async () => {
+    if (!win) return { ok: false, canceled: true }
+    const pick = await dialog.showOpenDialog(win, {
+      title: mt('plan.importTitle'),
+      properties: ['openFile'],
+      filters: [{ name: 'JSON', extensions: ['json'] }]
+    })
+    const file = pick.filePaths[0]
+    if (pick.canceled || !file) return { ok: false, canceled: true }
+    if ((await stat(file)).size > 1_000_000) return { ok: false, error: mt('plan.tooBig') }
+    try {
+      const plan = JSON.parse(await readFile(file, 'utf8'))
+      await sbx.validatePlan(plan)
+      return {
+        ok: true,
+        plan: {
+          create: plan.create,
+          rules: plan.rules,
+          notes: Array.isArray(plan.notes) ? plan.notes.filter((x: unknown) => typeof x === 'string').slice(0, 20) : []
+        }
+      }
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : String(err) }
+    }
+  })
   handle('sbx:diagnose', () => sbx.diagnose())
   handle('sbx:daemonStart', () => sbx.daemonStart())
+  handle('sbx:daemonRestart', () => sbx.daemonRestart())
+  handle('sbx:logout', () => sbx.logout())
   handle('sbx:repairSocket', () => sbx.repairSocket())
   handle('sbx:setupCheck', () => sbx.setupCheck())
   handle('sbx:updateCheck', () => sbx.updateCheck(latestSbxRelease))
@@ -310,11 +388,13 @@ function registerIpc(): void {
     if (!win.isFocused()) win.flashFrame(true)
   })
   ipcMain.on('app:badge', (e, count: unknown, png: unknown) => {
-    if (e.sender !== win?.webContents || typeof count !== 'number' || !Number.isInteger(count) || count < 0 || count > 999) return
+    if (e.sender !== win?.webContents || typeof count !== 'number' || !Number.isInteger(count) || count < 0) return
+    // The icon says 99+ anyway; the number only has to stay sane for the screen reader text and the dock.
+    const shown = Math.min(count, 999)
     if (process.platform === 'win32') {
       const ok = typeof png === 'string' && /^data:image\/png;base64,[A-Za-z0-9+/=]{1,40000}$/.test(png)
-      win.setOverlayIcon(count > 0 && ok ? nativeImage.createFromDataURL(png) : null, count > 0 ? mt('badge.text', { count }) : '')
-    } else app.setBadgeCount(count)
+      win.setOverlayIcon(shown > 0 && ok ? nativeImage.createFromDataURL(png) : null, shown > 0 ? mt('badge.text', { count: shown }) : '')
+    } else app.setBadgeCount(shown)
   })
 
   handle('term:open', async (req) => ({ ok: true, info: await ptys.open(req) }))
@@ -351,11 +431,29 @@ function registerIpc(): void {
   })
   ipcMain.on('theme:set', (e, theme: unknown) => {
     if (e.sender !== win?.webContents || (theme !== 'dark' && theme !== 'light')) return
+    currentTheme = theme
+    applyChrome()
+  })
+  // The look is a renderer setting; the Windows 11 look also needs the window material and the matching native theme.
+  handle('look:apply', (look: unknown, setting: unknown) => {
+    if ((look !== 'classic' && look !== 'windows11') || (setting !== 'system' && setting !== 'dark' && setting !== 'light')) throw new Error('bad look')
+    micaOn = look === 'windows11' && micaSupported()
     try {
-      if (!isMac) win.setTitleBarOverlay({ ...THEME[theme], height: 40 })
-      win.setBackgroundColor(THEME[theme].color)
+      win?.setBackgroundMaterial(micaOn ? 'mica' : 'none')
     } catch {
-      /* overlay not supported */
+      micaOn = false
+    }
+    // The material is dark or light by the native theme, so it has to follow the app's own theme setting.
+    nativeTheme.themeSource = micaOn ? setting : 'system'
+    applyChrome()
+    return { mica: micaOn }
+  })
+  // The accent colour is only read, never changed. It is empty where the system has none.
+  handle('app:accent', () => {
+    try {
+      return systemPreferences.getAccentColor()
+    } catch {
+      return ''
     }
   })
 }
@@ -395,6 +493,12 @@ if (!app.requestSingleInstanceLock()) {
 
   app.whenReady().then(() => {
     app.setAppUserModelId(APP_ID)
+    // Follow the system accent colour while the app runs (Windows and macOS only).
+    try {
+      systemPreferences.on('accent-color-changed' as never, ((_e: unknown, color: string) => send('accent:changed', color)) as never)
+    } catch {
+      /* not supported on this platform */
+    }
     // No application menu in the installed app: it only offers reload and developer tools.
     // macOS needs one for Quit, Hide and the edit shortcuts (copy and paste in text fields).
     if (isMac) Menu.setApplicationMenu(Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }]))

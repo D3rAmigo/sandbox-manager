@@ -1,6 +1,7 @@
 // Types shared by main, preload and renderer.
 
 import type { Notices } from './notices'
+import type { StorageSandbox } from './storage'
 
 export interface PortMapping {
   host_ip?: string
@@ -286,9 +287,18 @@ export interface SbxmApi {
   remove(name: string): Promise<CmdResult>
   create(opts: CreateOptions): Promise<CmdResult>
   recreatePlan(name: string): Promise<{ ok: boolean; plan?: RecreatePlan; error?: string }>
+  /** Creates a sandbox from a plan read from a file; fails if the name is taken. */
+  createFromPlan(plan: RecreatePlan): Promise<CmdResult>
+  /** Saves a sandbox's settings to a file the user picks. */
+  exportPlan(name: string): Promise<{ ok: boolean; canceled?: boolean; path?: string; error?: string }>
+  /** Reads and checks a settings file the user picks. */
+  importPlan(): Promise<{ ok: boolean; canceled?: boolean; plan?: RecreatePlan; error?: string }>
   recreate(name: string, plan: RecreatePlan): Promise<CmdResult>
   diagnose(): Promise<CmdResult>
   daemonStart(): Promise<CmdResult>
+  daemonRestart(): Promise<CmdResult>
+  /** Signs out of Docker; sbx stops all running local sandboxes first. */
+  logout(): Promise<CmdResult>
   /** Moves the dead socket file out of sandboxd's way, then starts the daemon. */
   repairSocket(): Promise<CmdResult>
   /** Is the desktop template built? */
@@ -333,6 +343,11 @@ export interface SbxmApi {
   clearActivity(): Promise<void>
   onActivity(cb: (entry: ActivityEntry) => void): () => void
   setTheme(theme: 'dark' | 'light'): void
+  /** Windows 11 look: sets the Mica material and returns whether it is active on this system. */
+  applyLook(look: 'classic' | 'windows11', theme: 'system' | 'dark' | 'light'): Promise<{ mica: boolean }>
+  /** System accent colour as RRGGBBAA, empty when there is none. */
+  accentColor(): Promise<string>
+  onAccentChanged(cb: (color: string) => void): () => void
 
   pickFolder(): Promise<string | null>
 
@@ -359,7 +374,7 @@ export interface SbxmApi {
   changes(name: string): Promise<ChangesResult>
   diff(name: string, file: string, untracked: boolean): Promise<{ ok: boolean; diff: string; truncated?: boolean; error?: string }>
 
-  storage(): Promise<{ ok: boolean; text: string; error?: string }>
+  storage(): Promise<{ ok: boolean; text: string; sandboxes?: StorageSandbox[]; error?: string }>
   volumes(): Promise<{ ok: boolean; volumes: NamedList[]; error?: string }>
   volumeRemove(name: string): Promise<CmdResult>
 
