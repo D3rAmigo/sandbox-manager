@@ -28,6 +28,7 @@ const ICONS = {
   key: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2M17 6l3 3M14 9l2 2"/>',
   monitor: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
   folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
   bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
   bot: '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 14h.01M15 14h.01"/>',
@@ -454,9 +455,11 @@ function desktopPage(lang) {
       <div class="wrap">
         <h2>${en ? 'What you get' : 'Was du bekommst'}</h2>
         <div class="grid two">
-          <div class="card">${icon('monitor')}<h3>${en ? 'A ready desktop' : 'Ein fertiger Desktop'}</h3><p>${en ? 'Xfce with a dock, a dark theme (Arc-Dark), Papirus icons, a plain wallpaper and a fixed 1600×900 screen that is scaled to the window.' : 'Xfce mit Dock, dunklem Theme (Arc-Dark), Papirus-Symbolen, schlichtem Hintergrundbild und festem 1600×900-Bildschirm, der ans Fenster angepasst wird.'}</p></div>
+          <div class="card">${icon('monitor')}<h3>${en ? 'A ready desktop' : 'Ein fertiger Desktop'}</h3><p>${en ? 'Xfce with a dock, a dark theme (Arc-Dark), Papirus icons, a wallpaper that says “Linux Sandbox” and a fixed 1600×900 screen that is scaled to the window.' : 'Xfce mit Dock, dunklem Theme (Arc-Dark), Papirus-Symbolen, einem Hintergrundbild mit der Aufschrift „Linux Sandbox“ und festem 1600×900-Bildschirm, der ans Fenster angepasst wird.'}</p></div>
           <div class="card">${icon('globe')}<h3>Firefox</h3><p>${en ? 'A working browser from the start, without welcome pages or telemetry. It reaches only what the sandbox’s network rules allow.' : 'Ein funktionierender Browser von Anfang an, ohne Willkommensseiten und Telemetrie. Er erreicht nur, was die Netzwerkregeln der Sandbox erlauben.'}</p></div>
           <div class="card">${icon('folder')}<h3>${en ? 'File manager and terminal' : 'Dateimanager und Terminal'}</h3><p>${en ? 'Thunar and the Xfce terminal open with one click – no questions about which program to use.' : 'Thunar und das Xfce-Terminal öffnen sich mit einem Klick – ohne Rückfrage, welches Programm genommen werden soll.'}</p></div>
+          <div class="card">${icon('folder')}<h3>${en ? 'Your project folder' : 'Dein Projektordner'}</h3><p>${en ? 'The shared folder is an icon on the desktop and a <strong>Workspace</strong> entry in the file manager. Programs from the dock start in it, and what you save there is on your computer at once.' : 'Der freigegebene Ordner liegt als Symbol auf dem Desktop und als Eintrag <strong>Workspace</strong> im Dateimanager. Programme aus dem Dock starten darin, und was du dort speicherst, ist sofort auf deinem Rechner.'}</p></div>
+          <div class="card">${icon('file')}<h3>${en ? 'Text editor and clipboard' : 'Texteditor und Zwischenablage'}</h3><p>${en ? 'Mousepad is installed. Text goes between your computer and the desktop through the clipboard panel at the window’s left edge.' : 'Mousepad ist installiert. Text wandert über das Zwischenablage-Feld am linken Fensterrand zwischen deinem Rechner und dem Desktop.'}</p></div>
           <div class="card">${icon('box')}<h3>${en ? 'Install what you need' : 'Installiere, was du brauchst'}</h3><p>${en ? 'Open the terminal and use <code>sudo apt install …</code> for more programs.' : 'Öffne das Terminal und nutze <code>sudo apt install …</code> für weitere Programme.'}</p></div>
         </div>
       </div>
@@ -638,7 +641,7 @@ function faqPage(lang) {
         ],
         [
           'How do I remove everything?',
-          'Uninstall the app (see the guide) and remove your sandboxes in the app first or with <code>sbx rm</code>. The desktop template can be removed with <code>sbx template rm sbxm-desktop:2</code>.'
+          'Uninstall the app (see the guide) and remove your sandboxes in the app first or with <code>sbx rm</code>. The desktop template can be removed with <code>sbx template rm sbxm-desktop:3</code>.'
         ]
       ]
     : [
@@ -689,7 +692,7 @@ function faqPage(lang) {
         ],
         [
           'Wie entferne ich alles?',
-          'Deinstalliere die App (siehe Anleitung) und entferne vorher deine Sandboxes in der App oder mit <code>sbx rm</code>. Die Desktop-Vorlage entfernst du mit <code>sbx template rm sbxm-desktop:2</code>.'
+          'Deinstalliere die App (siehe Anleitung) und entferne vorher deine Sandboxes in der App oder mit <code>sbx rm</code>. Die Desktop-Vorlage entfernst du mit <code>sbx template rm sbxm-desktop:3</code>.'
         ]
       ]
   const body = `

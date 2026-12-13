@@ -12,7 +12,7 @@ import { mt } from './i18n'
 import type { SbxService } from './sbx'
 import * as v from './validate'
 
-export const DESKTOP_TEMPLATE = 'sbxm-desktop:2'
+export const DESKTOP_TEMPLATE = 'sbxm-desktop:3'
 const START_SCRIPT = '/usr/local/bin/sbxm-desktop'
 const MIRROR = 'deb.debian.org'
 /** The desktop's screen size; noVNC scales it to the window. */
@@ -32,28 +32,51 @@ const PACKAGES = [
   'procps',
   // A browser, a calm look and a wallpaper that works as SVG.
   'firefox-esr',
+  // A plain text editor.
+  'mousepad',
   'arc-theme',
   'papirus-icon-theme',
   'librsvg2-common'
 ]
 
 /**
- * Started on every opening, as the sandbox user. Reads the new VNC password from stdin, starts
- * whatever is not running yet and returns at once (the programs keep running detached).
- * TigerVNC reads the password file at each connection, so a running desktop gets the new one too.
+ * Started on every opening, as the sandbox user. Reads the new VNC password and the path of the
+ * shared workspace folder (a line that may be empty) from stdin, starts whatever is not running yet
+ * and returns at once (the programs keep running detached). TigerVNC reads the password file at each
+ * connection, so a running desktop gets the new one too. The app writes this file again on every
+ * opening, so desktops from an older template get the current version as well.
  */
 export const START_SCRIPT_TEXT = `#!/bin/bash
 set -e
 umask 077
 mkdir -p "$HOME/.vnc"
 IFS= read -r pw
+IFS= read -r ws || ws=
 printf '%s\\n' "$pw" | vncpasswd -f > "$HOME/.vnc/passwd"
+# The shared folder as a sidebar bookmark and an icon on the desktop. Paths only ever arrive on stdin.
+if [ -n "$ws" ] && [ -d "$ws" ]; then
+  mkdir -p "$HOME/Desktop" "$HOME/.config/gtk-3.0"
+  ln -sfn -- "$ws" "$HOME/Desktop/$(basename -- "$ws")"
+  uri=$(printf '%s' "$ws" | python3 -c 'import sys,urllib.parse;print("file://"+urllib.parse.quote(sys.stdin.read(),safe="/"))' 2>/dev/null) || uri=
+  if [ -n "$uri" ]; then
+    bm="$HOME/.config/gtk-3.0/bookmarks"
+    { grep -v ' Workspace$' "$bm" 2>/dev/null || true; printf '%s Workspace\\n' "$uri"; } > "$bm.new" && mv "$bm.new" "$bm"
+  fi
+else
+  ws=
+fi
 if ! pgrep -x Xvnc >/dev/null; then
   setsid nohup Xvnc :1 -geometry ${SCREEN} -depth 24 -localhost yes -rfbport 5901 \\
     -SecurityTypes VncAuth -PasswordFile "$HOME/.vnc/passwd" >/tmp/sbxm-xvnc.log 2>&1 </dev/null &
   sleep 1
 fi
+# Without vncconfig the VNC server does not pass the clipboard on, so copy and paste would not work.
+if ! pgrep -x vncconfig >/dev/null; then
+  DISPLAY=:1 setsid nohup vncconfig -nowin >/tmp/sbxm-vncconfig.log 2>&1 </dev/null &
+fi
 if ! pgrep -x xfce4-session >/dev/null; then
+  # Programs started from the panel open in the workspace folder.
+  [ -n "$ws" ] && cd -- "$ws"
   DISPLAY=:1 setsid nohup dbus-launch --exit-with-session startxfce4 >/tmp/sbxm-xfce.log 2>&1 </dev/null &
 fi
 if ! pgrep -f "websockify.*${DESKTOP_PORT}" >/dev/null; then
@@ -61,8 +84,8 @@ if ! pgrep -f "websockify.*${DESKTOP_PORT}" >/dev/null; then
 fi
 `
 
-/** A plain dark blue wallpaper. */
-const WALLPAPER = `<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2a41"/><stop offset="1" stop-color="#324a5f"/></linearGradient></defs><rect width="1920" height="1080" fill="url(#g)"/><circle cx="1500" cy="260" r="420" fill="#ffffff" fill-opacity="0.03"/><circle cx="380" cy="900" r="520" fill="#ffffff" fill-opacity="0.03"/></svg>`
+/** A dark blue wallpaper with the words "Linux Sandbox", so you see where you are. */
+export const WALLPAPER = `<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2a41"/><stop offset="1" stop-color="#324a5f"/></linearGradient></defs><rect width="1920" height="1080" fill="url(#g)"/><circle cx="1500" cy="260" r="420" fill="#ffffff" fill-opacity="0.03"/><circle cx="380" cy="900" r="520" fill="#ffffff" fill-opacity="0.03"/><text x="960" y="570" text-anchor="middle" font-family="Noto Sans, DejaVu Sans, sans-serif" font-size="104" font-weight="600" letter-spacing="8" fill="#ffffff" fill-opacity="0.18">Linux Sandbox</text></svg>`
 
 const xfconf = (channel: string, body: string) => `<?xml version="1.0" encoding="UTF-8"?>\n<channel name="${channel}" version="1.0">\n${body}\n</channel>`
 
@@ -108,6 +131,7 @@ const LOOK_FILES: [string, string][] = [
       '<property name="general" type="empty"><property name="theme" type="string" value="Arc-Dark"/><property name="title_font" type="string" value="Noto Sans Bold 10"/><property name="use_compositing" type="bool" value="false"/></property>'
     )
   ],
+  ['/etc/xdg/mimeapps.list', '[Default Applications]\ntext/plain=org.xfce.mousepad.desktop;\n'],
   ['/etc/xdg/xfce4/helpers.rc', 'WebBrowser=firefox\nFileManager=Thunar\nTerminalEmulator=xfce4-terminal\n'],
   // No welcome pages, no telemetry, an empty start page.
   ['/usr/lib/firefox-esr/distribution/policies.json', FIREFOX_POLICIES]
@@ -140,6 +164,16 @@ export function desktopUrl(port: number, password: string): string {
 export function newPassword(): string {
   const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789'
   return Array.from({ length: 8 }, () => abc[randomInt(abc.length)]).join('')
+}
+
+/** The workspace path as it goes to the start script: absolute, one line, or nothing. */
+export function safeDir(dir: string | null | undefined): string {
+  if (typeof dir !== 'string' || !dir.startsWith('/') || dir.length >= 4096) return ''
+  for (let i = 0; i < dir.length; i++) {
+    const c = dir.charCodeAt(i)
+    if (c < 32 || c === 127) return ''
+  }
+  return dir
 }
 
 /** A free port on 127.0.0.1, for publishing noVNC. */
@@ -197,7 +231,7 @@ export class Desktop {
    * Starts the sandbox if needed, then the desktop inside it with a new password.
    * Returns noVNC's address for this opening.
    */
-  async start(nameIn: string): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
+  async start(nameIn: string, workdir?: string | null): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
     const name = v.sandboxName(nameIn)
     let sb = (await this.sbx.list(true)).sandboxes.find((s) => s.name === name)
     if (!sb) return { ok: false, error: mt('pty.noSandbox', { name }) }
@@ -209,7 +243,10 @@ export class Desktop {
     const port = desktopPort(sb.ports)
     if (!port) return { ok: false, error: mt('desktop.noPort') }
     const password = newPassword()
-    const r = await this.sbx.run(['exec', '-i', name, START_SCRIPT], { timeoutMs: 60_000, input: `${password}\n` })
+    // The current script goes in on every opening (older templates have an older one). Without sudo or
+    // with no desktop at all, the start below says so.
+    await this.sbx.run(['exec', '-i', name, 'sudo', 'tee', START_SCRIPT], { timeoutMs: 60_000, input: START_SCRIPT_TEXT })
+    const r = await this.sbx.run(['exec', '-i', name, START_SCRIPT], { timeoutMs: 60_000, input: `${password}\n${safeDir(workdir)}\n` })
     if (!r.ok) return { ok: false, error: r.code === 127 || r.code === 126 ? mt('desktop.notDesktop') : r.stderr || r.error || mt('sbx.unknownError') }
     const url = desktopUrl(port, password)
     // websockify needs a moment before it answers.

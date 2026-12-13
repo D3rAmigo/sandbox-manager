@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.0.5] - 2026-12-13
+
+### Added
+- Linux desktop: the shared project folder shows up as an icon on the desktop and as "Workspace" in the file
+  manager's sidebar, and programs started from the dock open in it. Desktops from older templates get this too.
+- Linux desktop: a text editor (Mousepad) and the words "Linux Sandbox" on the wallpaper. The template is now
+  called `sbxm-desktop:3`, so it is built again once; existing desktops keep working without these two.
+
+### Fixed
+- Linux desktop: copying text between your computer and the desktop (noVNC's clipboard panel) did not work
+  because the VNC server's clipboard service was not running. It is started with the desktop now.
+
 ## [2.0.4] - 2026-12-13
 
 ### Changed
@@ -246,7 +258,8 @@ this update.
 - First version: overview, terminals, lifecycle, recreate, network rules, ports, approvals, policy
   log, activity log, setup checklist and installer step for Docker Sandboxes.
 
-[Unreleased]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.4...HEAD
+[Unreleased]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.5...HEAD
+[2.0.5]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.4...v2.0.5
 [2.0.4]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.3...v2.0.4
 [2.0.3]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.2...v2.0.3
 [2.0.2]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v2.0.2

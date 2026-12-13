@@ -335,7 +335,7 @@ function registerIpc(): void {
   handle('desktop:ready', () => desktop.templateReady())
   handle('desktop:build', () => desktop.buildTemplate())
   handle('desktop:open', async (n: string) => {
-    const r = await desktop.start(n)
+    const r = await desktop.start(n, await extras.workdir(n))
     if (!r.ok) return r
     openDesktopWindow(n, r.url)
     return { ok: true }

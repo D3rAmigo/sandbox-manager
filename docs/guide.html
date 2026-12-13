@@ -174,16 +174,21 @@ sudo apt install docker-sbx</code></pre>
         <h2>Linux desktop</h2>
         <p>For programs with a graphical interface, create a sandbox of the kind <strong>Linux desktop</strong>. The <strong>Desktop</strong> button on its card opens an Xfce desktop in its own window.</p>
         <h3>The first time</h3>
-        <p>The app builds a template called <code>sbxm-desktop:2</code> once. It creates a build sandbox, allows only that sandbox to reach <code>deb.debian.org</code>, installs Xfce with a dark theme and a plain wallpaper, Firefox, a VNC server and noVNC (several hundred MB), saves the result as a template and deletes the build sandbox again. This takes a few minutes. Every further desktop sandbox starts from this template.</p>
+        <p>The app builds a template called <code>sbxm-desktop:3</code> once. It creates a build sandbox, allows only that sandbox to reach <code>deb.debian.org</code>, installs Xfce with a dark theme and a wallpaper, Firefox, a text editor (Mousepad), a VNC server and noVNC (several hundred MB), saves the result as a template and deletes the build sandbox again. This takes a few minutes. Every further desktop sandbox starts from this template.</p>
         <h3>Security</h3>
         <ul>
           <li>The VNC server listens only inside the sandbox. Only noVNC is published, and only on <code>127.0.0.1</code>: other devices on your network cannot reach the desktop.</li>
           <li>Every time it opens, the app sets a new random password.</li>
           <li>The desktop window has no access to the app and gets no permissions such as camera or microphone.</li>
         </ul>
+        <h3>Your project folder</h3>
+        <p>The shared project folder is on the desktop as an icon and in the file manager's sidebar as <strong>Workspace</strong>, and the programs in the dock start in it. What you put there is on your computer at once, and the other way round.</p>
+        <p><strong>Careful:</strong> the folders above it (for example <code>/c/Users/…/Sandbox</code>) belong to the sandbox's own disk. You can create things there, but they never reach your computer and they disappear with the sandbox. <code>AGENTS.md</code> and <code>kits-agent-context</code> next to your project folder are placed there by sbx itself.</p>
+        <h3>Copy and paste</h3>
+        <p>Text goes between your computer and the desktop through the clipboard panel of noVNC: open the small tab at the left edge of the window and choose the clipboard icon. Text you copy on the desktop shows up in that box; to send text to the desktop, paste it into the box. Files go through the project folder or the <strong>Files</strong> tab.</p>
         <h3>Installing programs</h3>
         <p>Open a terminal on the desktop and install with <code>sudo apt install …</code>. If apt cannot reach <code>deb.debian.org</code>, allow that host for this sandbox under <strong>Network &amp; ports</strong> (see <a href="#network">Network</a>).</p>
-        <p>Closing the window does not stop the sandbox. To remove the template, run <code>sbx template rm sbxm-desktop:2</code> in a terminal; the app builds it again for the next desktop.</p>
+        <p>Closing the window does not stop the sandbox. To remove the template, run <code>sbx template rm sbxm-desktop:3</code> in a terminal; the app builds it again for the next desktop.</p>
       </section>
 
       <section id="files">

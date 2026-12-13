@@ -6,7 +6,7 @@ import { DESKTOP_PORT, desktopPort } from '../src/shared/desktop'
 
 vi.mock('@lydell/node-pty', () => ({ spawn: vi.fn() }))
 vi.mock('electron', () => ({ app: { isPackaged: true, commandLine: { hasSwitch: () => false } } }))
-const { Desktop, DESKTOP_TEMPLATE, START_SCRIPT_TEXT, desktopUrl, freePort, newPassword } = await import('../src/main/desktop')
+const { Desktop, DESKTOP_TEMPLATE, START_SCRIPT_TEXT, WALLPAPER, desktopUrl, freePort, newPassword, safeDir } = await import('../src/main/desktop')
 const { SbxService } = await import('../src/main/sbx')
 const { mt } = await import('../src/main/i18n')
 
@@ -60,6 +60,37 @@ describe('start script', () => {
     expect(START_SCRIPT_TEXT).not.toMatch(/SecurityTypes None/)
     expect(START_SCRIPT_TEXT).toContain(`websockify --web /usr/share/novnc ${DESKTOP_PORT} localhost:5901`)
     expect(START_SCRIPT_TEXT.startsWith('#!/bin/bash\n')).toBe(true)
+  })
+
+  it('starts vncconfig, so the clipboard reaches the client', () => {
+    expect(START_SCRIPT_TEXT).toContain('vncconfig -nowin')
+  })
+
+  it('takes the workspace from stdin only and never puts it into a command', () => {
+    expect(START_SCRIPT_TEXT).toContain('IFS= read -r ws')
+    // Every use of the path is in double quotes.
+    expect(START_SCRIPT_TEXT).not.toMatch(/[^"]\$ws/)
+    expect(START_SCRIPT_TEXT).not.toMatch(/\$\{ws/)
+  })
+})
+
+describe('safeDir', () => {
+  it('lets absolute one-line paths through and drops everything else', () => {
+    expect(safeDir('/c/Users/demo/My Project')).toBe('/c/Users/demo/My Project')
+    expect(safeDir("/c/it's $HOME")).toBe("/c/it's $HOME")
+    expect(safeDir('relative/dir')).toBe('')
+    expect(safeDir('/a\nb')).toBe('')
+    expect(safeDir('/a\rb')).toBe('')
+    expect(safeDir('/a\u0000b')).toBe('')
+    expect(safeDir('/' + 'x'.repeat(5000))).toBe('')
+    expect(safeDir(null)).toBe('')
+    expect(safeDir(undefined)).toBe('')
+  })
+})
+
+describe('desktop look', () => {
+  it('shows where you are on the wallpaper', () => {
+    expect(WALLPAPER).toContain('>Linux Sandbox</text>')
   })
 })
 
@@ -120,13 +151,34 @@ describe('Desktop.start', () => {
     const { sbx, calls } = fakeSbx(() => ok(), [desk])
     const r = await new Desktop(sbx).start('desk')
     expect(r.ok).toBe(true)
-    const exec = calls.find((c) => c.args[0] === 'exec')
+    // The current start script is written first, then run.
+    const execs = calls.filter((c) => c.args[0] === 'exec')
+    expect(execs[0].args).toEqual(['exec', '-i', 'desk', 'sudo', 'tee', '/usr/local/bin/sbxm-desktop'])
+    expect(execs[0].input).toBe(START_SCRIPT_TEXT)
+    const exec = execs[1]
     expect(exec?.args).toEqual(['exec', '-i', 'desk', '/usr/local/bin/sbxm-desktop'])
-    const pw = exec?.input?.trim() ?? ''
+    const [pw, dir] = (exec?.input ?? '').split('\n')
     expect(pw).toMatch(/^[A-Za-z0-9]{8}$/)
+    expect(dir).toBe('')
     expect(r.ok && r.url).toBe(desktopUrl(51234, pw))
     // The password goes on stdin, never into the arguments.
     expect(exec?.args.join(' ')).not.toContain(pw)
+  })
+
+  it('hands the workspace folder to the script on stdin, never in the arguments', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({ ok: true }))
+    )
+    const { sbx, calls } = fakeSbx(() => ok(), [desk])
+    await new Desktop(sbx).start('desk', "/c/Users/demo/it's $HOME/project")
+    const exec = calls.filter((c) => c.args[0] === 'exec')[1]
+    expect(exec.input?.split('\n')[1]).toBe("/c/Users/demo/it's $HOME/project")
+    expect(exec.args.join(' ')).not.toContain('demo')
+    // A path with a line break would be two lines for the script: dropped.
+    const again = fakeSbx(() => ok(), [desk])
+    await new Desktop(again.sbx).start('desk', '/a\nb')
+    expect(again.calls.filter((c) => c.args[0] === 'exec')[1].input?.split('\n')[1]).toBe('')
   })
 
   it('always puts the sandbox in detached mode first, so sbx does not stop it', async () => {
