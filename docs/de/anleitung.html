@@ -76,7 +76,7 @@
           <thead><tr><th>System</th><th>Datei</th><th>Hinweis</th></tr></thead>
           <tbody>
             <tr><td>Windows 11 (x64)</td><td><code>SandboxManager-Setup-&lt;Version&gt;.exe</code></td><td>Installiert für deinen Benutzer, ohne Adminrechte. Es gibt auch eine <code>…-portable.exe</code>, die ohne Installation läuft.</td></tr>
-            <tr><td>macOS 14+ (Apple-Chip)</td><td><code>SandboxManager-&lt;Version&gt;-mac-arm64.dmg</code></td><td>App in „Programme“ ziehen.</td></tr>
+            <tr><td>macOS 14+ (Apple-Chip)</td><td><code>SandboxManager-&lt;Version&gt;-mac-arm64.dmg</code></td><td>Ziehe die App in „Programme“.</td></tr>
             <tr><td>Linux, Debian-basiert (x64, arm64)</td><td><code>SandboxManager-&lt;Version&gt;-linux-&lt;arch&gt;.deb</code></td><td><code>sudo apt install ./SandboxManager-….deb</code><br>Für Ubuntu 24.04+, Debian, Kali, Mint und ähnliche.</td></tr>
           </tbody>
         </table>
@@ -287,7 +287,7 @@ sudo apt install docker-sbx</code></pre>
           <li><strong>Optik</strong>: <em>Standard</em> ist die eigene Optik der App. <em>Modern</em> nutzt, wo das System es kann, einen weichen Hintergrund hinter dem Fenster, deine Systemfarbe, Schalter statt Kästchen, eine breite Navigation und größere Schriften. Die Navigation lässt sich mit dem Knopf an ihrem unteren Ende auf Symbole einklappen; in der modernen Optik klappt sie bei schmalem Fenster von selbst ein.</li>
           <li><strong>Benachrichtigungen</strong>, wenn eine Sandbox eine Netzwerk-Freigabe braucht oder eine Sandbox stoppt, die du nicht gestoppt hast, ein Agent fertig ist oder auf dich wartet, solange das Fenster im Hintergrund ist. Wenn du <strong>Taskleistensymbol</strong> einschaltest, zeigt eine Zahl am Symbol, wie viel auf dich wartet; standardmäßig ist das aus.</li>
           <li><strong>Einstellungen zurücksetzen</strong> stellt alles auf eine frische Installation zurück. Sandboxes und Schutz-Markierungen bleiben.</li>
-          <li><strong>App-Updates</strong>: zweimal am Tag bei GitHub nach einer neuen Version sehen.</li>
+          <li><strong>App-Updates</strong>: Die App sieht zweimal am Tag bei GitHub nach einer neuen Version.</li>
           <li><strong>sbx automatisch reparieren</strong> (Windows), siehe <a href="#troubleshooting">Wenn etwas nicht klappt</a>.</li>
           <li><strong>Einrichtungsassistent</strong> erneut starten, Version, Lizenzen.</li>
         </ul>
@@ -301,7 +301,7 @@ sudo apt install docker-sbx</code></pre>
           <img src="../images/de/status.png" width="1400" height="886" alt="Statusmenü mit Docker-Konto, Docker Sandboxes, Updates und Sandbox Manager" loading="lazy">
         </figure>
         <ul>
-          <li><strong>Docker-Konto</strong>: <strong>Abmelden</strong> stoppt alle laufenden Sandboxes (der Dialog nennt sie) und meldet dich bei Docker ab. Ihr Inhalt bleibt; zum Weiterarbeiten meldest du dich wieder an.</li>
+          <li><strong>Docker-Konto</strong>: <strong>Abmelden</strong> stoppt alle laufenden Sandboxes (der Dialog nennt sie) und meldet dich bei Docker ab. Der Inhalt der Sandboxes bleibt; zum Weiterarbeiten meldest du dich wieder an.</li>
           <li><strong>Docker Sandboxes</strong>: <strong>Diagnose</strong> zeigt den Bericht von <code>sbx diagnose</code>, <strong>Daemon neu starten</strong> startet den Hintergrunddienst von sbx neu.</li>
           <li><strong>Docker Sandboxes</strong> aktualisierst du mit <strong>Aktualisieren</strong>: auf Windows mit winget, auf dem Mac mit Homebrew, unter Linux mit apt. Sichere vorher die Arbeit in laufenden Sandboxes.</li>
           <li><strong>Sandbox Manager</strong>: Unter Windows (Installer) und Linux installiert <strong>Update installieren</strong> die neue Version und startet die App neu. Offene Terminal-Tabs werden geschlossen, Sandboxes laufen weiter. Auf dem Mac und mit der portablen Windows-Version lädst du die neue Version selbst von der Download-Seite.</li>
@@ -330,7 +330,7 @@ sudo apt install docker-sbx</code></pre>
         <h2>Deinstallieren</h2>
         <ul>
           <li><strong>Windows</strong>: Einstellungen → Apps → Installierte Apps → Sandbox Manager → Deinstallieren.</li>
-          <li><strong>macOS</strong>: die App aus „Programme“ in den Papierkorb ziehen.</li>
+          <li><strong>macOS</strong>: ziehe die App aus „Programme“ in den Papierkorb.</li>
           <li><strong>Linux</strong>: <code>sudo apt remove sandbox-manager</code></li>
         </ul>
         <p>Deine Sandboxes gehören zu Docker Sandboxes und bleiben erhalten. Du verwaltest sie weiter mit <code>sbx</code> oder entfernst sie vorher in der App.</p>

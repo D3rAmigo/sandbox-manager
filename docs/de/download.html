@@ -56,7 +56,7 @@
         <div class="note">Die Dateien sind noch nicht codesigniert. Windows zeigt deshalb „Der Computer wurde durch Windows geschützt“: Klicke auf <strong>Weitere Informationen</strong>, dann auf <strong>Trotzdem ausführen</strong>.</div>
 
         <h2 id="macos">macOS 14+ (Apple-Chip)</h2>
-        <p><code>SandboxManager-&lt;Version&gt;-mac-arm64.dmg</code> – öffnen und die App in „Programme“ ziehen. Die App kann Docker Sandboxes mit Homebrew installieren, falls es fehlt.</p>
+        <p><code>SandboxManager-&lt;Version&gt;-mac-arm64.dmg</code> – öffne die Datei und ziehe die App in „Programme“. Die App kann Docker Sandboxes mit Homebrew installieren, falls es fehlt.</p>
         <div class="note">Die App ist ad hoc signiert, aber nicht von Apple notarisiert, deshalb verweigert macOS den ersten Start: Öffne <strong>Systemeinstellungen → Datenschutz &amp; Sicherheit</strong> und klicke neben Sandbox Manager auf <strong>Trotzdem öffnen</strong>.</div>
 
         <h2 id="linux">Linux</h2>
@@ -82,7 +82,7 @@ sudo apt install docker-sbx</code></pre>
         <div class="grid">
           <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><h3>Dateien prüfen</h3><p>Jeder Release listet die SHA-256-Prüfsummen aller Dateien in <code>SHA256SUMS.txt</code>.</p></div>
           <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></svg><h3>Updates</h3><p>Ein neuer Release erscheint im Statusmenü. Der Windows-Installer und das Linux-Paket installieren ihn mit einem Klick; vor deinem Klick wird nichts geladen.</p></div>
-          <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><h3>Deinstallieren</h3><p>Windows: Einstellungen → Apps. macOS: App in den Papierkorb ziehen. Linux: <code>sudo apt remove sandbox-manager</code>. Deine Sandboxes bleiben erhalten.</p></div>
+          <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><h3>Deinstallieren</h3><p>Windows: Einstellungen → Apps. macOS: Ziehe die App in den Papierkorb. Linux: <code>sudo apt remove sandbox-manager</code>. Deine Sandboxes bleiben erhalten.</p></div>
         </div>
         <p class="center">Weiter geht es mit dem <a href="anleitung.html#setup">Einrichtungs-Assistenten</a> in der Anleitung.</p>
       </div>

@@ -82,7 +82,7 @@ Informationen“ → „Trotzdem ausführen“).
 
 **macOS (Apple-Chip)**
 
-`SandboxManager-<version>-mac-arm64.dmg` öffnen und die App in „Programme“ ziehen. Sie ist ad hoc
+`SandboxManager-<version>-mac-arm64.dmg`: öffne die Datei und ziehe die App in „Programme“. Die App ist ad hoc
 signiert, aber nicht von Apple beglaubigt (dafür braucht es eine kostenpflichtige Apple-Developer-ID).
 macOS verweigert deshalb den ersten Start: Systemeinstellungen → Datenschutz & Sicherheit → „Dennoch
 öffnen“ neben Sandbox Manager. Fehlt Docker Sandboxes, installiert die App es auf Wunsch über Homebrew.

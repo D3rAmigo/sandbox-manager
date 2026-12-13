@@ -92,7 +92,7 @@ export const de = {
   'create.kind.desktopFirst': 'Beim ersten Mal wird einmalig eine Vorlage gebaut (etwa 300 MB, wenige Minuten).',
   'create.back': 'Zurück',
   'desktop.firstBuild':
-    'Beim ersten Mal baut die App einmalig eine Vorlage: Sie lädt etwa 300 MB von Debian und braucht einige Minuten. Der Netzzugang gilt nur für eine Bau-Sandbox, die danach gelöscht wird.',
+    'Beim ersten Mal baut die App einmalig eine Vorlage: Die Vorlage lädt etwa 300 MB von Debian und braucht einige Minuten. Der Netzzugang gilt nur für eine Bau-Sandbox, die danach gelöscht wird.',
   'desktop.buildLabel': 'Desktop-Vorlage bauen',
   'desktop.buildOk': 'Desktop-Vorlage ist fertig',
   'desktop.buildBusy': 'Desktop-Vorlage wird gebaut, das dauert einige Minuten …',
@@ -468,7 +468,7 @@ export const de = {
   'wiz.policy.nav': 'Netzwerk-Policy',
   'wiz.policy.title': 'Netzwerk-Policy wählen',
   'wiz.policy.p1':
-    'Jede Sandbox erreicht das Internet nur über einen Proxy. Die globale Netzwerk-Policy legt fest, was dieser Proxy grundsätzlich durchlässt. Sie wird einmal eingerichtet; danach ergänzt du bei Bedarf einzelne Regeln.',
+    'Jede Sandbox erreicht das Internet nur über einen Proxy. Die globale Netzwerk-Policy legt fest, was dieser Proxy grundsätzlich durchlässt. Die Policy wird einmal eingerichtet; danach ergänzt du bei Bedarf einzelne Regeln.',
   'wiz.policy.balanced': 'Erlaubt typische Entwicklungsziele wie KI-Dienste, Paket-Registries und GitHub. Empfohlen.',
   'wiz.policy.allowAll': 'Erlaubt jeden ausgehenden Verkehr. Bequem, aber am wenigsten abgeschottet.',
   'wiz.policy.denyAll': 'Blockiert alles; du erlaubst jedes Ziel einzeln. Am sichersten, aber aufwendig.',
@@ -479,7 +479,7 @@ export const de = {
   'wiz.sb.nav': 'Sandboxes',
   'wiz.sb.title': 'Sandboxes verwalten',
   'wiz.sb.p1':
-    'Die Startseite zeigt alle Sandboxes als Karten oder Liste, mit Status, Agent, eingebundenen Ordnern und Ports. Sie aktualisiert sich von selbst.',
+    'Die Startseite zeigt alle Sandboxes als Karten oder Liste, mit Status, Agent, eingebundenen Ordnern und Ports. Die Übersicht aktualisiert sich von selbst.',
   'wiz.sb.b1':
     '**Neue Sandbox**: erst Coding-Agent, Shell oder Linux-Desktop wählen, dann Name und Workspace-Ordner. Der Workspace ist ein Ordner deines PCs, den die Sandbox sieht; Änderungen darin landen direkt auf deinem PC.',
   'wiz.sb.b2':

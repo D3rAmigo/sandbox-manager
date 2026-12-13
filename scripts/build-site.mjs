@@ -228,14 +228,14 @@ function featureCards(lang) {
       en ? 'Access keys' : 'Zugänge',
       en
         ? 'Store API keys for all sandboxes or one. They go to sbx on stdin and are never shown or logged.'
-        : 'API-Schlüssel für alle Sandboxes oder eine einzelne hinterlegen. Sie gehen per stdin an sbx und werden nie angezeigt oder protokolliert.'
+        : 'Hinterlege API-Schlüssel für alle Sandboxes oder eine einzelne. Die Schlüssel gehen per stdin an sbx und werden nie angezeigt oder protokolliert.'
     ),
     c(
       'shield',
       en ? 'Network rules' : 'Netzwerkregeln',
       en
         ? 'Allow or deny hosts per sandbox or globally, answer approvals, publish ports, read the policy log bundled by domain.'
-        : 'Hosts pro Sandbox oder global erlauben oder sperren, Freigaben beantworten, Ports veröffentlichen, das Policy-Log nach Domain gebündelt lesen.'
+        : 'Erlaube oder sperre Hosts pro Sandbox oder global, beantworte Freigaben, veröffentliche Ports und lies das Policy-Log nach Domain gebündelt.'
     ),
     c(
       'monitor',
@@ -249,7 +249,7 @@ function featureCards(lang) {
       en ? 'Files and changes' : 'Dateien und Änderungen',
       en
         ? 'Copy files in and out by drag and drop, and see what the agent changed as a colored diff. git runs inside the sandbox.'
-        : 'Dateien per Drag & Drop hinein- und herauskopieren und sehen, was der Agent geändert hat – als farbigen Diff. git läuft in der Sandbox.'
+        : 'Kopiere Dateien per Drag & Drop hinein und heraus und sieh als farbigen Diff, was der Agent geändert hat. git läuft in der Sandbox.'
     ),
     c(
       'bell',
@@ -263,14 +263,14 @@ function featureCards(lang) {
       en ? 'Search and jump' : 'Suchen und springen',
       en
         ? 'Press Ctrl+K to jump to any sandbox, terminal or page, or to start an agent or a shell.'
-        : 'Mit Strg+K zu jeder Sandbox, jedem Terminal und jeder Seite springen oder einen Agent oder eine Shell starten.'
+        : 'Springe mit Strg+K zu jeder Sandbox, jedem Terminal und jeder Seite oder starte einen Agent oder eine Shell.'
     ),
     c(
       'plug',
       'MCP',
       en
         ? 'Connect MCP servers to your agents by address and see which ones are set up.'
-        : 'MCP-Server per Adresse mit deinen Agents verbinden und sehen, welche eingerichtet sind.'
+        : 'Verbinde MCP-Server per Adresse mit deinen Agents und sieh, welche eingerichtet sind.'
     ),
     c(
       'lock',
@@ -297,7 +297,7 @@ function homePage(lang) {
       <div class="wrap">
         <p class="eyebrow">${en ? 'Free and open source' : 'Kostenlos und quelloffen'}</p>
         <h1>${en ? 'Docker Sandboxes,<br>without the command line' : 'Docker Sandboxes,<br>ohne Kommandozeile'}</h1>
-        <p class="lead">${en ? 'Run AI coding agents like Claude Code, Codex or Copilot in isolated microVMs – and manage everything with a few clicks instead of <code>sbx</code> commands.' : 'KI-Coding-Agents wie Claude Code, Codex oder Copilot in isolierten microVMs betreiben – und alles mit ein paar Klicks verwalten statt mit <code>sbx</code>-Befehlen.'}</p>
+        <p class="lead">${en ? 'Run AI coding agents like Claude Code, Codex or Copilot in isolated microVMs – and manage everything with a few clicks instead of <code>sbx</code> commands.' : 'Betreibe KI-Coding-Agents wie Claude Code, Codex oder Copilot in isolierten microVMs – und verwalte alles mit ein paar Klicks statt mit <code>sbx</code>-Befehlen.'}</p>
         <div class="buttons">
           <a class="btn primary" href="${link('download', lang)}">${icon('download')}${en ? 'Download' : 'Herunterladen'}</a>
           <a class="btn" href="${link('guide', lang)}">${en ? 'Read the guide' : 'Anleitung lesen'}</a>
@@ -312,7 +312,7 @@ function homePage(lang) {
       <div class="wrap">
         <div class="pillars">
           <div>${icon('box')}<h3>${en ? 'Agents in isolation' : 'Agents in Isolation'}</h3><p>${en ? 'Every sandbox is its own microVM. An agent can only touch the folders you share with it.' : 'Jede Sandbox ist eine eigene microVM. Ein Agent erreicht nur die Ordner, die du mit ihm teilst.'}</p></div>
-          <div>${icon('shield')}<h3>${en ? 'You stay in control' : 'Du behältst die Kontrolle'}</h3><p>${en ? 'See and steer network access, keys, ports and files in one place – with every command in the activity log.' : 'Netzwerkzugriff, Schlüssel, Ports und Dateien an einem Ort sehen und steuern – jeder Befehl steht im Aktivitätsprotokoll.'}</p></div>
+          <div>${icon('shield')}<h3>${en ? 'You stay in control' : 'Du behältst die Kontrolle'}</h3><p>${en ? 'See and steer network access, keys, ports and files in one place – with every command in the activity log.' : 'Sieh Netzwerkzugriff, Schlüssel, Ports und Dateien an einem Ort und steuere sie – jeder Befehl steht im Aktivitätsprotokoll.'}</p></div>
           <div>${icon('monitor')}<h3>${en ? 'Even with a window' : 'Auch mit Fenster'}</h3><p>${en ? 'Need a program with a graphical interface? Open a full Linux desktop in its own window.' : 'Ein Programm mit grafischer Oberfläche nötig? Öffne einen vollständigen Linux-Desktop in einem eigenen Fenster.'}</p></div>
         </div>
       </div>
@@ -367,7 +367,7 @@ function homePage(lang) {
     title: en ? 'Sandbox Manager – desktop app for Docker Sandboxes (sbx)' : 'Sandbox Manager – Desktop-App für Docker Sandboxes (sbx)',
     description: en
       ? 'Free, open-source desktop app for Docker Sandboxes (sbx) on Windows, macOS and Linux. Create and manage sandboxes for AI coding agents like Claude Code, Codex and Copilot, open agent terminals, store access keys, control network rules and run a Linux desktop – without typing sbx commands.'
-      : 'Kostenlose Open-Source-Desktop-App für Docker Sandboxes (sbx) unter Windows, macOS und Linux. Sandboxes für KI-Coding-Agents wie Claude Code, Codex und Copilot anlegen und verwalten, Agent-Terminals öffnen, Zugänge hinterlegen, Netzwerkregeln steuern und einen Linux-Desktop betreiben – ohne sbx-Befehle zu tippen.',
+      : 'Kostenlose Open-Source-Desktop-App für Docker Sandboxes (sbx) unter Windows, macOS und Linux. Lege Sandboxes für KI-Coding-Agents wie Claude Code, Codex und Copilot an, öffne Agent-Terminals, hinterlege Zugänge, steuere Netzwerkregeln und betreibe einen Linux-Desktop – ohne sbx-Befehle zu tippen.',
     body,
     ld: {
       '@context': 'https://schema.org',
@@ -416,7 +416,7 @@ function featuresPage(lang) {
             ? 'A program such as Firefox talks to many hosts of the same service. The policy log bundles them by domain: open a row to see every host, and allow one host or the hosts of a group in one click. Allow all allows exactly the hosts you see, never a wildcard.'
             : 'Ein Programm wie Firefox spricht mit vielen Hosts desselben Dienstes. Das Policy-Log bündelt sie nach Domain: Klappe eine Zeile auf, um jeden Host zu sehen, und erlaube einen Host oder die Hosts einer Gruppe mit einem Klick. „Alle erlauben“ erlaubt genau die Hosts, die du siehst, nie einen Platzhalter.'
         )}
-        ${split(false, img(lang, 'access.png'), en ? 'Access page with stored keys' : 'Zugänge-Seite mit hinterlegten Schlüsseln', en ? 'Keys that stay private' : 'Schlüssel, die privat bleiben', en ? 'Store API keys for all sandboxes or for one. They go to sbx on stdin, so the app never stores, shows or logs them.' : 'Hinterlege API-Schlüssel für alle Sandboxes oder für eine. Sie gehen per stdin an sbx, die App speichert, zeigt oder protokolliert sie also nie.')}
+        ${split(false, img(lang, 'access.png'), en ? 'Access page with stored keys' : 'Zugänge-Seite mit hinterlegten Schlüsseln', en ? 'Keys that stay private' : 'Schlüssel, die privat bleiben', en ? 'Store API keys for all sandboxes or for one. They go to sbx on stdin, so the app never stores, shows or logs them.' : 'Hinterlege API-Schlüssel für alle Sandboxes oder für eine. Die Schlüssel gehen per stdin an sbx, die App speichert, zeigt oder protokolliert sie also nie.')}
         ${split(true, img(lang, 'changes.png'), en ? 'Changes tab with four changed files and a diff' : 'Änderungen-Tab mit vier geänderten Dateien und einem Diff', en ? 'See what the agent changed' : 'Sehen, was der Agent geändert hat', en ? 'The Changes tab shows a colored diff against the last commit, and the Files tab lets you copy files in and out by drag and drop. git runs inside the sandbox, never on your computer.' : 'Der Tab „Änderungen“ zeigt einen farbigen Diff gegenüber dem letzten Commit, und im Tab „Dateien“ kopierst du Dateien per Drag & Drop hinein und heraus. git läuft in der Sandbox, nie auf deinem Computer.')}
         ${split(false, img(lang, 'status.png'), en ? 'Status menu with Docker sign-in, sbx version and updates' : 'Statusmenü mit Docker-Anmeldung, sbx-Version und Updates', en ? 'Status and updates at a glance' : 'Status und Updates auf einen Blick', en ? 'Docker sign-in, sbx version and daemon, and updates of Docker Sandboxes and the app itself. The Windows installer and the Linux package update on a click.' : 'Docker-Anmeldung, sbx-Version und Daemon sowie Updates von Docker Sandboxes und der App selbst. Der Windows-Installer und das Linux-Paket aktualisieren sich mit einem Klick.')}
       </div>
@@ -492,7 +492,7 @@ function desktopPage(lang) {
     title: en ? 'Linux desktop in a sandbox – Sandbox Manager' : 'Linux-Desktop in einer Sandbox – Sandbox Manager',
     description: en
       ? 'Run a full Linux desktop (Xfce with Firefox) in a Docker Sandboxes microVM with Sandbox Manager: its own window, reachable from your computer only, a new password every time.'
-      : 'Einen vollständigen Linux-Desktop (Xfce mit Firefox) in einer Docker-Sandboxes-microVM betreiben mit Sandbox Manager: eigenes Fenster, nur von deinem Computer erreichbar, bei jedem Öffnen neues Passwort.',
+      : 'Betreibe mit Sandbox Manager einen vollständigen Linux-Desktop (Xfce mit Firefox) in einer Docker-Sandboxes-microVM: eigenes Fenster, nur von deinem Computer erreichbar, bei jedem Öffnen neues Passwort.',
     body,
     ogImage: 'images/desktop.png'
   })
@@ -518,7 +518,7 @@ function downloadPage(lang) {
         <div class="note">${en ? 'The files are not code-signed yet. Windows therefore shows “Windows protected your PC”: click <strong>More info</strong>, then <strong>Run anyway</strong>.' : 'Die Dateien sind noch nicht codesigniert. Windows zeigt deshalb „Der Computer wurde durch Windows geschützt“: Klicke auf <strong>Weitere Informationen</strong>, dann auf <strong>Trotzdem ausführen</strong>.'}</div>
 
         <h2 id="macos">macOS 14+ (${en ? 'Apple silicon' : 'Apple-Chip'})</h2>
-        <p><code>SandboxManager-&lt;${en ? 'version' : 'Version'}&gt;-mac-arm64.dmg</code> – ${en ? 'open it and drag the app to Applications. The app can install Docker Sandboxes with Homebrew if it is missing.' : 'öffnen und die App in „Programme“ ziehen. Die App kann Docker Sandboxes mit Homebrew installieren, falls es fehlt.'}</p>
+        <p><code>SandboxManager-&lt;${en ? 'version' : 'Version'}&gt;-mac-arm64.dmg</code> – ${en ? 'open it and drag the app to Applications. The app can install Docker Sandboxes with Homebrew if it is missing.' : 'öffne die Datei und ziehe die App in „Programme“. Die App kann Docker Sandboxes mit Homebrew installieren, falls es fehlt.'}</p>
         <div class="note">${en ? 'The app is signed ad hoc but not notarized by Apple, so macOS refuses the first start: open <strong>System Settings → Privacy &amp; Security</strong> and click <strong>Open Anyway</strong> next to Sandbox Manager.' : 'Die App ist ad hoc signiert, aber nicht von Apple notarisiert, deshalb verweigert macOS den ersten Start: Öffne <strong>Systemeinstellungen → Datenschutz &amp; Sicherheit</strong> und klicke neben Sandbox Manager auf <strong>Trotzdem öffnen</strong>.'}</div>
 
         <h2 id="linux">Linux</h2>
@@ -544,7 +544,7 @@ sudo apt install docker-sbx</code></pre>
         <div class="grid">
           <div class="card">${icon('check')}<h3>${en ? 'Check the files' : 'Dateien prüfen'}</h3><p>${en ? 'Every release lists SHA-256 checksums of all files in <code>SHA256SUMS.txt</code>.' : 'Jeder Release listet die SHA-256-Prüfsummen aller Dateien in <code>SHA256SUMS.txt</code>.'}</p></div>
           <div class="card">${icon('diff')}<h3>${en ? 'Updates' : 'Updates'}</h3><p>${en ? 'A new release shows up in the status menu. The Windows installer and the Linux package install it on a click; nothing is downloaded before you click.' : 'Ein neuer Release erscheint im Statusmenü. Der Windows-Installer und das Linux-Paket installieren ihn mit einem Klick; vor deinem Klick wird nichts geladen.'}</p></div>
-          <div class="card">${icon('lock')}<h3>${en ? 'Uninstall' : 'Deinstallieren'}</h3><p>${en ? 'Windows: Settings → Apps. macOS: move the app to the Trash. Linux: <code>sudo apt remove sandbox-manager</code>. Your sandboxes stay.' : 'Windows: Einstellungen → Apps. macOS: App in den Papierkorb ziehen. Linux: <code>sudo apt remove sandbox-manager</code>. Deine Sandboxes bleiben erhalten.'}</p></div>
+          <div class="card">${icon('lock')}<h3>${en ? 'Uninstall' : 'Deinstallieren'}</h3><p>${en ? 'Windows: Settings → Apps. macOS: move the app to the Trash. Linux: <code>sudo apt remove sandbox-manager</code>. Your sandboxes stay.' : 'Windows: Einstellungen → Apps. macOS: Ziehe die App in den Papierkorb. Linux: <code>sudo apt remove sandbox-manager</code>. Deine Sandboxes bleiben erhalten.'}</p></div>
         </div>
         <p class="center">${en ? 'Next: the <a href="' + link('guide', lang, '#setup') + '">setup guide</a> walks you through the first start.' : 'Weiter geht es mit dem <a href="' + link('guide', lang, '#setup') + '">Einrichtungs-Assistenten</a> in der Anleitung.'}</p>
       </div>
@@ -566,7 +566,7 @@ function securityPage(lang) {
       <div class="wrap">
         <p class="eyebrow">${en ? 'Security' : 'Sicherheit'}</p>
         <h1>${en ? 'Careful with what it can touch' : 'Sorgfältig mit dem, was es berührt'}</h1>
-        <p class="lead">${en ? 'The app runs only <code>sbx</code> (and the package manager that installs it), always with an argument list, never through a shell. Its window is locked down.' : 'Die App führt nur <code>sbx</code> aus (und den Paketmanager, der es installiert), immer mit einer Argumentliste, nie über eine Shell. Ihr Fenster ist abgeschottet.'}</p>
+        <p class="lead">${en ? 'The app runs only <code>sbx</code> (and the package manager that installs it), always with an argument list, never through a shell. Its window is locked down.' : 'Die App führt nur <code>sbx</code> aus (und den Paketmanager, der es installiert), immer mit einer Argumentliste, nie über eine Shell. Das Fenster der App ist abgeschottet.'}</p>
       </div>
     </section>
     <section>
