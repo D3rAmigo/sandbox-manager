@@ -6,6 +6,8 @@
   <title>Sandbox Manager – desktop app for Docker Sandboxes (sbx)</title>
   <meta name="description" content="Free, open-source desktop app for Docker Sandboxes (sbx) on Windows, macOS and Linux. Create and manage sandboxes for AI coding agents like Claude Code, Codex and Copilot, open agent terminals, store access keys and control network rules – without typing sbx commands.">
   <link rel="canonical" href="https://d3ramigo.github.io/sandbox-manager/">
+  <link rel="alternate" hreflang="en" href="https://d3ramigo.github.io/sandbox-manager/">
+  <link rel="alternate" hreflang="de" href="https://d3ramigo.github.io/sandbox-manager/de/">
   <link rel="icon" type="image/png" href="icon.png">
   <meta name="theme-color" content="#1c1c1f">
   <meta name="google-site-verification" content="DHUMVWwYRhuRCE1jS6uZq4QlRKGniOENA7f-W4ko7a8">
@@ -76,9 +78,13 @@
     table { width: 100%; border-collapse: collapse; font-size: 15px; }
     th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
     th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+    .langsw { display: inline-flex; flex-shrink: 0; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; font-size: 13px; font-weight: 600; }
+    .langsw a { padding: 3px 11px; color: var(--muted); text-decoration: none; }
+    .langsw a:hover { color: var(--fg); }
+    .langsw a[aria-current] { background: var(--accent); color: var(--accent-ink); }
     .note { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; padding: 14px 18px; color: var(--muted); font-size: 15px; margin-top: 24px; }
     footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--muted); font-size: 14px; }
-    @media (max-width: 760px) { .split, .split.flip { grid-template-columns: 1fr; } .split.flip > :first-child { order: 0; } header nav { display: none; } }
+    @media (max-width: 760px) { .split, .split.flip { grid-template-columns: 1fr; } .split.flip > :first-child { order: 0; } header nav { display: none; } .langsw { margin-left: auto; } }
   </style>
 </head>
 <body>
@@ -93,6 +99,7 @@
         <a href="#security">Security</a>
         <a href="https://github.com/D3rAmigo/sandbox-manager">GitHub</a>
       </nav>
+      <div class="langsw" role="group" aria-label="Language"><a href="de/" hreflang="de" lang="de">DE</a><a href="./" hreflang="en" lang="en" aria-current="true">EN</a></div>
     </div>
   </header>
 
@@ -148,7 +155,7 @@
     <section id="download">
       <div class="wrap">
         <h2>Download</h2>
-        <p class="lead">Get the files for your system from the <a href="https://github.com/D3rAmigo/sandbox-manager/releases/latest">latest release</a>. The app needs Docker Sandboxes, which it can install for you on Windows and macOS. The <a href="guide.html">guide</a> walks you through setup and every page of the app (<a href="anleitung.html">auf Deutsch</a>).</p>
+        <p class="lead">Get the files for your system from the <a href="https://github.com/D3rAmigo/sandbox-manager/releases/latest">latest release</a>. The app needs Docker Sandboxes, which it can install for you on Windows and macOS. The <a href="guide.html">guide</a> walks you through setup and every page of the app (<a href="de/anleitung.html">auf Deutsch</a>).</p>
         <table>
           <thead><tr><th>System</th><th>File</th><th>Notes</th></tr></thead>
           <tbody>
@@ -172,8 +179,12 @@
   <footer>
     <div class="wrap">
       <p><strong>Not affiliated with Docker, Inc.</strong> Sandbox Manager is an independent open-source project (MIT license). “Docker” and “Docker Sandboxes” are trademarks of Docker, Inc. and are used here only to say which software this app works with.</p>
-      <p><a href="guide.html">Guide</a> · <a href="anleitung.html">Anleitung (Deutsch)</a> · <a href="https://github.com/D3rAmigo/sandbox-manager">GitHub</a> · <a href="https://github.com/D3rAmigo/sandbox-manager/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/D3rAmigo/sandbox-manager/issues">Report a problem</a></p>
+      <p><a href="guide.html">Guide</a> · <a href="de/">Deutsch</a> · <a href="https://github.com/D3rAmigo/sandbox-manager">GitHub</a> · <a href="https://github.com/D3rAmigo/sandbox-manager/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/D3rAmigo/sandbox-manager/issues">Report a problem</a></p>
     </div>
   </footer>
+  <script>
+    // The language switch keeps the section you are reading.
+    for (const a of document.querySelectorAll('.langsw a')) a.addEventListener('click', () => { if (location.hash) a.href = a.href.split('#')[0] + location.hash })
+  </script>
 </body>
 </html>

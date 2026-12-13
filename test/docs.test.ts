@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { existsSync, readFileSync, statSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import { DOCS_PAGES, DOCS_SECTIONS, docsSectionFor, docsUrl } from '@shared/docs'
 import { externalUrlAllowed } from '@shared/security'
 import { describe, expect, it } from 'vitest'
@@ -18,12 +18,25 @@ describe('online guide', () => {
       const html = page(file)
       const imgs = [...html.matchAll(/src="([^"]+\.png)"/g)].map((m) => m[1])
       expect(imgs.length).toBeGreaterThan(5)
-      for (const src of imgs) expect(() => readFileSync(join(__dirname, '..', 'docs', src)), src).not.toThrow()
+      for (const src of imgs) expect(() => readFileSync(join(__dirname, '..', 'docs', dirname(file), src)), src).not.toThrow()
     })
   }
 
+  it('every page has a language switch, and every local link and image exists', () => {
+    const docs = join(__dirname, '..', 'docs')
+    for (const file of ['index.html', 'de/index.html', 'guide.html', 'de/anleitung.html']) {
+      const html = page(file)
+      expect(html, file).toContain('class="langsw"')
+      for (const [, ref] of html.matchAll(/(?:href|src)="([^"#:]+)(?:#[^"]*)?"/g)) {
+        let target = join(docs, dirname(file), ref)
+        if (existsSync(target) && statSync(target).isDirectory()) target = join(target, 'index.html')
+        expect(existsSync(target), `${file} -> ${ref}`).toBe(true)
+      }
+    }
+  })
+
   it('builds allowed https links per language and section', () => {
-    expect(docsUrl('de', 'network')).toBe('https://d3ramigo.github.io/sandbox-manager/anleitung.html#network')
+    expect(docsUrl('de', 'network')).toBe('https://d3ramigo.github.io/sandbox-manager/de/anleitung.html#network')
     expect(docsUrl('en')).toBe('https://d3ramigo.github.io/sandbox-manager/guide.html')
     expect(docsUrl('fr')).toContain('guide.html')
     for (const s of DOCS_SECTIONS) expect(externalUrlAllowed(docsUrl('de', s))).toBe(true)

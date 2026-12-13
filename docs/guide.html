@@ -7,7 +7,7 @@
   <meta name="description" content="Guide and documentation for Sandbox Manager: setup, creating sandboxes, agents and shells, Linux desktop, files, network rules, access keys, MCP, storage, updates and troubleshooting.">
   <link rel="canonical" href="https://d3ramigo.github.io/sandbox-manager/guide.html">
   <link rel="alternate" hreflang="en" href="https://d3ramigo.github.io/sandbox-manager/guide.html">
-  <link rel="alternate" hreflang="de" href="https://d3ramigo.github.io/sandbox-manager/anleitung.html">
+  <link rel="alternate" hreflang="de" href="https://d3ramigo.github.io/sandbox-manager/de/anleitung.html">
   <link rel="icon" type="image/png" href="icon.png">
   <meta name="theme-color" content="#1c1c1f">
   <link rel="stylesheet" href="guide.css">
@@ -23,6 +23,7 @@
         <a class="wide" href="https://github.com/D3rAmigo/sandbox-manager/releases/latest">Download</a>
         <a class="wide" href="https://github.com/D3rAmigo/sandbox-manager">GitHub</a>
       </nav>
+      <div class="langsw" role="group" aria-label="Language"><a href="de/anleitung.html" hreflang="de" lang="de">DE</a><a href="guide.html" hreflang="en" lang="en" aria-current="true">EN</a></div>
     </div>
   </header>
 
@@ -54,7 +55,7 @@
     <main>
       <h1>Guide</h1>
       <p class="intro">Everything you need for Sandbox Manager: from installing it and creating your first sandbox to network rules and fixing problems.</p>
-      <p class="lang">Auf Deutsch: <a href="anleitung.html">Anleitung</a></p>
+      <p class="lang">Auf Deutsch: <a href="de/anleitung.html">Anleitung</a></p>
 
       <section id="start">
         <h2>What the app does</h2>
@@ -319,5 +320,9 @@ sudo apt install docker-sbx</code></pre>
     Sandbox Manager is an independent open-source project (MIT license) and is not affiliated with Docker, Inc. “Docker” and “Docker Sandboxes” are trademarks of Docker, Inc.
     · <a href="https://github.com/D3rAmigo/sandbox-manager/blob/main/CHANGELOG.md">Changelog</a>
   </footer>
+  <script>
+    // The language switch keeps the section you are reading.
+    for (const a of document.querySelectorAll('.langsw a')) a.addEventListener('click', () => { if (location.hash) a.href = a.href.split('#')[0] + location.hash })
+  </script>
 </body>
 </html>

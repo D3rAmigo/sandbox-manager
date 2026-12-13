@@ -19,7 +19,8 @@ All notable changes to this project are documented here. The format follows
   then shows the settings for that choice.
 - The search field in the title bar is wider, and the search opens right on it instead of in the
   middle of the window.
-- Website: all screenshots are new, and the home page links the guide.
+- Website: all screenshots are new, the home page links the guide, and there is a German version
+  (/de/) with a DE | EN switch on every page that keeps the section you are reading.
 
 ## [1.6.0] - 2026-12-13
 

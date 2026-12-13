@@ -18,6 +18,10 @@ header .bar { max-width: 1240px; margin: 0 auto; padding: 0 24px; display: flex;
 header img { width: 28px; height: 28px; }
 header strong { font-size: 17px; }
 header strong a { color: var(--fg); text-decoration: none; }
+.langsw { display: inline-flex; flex-shrink: 0; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; font-size: 13px; font-weight: 600; }
+.langsw a { padding: 3px 11px; color: var(--muted); text-decoration: none; }
+.langsw a:hover { color: var(--fg); }
+.langsw a[aria-current] { background: var(--accent); color: var(--accent-ink); }
 header nav { margin-left: auto; display: flex; gap: 20px; font-size: 14px; }
 header nav a { color: var(--muted); text-decoration: none; }
 header nav a:hover, header nav a[aria-current] { color: var(--fg); }

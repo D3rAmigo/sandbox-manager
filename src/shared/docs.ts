@@ -3,7 +3,7 @@
 
 export const SITE_URL = 'https://d3ramigo.github.io/sandbox-manager/'
 
-export const DOCS_PAGES = { de: 'anleitung.html', en: 'guide.html' } as const
+export const DOCS_PAGES = { de: 'de/anleitung.html', en: 'guide.html' } as const
 
 export const DOCS_SECTIONS = [
   'start',

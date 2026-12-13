@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Anleitung – Sandbox Manager für Docker Sandboxes (sbx)</title>
   <meta name="description" content="Anleitung und Dokumentation zum Sandbox Manager: Einrichtung, Sandboxes anlegen, Agents und Shells, Linux-Desktop, Dateien, Netzwerkregeln, Zugänge, MCP, Speicher, Updates und Hilfe bei Problemen.">
-  <link rel="canonical" href="https://d3ramigo.github.io/sandbox-manager/anleitung.html">
-  <link rel="alternate" hreflang="de" href="https://d3ramigo.github.io/sandbox-manager/anleitung.html">
+  <link rel="canonical" href="https://d3ramigo.github.io/sandbox-manager/de/anleitung.html">
+  <link rel="alternate" hreflang="de" href="https://d3ramigo.github.io/sandbox-manager/de/anleitung.html">
   <link rel="alternate" hreflang="en" href="https://d3ramigo.github.io/sandbox-manager/guide.html">
-  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="icon" type="image/png" href="../icon.png">
   <meta name="theme-color" content="#1c1c1f">
-  <link rel="stylesheet" href="guide.css">
+  <link rel="stylesheet" href="../guide.css">
 </head>
 <body>
   <header>
     <div class="bar">
-      <img src="icon.png" alt="" width="28" height="28">
+      <img src="../icon.png" alt="" width="28" height="28">
       <strong><a href="./">Sandbox Manager</a></strong>
       <nav>
         <a href="./">Startseite</a>
@@ -23,6 +23,7 @@
         <a class="wide" href="https://github.com/D3rAmigo/sandbox-manager/releases/latest">Download</a>
         <a class="wide" href="https://github.com/D3rAmigo/sandbox-manager">GitHub</a>
       </nav>
+      <div class="langsw" role="group" aria-label="Sprache"><a href="anleitung.html" hreflang="de" lang="de" aria-current="true">DE</a><a href="../guide.html" hreflang="en" lang="en">EN</a></div>
     </div>
   </header>
 
@@ -54,14 +55,14 @@
     <main>
       <h1>Anleitung</h1>
       <p class="intro">Alles, was du für den Sandbox Manager brauchst: von der Installation über die erste Sandbox bis zu Netzwerkregeln und Hilfe bei Problemen.</p>
-      <p class="lang">In English: <a href="guide.html">Guide</a></p>
+      <p class="lang">In English: <a href="../guide.html">Guide</a></p>
 
       <section id="start">
         <h2>Was die App macht</h2>
         <p>Der Sandbox Manager ist eine Oberfläche für <a href="https://docs.docker.com/ai/sandboxes/">Docker Sandboxes</a> (<code>sbx</code>). Eine Sandbox ist eine kleine virtuelle Maschine (microVM). Darin arbeitet ein KI-Agent wie Claude Code oder Codex, eine einfache Shell oder ein Linux-Desktop, abgeschottet vom Rest deines Computers.</p>
         <p>Die App führt dafür nur <code>sbx</code>-Befehle aus. Alles, was du anklickst, könntest du auch selbst im Terminal tippen; unter <a href="#activity">Aktivität</a> steht jeder Befehl mit Ausgabe.</p>
         <figure>
-          <img src="images/de/overview.png" width="1400" height="886" alt="Übersicht mit vier Sandboxes" loading="lazy">
+          <img src="../images/de/overview.png" width="1400" height="886" alt="Übersicht mit vier Sandboxes" loading="lazy">
           <figcaption>Die Übersicht: jede Sandbox mit Status, Agent, eingebundenen Ordnern und Ports.</figcaption>
         </figure>
       </section>
@@ -110,11 +111,11 @@ sudo apt install docker-sbx</code></pre>
           <li><strong>Linux-Desktop</strong>: ein grafischer Desktop im eigenen Fenster, siehe <a href="#desktop">Linux-Desktop</a>.</li>
         </ul>
         <figure>
-          <img src="images/de/create.png" width="1400" height="886" alt="Dialog Neue Sandbox mit der Auswahl Coding-Agent, Shell und Linux-Desktop" loading="lazy">
+          <img src="../images/de/create.png" width="1400" height="886" alt="Dialog Neue Sandbox mit der Auswahl Coding-Agent, Shell und Linux-Desktop" loading="lazy">
         </figure>
         <p>Danach kommen die Einstellungen. Mit <strong>Zurück</strong> änderst du die Auswahl.</p>
         <figure>
-          <img src="images/de/create-agent.png" width="1400" height="886" alt="Einstellungen für einen Coding-Agent mit der Agent-Auswahl" loading="lazy">
+          <img src="../images/de/create-agent.png" width="1400" height="886" alt="Einstellungen für einen Coding-Agent mit der Agent-Auswahl" loading="lazy">
         </figure>
         <table>
           <thead><tr><th>Feld</th><th>Bedeutung</th></tr></thead>
@@ -149,7 +150,7 @@ sudo apt install docker-sbx</code></pre>
         <h2>Terminals</h2>
         <p>Jeder Tab ist eine eigene Verbindung zu einer Sandbox. Du kannst beliebig viele öffnen, auch für verschiedene Sandboxes.</p>
         <figure>
-          <img src="images/de/terminal.png" width="1400" height="886" alt="Terminal-Tab mit einer bash in der Sandbox webshop" loading="lazy">
+          <img src="../images/de/terminal.png" width="1400" height="886" alt="Terminal-Tab mit einer bash in der Sandbox webshop" loading="lazy">
         </figure>
         <ul>
           <li><strong>Agent starten</strong> führt <code>sbx run</code> aus, <strong>Agent fortsetzen</strong> knüpft an die letzte Unterhaltung an (<code>--continue</code>).</li>
@@ -182,11 +183,11 @@ sudo apt install docker-sbx</code></pre>
         <h2>Dateien und Änderungen</h2>
         <p>Der Reiter <strong>Dateien</strong> auf der Detailseite zeigt die Dateien in der Sandbox. Ziehe Dateien oder Ordner hinein, um sie in den angezeigten Ordner zu kopieren, oder nutze <strong>Dateien hochladen</strong> und <strong>Ordner hochladen</strong>. Mit <strong>Herunterladen</strong> holst du eine Datei auf deinen Computer.</p>
         <figure>
-          <img src="images/de/files.png" width="1400" height="886" alt="Reiter Dateien mit dem Arbeitsordner der Sandbox" loading="lazy">
+          <img src="../images/de/files.png" width="1400" height="886" alt="Reiter Dateien mit dem Arbeitsordner der Sandbox" loading="lazy">
         </figure>
         <p>Der Reiter <strong>Änderungen</strong> zeigt, was der Agent im Arbeitsordner geändert hat, als farbigen Diff gegenüber dem letzten Commit. git läuft dabei in der Sandbox, nicht auf deinem Computer: Hooks oder Filter aus dem Repository können dort nichts ausführen.</p>
         <figure>
-          <img src="images/de/changes.png" width="1400" height="886" alt="Reiter Änderungen mit vier geänderten Dateien und einem Diff" loading="lazy">
+          <img src="../images/de/changes.png" width="1400" height="886" alt="Reiter Änderungen mit vier geänderten Dateien und einem Diff" loading="lazy">
         </figure>
       </section>
 
@@ -194,7 +195,7 @@ sudo apt install docker-sbx</code></pre>
         <h2>Netzwerk und Ports</h2>
         <p>Was eine Sandbox im Netz darf, regeln Regeln. Die Seite <strong>Netzwerk</strong> zeigt alle auf einen Blick.</p>
         <figure>
-          <img src="images/de/network.png" width="1400" height="886" alt="Netzwerk-Seite mit einem offenen Approval, VM-Regeln und globalen Regeln" loading="lazy">
+          <img src="../images/de/network.png" width="1400" height="886" alt="Netzwerk-Seite mit einem offenen Approval, VM-Regeln und globalen Regeln" loading="lazy">
         </figure>
         <ul>
           <li><strong>Offene Approvals</strong>: Fragt eine Sandbox ein unbekanntes Ziel an, erlaubst oder verwirfst du es hier. Die App kann dich dazu auch benachrichtigen.</li>
@@ -210,7 +211,7 @@ sudo apt install docker-sbx</code></pre>
         <h2>Zugänge</h2>
         <p>Unter <strong>Zugänge</strong> hinterlegst du API-Schlüssel und Anmeldungen für die Agents, für alle Sandboxes oder nur für eine.</p>
         <figure>
-          <img src="images/de/access.png" width="1400" height="886" alt="Seite Zugänge mit hinterlegten Diensten" loading="lazy">
+          <img src="../images/de/access.png" width="1400" height="886" alt="Seite Zugänge mit hinterlegten Diensten" loading="lazy">
         </figure>
         <ul>
           <li>Der Agent sieht hinterlegte Schlüssel nie selbst: Der Proxy von Docker Sandboxes setzt sie erst beim Aufruf des Anbieters ein.</li>
@@ -224,7 +225,7 @@ sudo apt install docker-sbx</code></pre>
         <h2>MCP-Server</h2>
         <p>MCP-Server geben den Agents zusätzliche Werkzeuge, zum Beispiel Zugriff auf Notion oder GitHub. Auf der Seite <strong>MCP</strong> richtest du sie ein und lädst sie in eine laufende Sandbox oder entlädst sie wieder.</p>
         <figure>
-          <img src="images/de/mcp.png" width="1400" height="886" alt="MCP-Seite mit zwei eingerichteten Servern" loading="lazy">
+          <img src="../images/de/mcp.png" width="1400" height="886" alt="MCP-Seite mit zwei eingerichteten Servern" loading="lazy">
         </figure>
         <p>Erlaubt sind nur Server mit Adresse (<code>https://…</code> oder ein Image von <code>dhi.io/…</code>). Server, die als Befehl laufen, hätten volle Rechte auf deinem Computer. Eine nötige Anmeldung läuft in einem Terminal-Tab und öffnet bei Bedarf den Browser.</p>
       </section>
@@ -233,7 +234,7 @@ sudo apt install docker-sbx</code></pre>
         <h2>Speicher</h2>
         <p>Die Seite <strong>Speicher</strong> zeigt, wie viel Platz Sandboxes, Images, Volumes und der Build-Cache belegen.</p>
         <figure>
-          <img src="images/de/storage.png" width="1400" height="886" alt="Seite Speicher mit Platzbedarf, gestoppten Sandboxes und Volumes" loading="lazy">
+          <img src="../images/de/storage.png" width="1400" height="886" alt="Seite Speicher mit Platzbedarf, gestoppten Sandboxes und Volumes" loading="lazy">
         </figure>
         <ul>
           <li><strong>Aufräumen</strong>: Gestoppte Sandboxes belegen weiter Platz. Wähle aus, welche weg können, und bestätige mit der Anzahl.</li>
@@ -277,7 +278,7 @@ sudo apt install docker-sbx</code></pre>
         <h2>Updates</h2>
         <p>Der Statusknopf oben rechts zeigt deine Docker-Anmeldung, die Version von Docker Sandboxes und ob Updates bereitstehen.</p>
         <figure>
-          <img src="images/de/status.png" width="1400" height="886" alt="Statusmenü mit Docker-Konto, Docker Sandboxes, Updates und Sandbox Manager" loading="lazy">
+          <img src="../images/de/status.png" width="1400" height="886" alt="Statusmenü mit Docker-Konto, Docker Sandboxes, Updates und Sandbox Manager" loading="lazy">
         </figure>
         <ul>
           <li><strong>Docker Sandboxes</strong> aktualisierst du mit <strong>Aktualisieren</strong>: auf Windows mit winget, auf dem Mac mit Homebrew, unter Ubuntu mit apt. Sichere vorher die Arbeit in laufenden Sandboxes.</li>
@@ -319,5 +320,9 @@ sudo apt install docker-sbx</code></pre>
     Sandbox Manager ist ein unabhängiges Open-Source-Projekt (MIT-Lizenz) und steht in keiner Verbindung zu Docker, Inc. „Docker“ und „Docker Sandboxes“ sind Marken von Docker, Inc.
     · <a href="https://github.com/D3rAmigo/sandbox-manager/blob/main/CHANGELOG.md">Changelog</a>
   </footer>
+  <script>
+    // The language switch keeps the section you are reading.
+    for (const a of document.querySelectorAll('.langsw a')) a.addEventListener('click', () => { if (location.hash) a.href = a.href.split('#')[0] + location.hash })
+  </script>
 </body>
 </html>

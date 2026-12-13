@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sandbox Manager – Desktop-App für Docker Sandboxes (sbx)</title>
+  <meta name="description" content="Kostenlose Open-Source-Desktop-App für Docker Sandboxes (sbx) unter Windows, macOS und Linux. Sandboxes für KI-Coding-Agents wie Claude Code, Codex und Copilot anlegen und verwalten, Agent-Terminals öffnen, Zugänge hinterlegen und Netzwerkregeln steuern – ohne sbx-Befehle zu tippen.">
+  <link rel="canonical" href="https://d3ramigo.github.io/sandbox-manager/de/">
+  <link rel="alternate" hreflang="en" href="https://d3ramigo.github.io/sandbox-manager/">
+  <link rel="alternate" hreflang="de" href="https://d3ramigo.github.io/sandbox-manager/de/">
+  <link rel="icon" type="image/png" href="../icon.png">
+  <meta name="theme-color" content="#1c1c1f">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:title" content="Sandbox Manager – Desktop-App für Docker Sandboxes">
+  <meta property="og:description" content="Docker Sandboxes (sbx) für KI-Coding-Agents unter Windows, macOS und Linux verwalten. Kostenlos und quelloffen.">
+  <meta property="og:url" content="https://d3ramigo.github.io/sandbox-manager/de/">
+  <meta property="og:image" content="https://d3ramigo.github.io/sandbox-manager/images/de/overview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    :root {
+      --bg: #161618; --surface: #1f1f23; --surface-2: #26262b; --line: #34343a;
+      --fg: #ececef; --muted: #a1a1aa; --accent: #38bdf8; --accent-ink: #04111a; --ok: #4ade80;
+    }
+    * { box-sizing: border-box; }
+    html { color-scheme: dark; }
+    body {
+      margin: 0; background: var(--bg); color: var(--fg);
+      font: 16px/1.6 "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+    }
+    a { color: var(--accent); }
+    code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: .92em; background: var(--surface-2); padding: .1em .35em; border-radius: 4px; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    header { border-bottom: 1px solid var(--line); }
+    header .wrap { display: flex; align-items: center; gap: 12px; height: 60px; }
+    header img { width: 28px; height: 28px; }
+    header strong { font-size: 17px; }
+    header nav { margin-left: auto; display: flex; gap: 20px; font-size: 14px; }
+    header nav a { color: var(--muted); text-decoration: none; }
+    header nav a:hover { color: var(--fg); }
+    .hero { padding: 72px 0 40px; text-align: center; }
+    .hero h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.15; margin: 0 0 16px; letter-spacing: -.02em; }
+    .hero p { color: var(--muted); font-size: 19px; max-width: 720px; margin: 0 auto 28px; }
+    .buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; border-radius: 8px; font-weight: 600; text-decoration: none; border: 1px solid var(--line); color: var(--fg); background: var(--surface); }
+    .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .btn:hover { filter: brightness(1.1); }
+    .platforms { margin-top: 14px; color: var(--muted); font-size: 14px; }
+    .shot { margin: 40px auto 0; border-radius: 12px; border: 1px solid var(--line); overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+    .shot img { display: block; width: 100%; height: auto; }
+    section { padding: 64px 0; border-top: 1px solid var(--line); }
+    h2 { font-size: 28px; margin: 0 0 8px; letter-spacing: -.01em; }
+    .lead { color: var(--muted); margin: 0 0 32px; max-width: 760px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+    .card h3 { margin: 0 0 6px; font-size: 16px; }
+    .card p { margin: 0; color: var(--muted); font-size: 15px; }
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; margin-top: 48px; }
+    .split.flip > :first-child { order: 2; }
+    .split img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); }
+    .split h3 { font-size: 22px; margin: 0 0 8px; }
+    .split p { color: var(--muted); margin: 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+    .langsw { display: inline-flex; flex-shrink: 0; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; font-size: 13px; font-weight: 600; }
+    .langsw a { padding: 3px 11px; color: var(--muted); text-decoration: none; }
+    .langsw a:hover { color: var(--fg); }
+    .langsw a[aria-current] { background: var(--accent); color: var(--accent-ink); }
+    .note { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; padding: 14px 18px; color: var(--muted); font-size: 15px; margin-top: 24px; }
+    footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--muted); font-size: 14px; }
+    @media (max-width: 760px) { .split, .split.flip { grid-template-columns: 1fr; } .split.flip > :first-child { order: 0; } header nav { display: none; } .langsw { margin-left: auto; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <img src="../icon.png" alt="" width="28" height="28">
+      <strong>Sandbox Manager</strong>
+      <nav>
+        <a href="#features">Funktionen</a>
+        <a href="#download">Download</a>
+        <a href="anleitung.html">Anleitung</a>
+        <a href="#security">Sicherheit</a>
+        <a href="https://github.com/D3rAmigo/sandbox-manager">GitHub</a>
+      </nav>
+      <div class="langsw" role="group" aria-label="Sprache"><a href="./" hreflang="de" lang="de" aria-current="true">DE</a><a href="../" hreflang="en" lang="en">EN</a></div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap hero">
+      <h1>Eine Desktop-App für Docker Sandboxes</h1>
+      <p>KI-Coding-Agents wie Claude Code, Codex oder Copilot in abgeschotteten microVMs laufen lassen – und mit ein paar Klicks verwalten statt mit <code>sbx</code>-Befehlen. Kostenlos und quelloffen.</p>
+      <div class="buttons">
+        <a class="btn primary" href="https://github.com/D3rAmigo/sandbox-manager/releases/latest">Download</a>
+        <a class="btn" href="anleitung.html">Zur Anleitung</a>
+        <a class="btn" href="https://github.com/D3rAmigo/sandbox-manager">Quellcode auf GitHub</a>
+      </div>
+      <div class="platforms">Windows 11 · macOS 14+ (Apple-Chip) · Ubuntu 24.04+ (x64, arm64)</div>
+      <div class="shot"><img src="../images/de/overview.png" width="1400" height="886" alt="Sandbox Manager mit vier Sandboxes, ihren Agents, ihrem Status und ihren Workspaces"></div>
+    </div>
+
+    <section id="features">
+      <div class="wrap">
+        <h2>Alles, was sbx kann, in einem Fenster</h2>
+        <p class="lead">Der Sandbox Manager ist eine Oberfläche für <a href="https://docs.docker.com/ai/sandboxes/">Docker Sandboxes</a> (<code>sbx</code>). Jeder Knopf führt einen <code>sbx</code>-Befehl aus, den du auch selbst tippen könntest, und das Aktivitätsprotokoll zeigt jeden davon.</p>
+        <div class="grid">
+          <div class="card"><h3>Einrichtungsassistent</h3><p>Installiert Docker Sandboxes, meldet dich bei Docker an und richtet eine Netzwerk-Policy ein, und prüft jeden Schritt live.</p></div>
+          <div class="card"><h3>Alle Agents</h3><p>Claude Code, Codex, GitHub Copilot, Cursor, Devin, Docker Agent, Droid, Kiro, OpenCode oder eine einfache Shell.</p></div>
+          <div class="card"><h3>Terminals</h3><p>Beliebig viele Agent- und Shell-Tabs. Einen Tab zu schließen stoppt die Sandbox nie.</p></div>
+          <div class="card"><h3>Zugänge</h3><p>API-Schlüssel für alle Sandboxes oder eine einzelne hinterlegen. Sie gehen über stdin an sbx und werden nie angezeigt oder protokolliert.</p></div>
+          <div class="card"><h3>Netzwerkregeln</h3><p>Hosts pro Sandbox oder global erlauben oder sperren, Anfragen beantworten, Ports freigeben, das Policy-Log lesen.</p></div>
+          <div class="card"><h3>Linux-Desktop</h3><p>Programme mit grafischer Oberfläche: ein Xfce-Desktop im eigenen Fenster, nur von diesem Computer erreichbar, jedes Mal mit neuem Passwort.</p></div>
+          <div class="card"><h3>Dateien und Änderungen</h3><p>Dateien per Drag &amp; Drop hinein- und herauskopieren und als farbigen Diff sehen, was der Agent geändert hat. git läuft in der Sandbox.</p></div>
+          <div class="card"><h3>Benachrichtigungen</h3><p>Meldet sich, wenn eine Sandbox auf eine Netzwerk-Freigabe wartet oder ein Agent dich braucht, mit Zähler am Taskleisten-Symbol.</p></div>
+          <div class="card"><h3>Suchen und springen</h3><p>Ins Suchfeld der Titelleiste tippen oder Strg+K drücken, um zu jeder Sandbox, jedem Terminal und jeder Seite zu springen oder einen Agent oder eine Shell zu starten.</p></div>
+          <div class="card"><h3>Sichere Vorgaben</h3><p>Warnungen, bevor du deinen Benutzerordner, Systemordner oder <code>.ssh</code> einbindest oder einen Port fürs Netzwerk öffnest.</p></div>
+        </div>
+
+        <div class="split">
+          <div><img src="../images/de/create.png" width="1400" height="886" alt="Dialog Neue Sandbox mit der Auswahl Coding-Agent, Shell oder Linux-Desktop" loading="lazy"></div>
+          <div><h3>Neue Sandbox in Sekunden</h3><p>Zuerst wählst du, was du willst: einen Coding-Agent, eine einfache Shell oder einen Linux-Desktop. Dann Name und Projektordner, und beim Agent welcher. Der Dialog erklärt jeden Agent, welchen Zugang er braucht und ob dieser schon hinterlegt ist. Weitere Ordner (auch nur lesend), CPUs, RAM und Ports sind optional.</p></div>
+        </div>
+        <div class="split flip">
+          <div><img src="../images/de/terminal.png" width="1400" height="886" alt="Terminal-Tab mit einer Shell in einer Sandbox" loading="lazy"></div>
+          <div><h3>Agents und Shells in Tabs</h3><p>Den Agent starten oder fortsetzen, eine bash öffnen (auch als root) oder einen einzelnen Befehl ausführen. Links im Terminal öffnen sich im Browser.</p></div>
+        </div>
+        <div class="split">
+          <div><img src="../images/de/network.png" width="1400" height="886" alt="Netzwerk-Seite mit einer offenen Anfrage, Regeln pro Sandbox und globalen Regeln" loading="lazy"></div>
+          <div><h3>Netzwerkzugriff sehen und steuern</h3><p>Offene Anfragen, Regeln pro Sandbox und globale Regeln an einem Ort. Globale Änderungen brauchen eine zusätzliche Bestätigung.</p></div>
+        </div>
+        <div class="split flip">
+          <div><img src="../images/de/status.png" width="1400" height="886" alt="Statusmenü mit Docker-Anmeldung, sbx-Version und Updates" loading="lazy"></div>
+          <div><h3>Status und Updates auf einen Blick</h3><p>Docker-Anmeldung, sbx-Version und Daemon sowie Updates von Docker Sandboxes und der App selbst. Der Windows-Installer und das Linux-Paket aktualisieren sich per Klick.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="download">
+      <div class="wrap">
+        <h2>Download</h2>
+        <p class="lead">Die Dateien für dein System liegen im <a href="https://github.com/D3rAmigo/sandbox-manager/releases/latest">neuesten Release</a>. Die App braucht Docker Sandboxes und kann es unter Windows und macOS für dich installieren. Die <a href="anleitung.html">Anleitung</a> führt durch die Einrichtung und jede Seite der App.</p>
+        <table>
+          <thead><tr><th>System</th><th>Datei</th><th>Hinweis</th></tr></thead>
+          <tbody>
+            <tr><td>Windows 11 (x64)</td><td><code>SandboxManager-Setup-&lt;Version&gt;.exe</code><br><code>SandboxManager-&lt;Version&gt;-portable.exe</code></td><td>Installer für deinen Benutzer, ohne Adminrechte; oder portabel. Noch nicht signiert: SmartScreen fragt einmal nach.</td></tr>
+            <tr><td>macOS 14+ (Apple-Chip)</td><td><code>SandboxManager-&lt;Version&gt;-mac-arm64.dmg</code></td><td>Nicht notarisiert: einmal unter Systemeinstellungen → Datenschutz &amp; Sicherheit erlauben.</td></tr>
+            <tr><td>Ubuntu 24.04+ (x64, arm64)</td><td><code>SandboxManager-&lt;Version&gt;-linux-&lt;arch&gt;.deb</code></td><td><code>sudo apt install ./SandboxManager-….deb</code></td></tr>
+          </tbody>
+        </table>
+        <div class="note">Jedes Release enthält die SHA-256-Prüfsummen in <code>SHA256SUMS.txt</code>.</div>
+      </div>
+    </section>
+
+    <section id="security">
+      <div class="wrap">
+        <h2>Sicherheit</h2>
+        <p class="lead">Die App führt nur <code>sbx</code> aus (und den Paketmanager, der es installiert), immer mit einer Argumentliste, nie über eine Shell. Ihr Fenster ist abgeriegelt: kein Node.js in der Seite, eine strenge Content Security Policy, keine Navigation, kein Remote-Debugging in installierten Versionen, gesetzte Electron-Fuses. Details stehen in <a href="https://github.com/D3rAmigo/sandbox-manager/blob/main/SECURITY.md">SECURITY.md</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p><strong>Keine Verbindung zu Docker, Inc.</strong> Der Sandbox Manager ist ein unabhängiges Open-Source-Projekt (MIT-Lizenz). „Docker“ und „Docker Sandboxes“ sind Marken von Docker, Inc. und werden hier nur genannt, um zu sagen, mit welcher Software die App arbeitet.</p>
+      <p><a href="anleitung.html">Anleitung</a> · <a href="../">English</a> · <a href="https://github.com/D3rAmigo/sandbox-manager">GitHub</a> · <a href="https://github.com/D3rAmigo/sandbox-manager/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/D3rAmigo/sandbox-manager/issues">Problem melden</a></p>
+    </div>
+  </footer>
+  <script>
+    // The language switch keeps the section you are reading.
+    for (const a of document.querySelectorAll('.langsw a')) a.addEventListener('click', () => { if (location.hash) a.href = a.href.split('#')[0] + location.hash })
+  </script>
+</body>
+</html>
