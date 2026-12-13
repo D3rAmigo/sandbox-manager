@@ -740,6 +740,7 @@ for (const lang of ['en', 'de']) {
   s = s.replace(/<link rel="stylesheet" href="(?:\.\.\/)?(?:guide|site)\.css">/, `<link rel="stylesheet" href="${rel(lang)}site.css">`)
   s = s.replace(/<header>[\s\S]*?<\/header>/, header(lang, 'guide'))
   s = s.replace(/<footer>[\s\S]*?<\/footer>/, footer(lang))
+  if (!s.includes('site.js')) s = s.replace('</body>', `<script src="${rel(lang)}site.js" defer></script>\n</body>`)
   writeFileSync(file, s)
 }
 
