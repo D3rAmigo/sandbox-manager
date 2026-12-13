@@ -337,6 +337,18 @@ export const de = {
   'setup.sbxOk': 'Docker Sandboxes ist installiert',
   'setup.sbxMissing': 'Docker Sandboxes (sbx) ist nicht installiert',
   'setup.releases': 'Download-Seite',
+  'linux.ubuntu.title': 'Ubuntu 24.04 oder neuer',
+  'linux.ubuntu.text': 'Repository einrichten, dann Paket installieren:',
+  'linux.other.title': 'Debian, Kali, Mint u. a.',
+  'linux.other.text': 'Dockers Skript passt dort oft nicht. Lade über „Download-Seite“ die `.deb`-Datei (`ubuntu2604`, bei ARM `arm64`) und installiere sie:',
+  'linux.other.note': 'Auf Kali lief `ubuntu2604`. Sonst probiere `ubuntu2404`.',
+  'linux.kvm.title': 'KVM (für lokale Sandboxes)',
+  'linux.kvm.text': 'KVM muss eingerichtet und dein Benutzer in der Gruppe `kvm` sein.',
+  'linux.done': 'Danach „Erneut prüfen“.',
+  'sbx.stuckSocket@mac':
+    'sbx kann nicht starten: Eine Datei vom letzten Lauf (containerd.sock.ttrpc) ist liegen geblieben. Die App kann sie aus dem Weg räumen.',
+  'sbx.stuckSocket@linux':
+    'sbx kann nicht starten: Eine Datei vom letzten Lauf (containerd.sock.ttrpc) ist liegen geblieben. Die App kann sie aus dem Weg räumen.',
   'setup.docs': 'Anleitung',
   'setup.install': 'Jetzt installieren',
   'setup.installHint':
@@ -346,8 +358,7 @@ export const de = {
   'setup.authMissing': 'Nicht bei Docker angemeldet',
   'setup.authUnknown': 'Anmeldung bei Docker nicht geprüft',
   'setup.policyUnknown': 'Netzwerk-Policy nicht geprüft',
-  'setup.unverified':
-    'Der Daemon läuft nicht, deshalb ließ sich das nicht prüfen. Melde dich an oder starte ihn mit `sbx daemon start`; danach auf „Erneut prüfen“ klicken.',
+  'setup.unverified': 'Der Daemon läuft nicht, daher ungeprüft. Melde dich an oder starte `sbx daemon start`.',
   'setup.login': 'Bei Docker anmelden',
   'setup.loginHint':
     'Startet `sbx login` in einem Terminal-Tab. Die Docker-Anmeldeseite öffnet sich im Browser; falls nicht, den Link im Terminal anklicken. Sobald die Anmeldung fertig ist und der Tab endet, prüft die App automatisch erneut.',
@@ -740,12 +751,8 @@ export const de = {
   'create.extraPlaceholder@linux': '/home/…/docs',
   'setup.installHint@mac':
     'Installiert über Homebrew (`brew install docker/tap/sbx`) in einem Terminal-Tab, so wie Docker es beschreibt. Danach prüft die App automatisch weiter.',
-  'setup.installHint@linux':
-    'Unter Linux installierst du Docker Sandboxes selbst im Terminal. **Ubuntu 24.04 oder neuer:** `curl -fsSL https://get.docker.com | sudo REPO_ONLY=1 sh`, danach `sudo apt install docker-sbx`. **Andere Distributionen (Debian, Kali, Mint …):** Dockers Skript richtet dort oft das falsche Repository ein. Lade stattdessen über „Download-Seite“ die Datei `DockerSandboxes-linux-amd64-ubuntu2604.deb` (bei ARM: `arm64`) und installiere sie mit `sudo apt install ./DockerSandboxes-linux-amd64-ubuntu2604.deb`. Auf Kali lief die neueste Datei (2604); passt sie nicht, probiere `ubuntu2404`. Für lokale Sandboxes muss KVM aktiv sein (`lsmod | grep kvm`, sonst `sudo kvm-ok`) und dein Benutzer in der Gruppe `kvm` (`sudo usermod -aG kvm $USER`, danach neu anmelden). Klicke danach „Erneut prüfen“.',
   'setup.noWinget@mac':
     'Homebrew wurde nicht gefunden. Installiere Homebrew (https://brew.sh) oder Docker Sandboxes nach der Anleitung und klicke danach „Erneut prüfen“.',
-  'setup.noWinget@linux':
-    'Unter Linux installierst du Docker Sandboxes selbst im Terminal. **Ubuntu 24.04 oder neuer:** `curl -fsSL https://get.docker.com | sudo REPO_ONLY=1 sh`, danach `sudo apt install docker-sbx`. **Andere Distributionen (Debian, Kali, Mint …):** Dockers Skript richtet dort oft das falsche Repository ein. Lade stattdessen über „Download-Seite“ die Datei `DockerSandboxes-linux-amd64-ubuntu2604.deb` (bei ARM: `arm64`) und installiere sie mit `sudo apt install ./DockerSandboxes-linux-amd64-ubuntu2604.deb`. Auf Kali lief die neueste Datei (2604); passt sie nicht, probiere `ubuntu2404`. Für lokale Sandboxes muss KVM aktiv sein (`lsmod | grep kvm`, sonst `sudo kvm-ok`) und dein Benutzer in der Gruppe `kvm` (`sudo usermod -aG kvm $USER`, danach neu anmelden). Klicke danach „Erneut prüfen“.',
   'settings.langSystem@mac': 'Wie macOS ({lang})',
   'settings.langSystem@linux': 'Wie das System ({lang})',
   'wiz.install.p1@mac':

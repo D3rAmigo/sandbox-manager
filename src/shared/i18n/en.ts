@@ -336,6 +336,16 @@ export const en: Record<keyof typeof de, string> = {
   'setup.sbxOk': 'Docker Sandboxes is installed',
   'setup.sbxMissing': 'Docker Sandboxes (sbx) is not installed',
   'setup.releases': 'Download page',
+  'linux.ubuntu.title': 'Ubuntu 24.04 or later',
+  'linux.ubuntu.text': 'Set up the repository, then install the package:',
+  'linux.other.title': 'Debian, Kali, Mint and others',
+  'linux.other.text': 'Docker’s script often does not fit there. Get the `.deb` file (`ubuntu2604`, on ARM `arm64`) via “Download page” and install it:',
+  'linux.other.note': '`ubuntu2604` worked on Kali. Otherwise try `ubuntu2404`.',
+  'linux.kvm.title': 'KVM (for local sandboxes)',
+  'linux.kvm.text': 'KVM must be set up and your user must be in the `kvm` group.',
+  'linux.done': 'Then “Check again”.',
+  'sbx.stuckSocket@mac': 'sbx cannot start: a file from the last run (containerd.sock.ttrpc) was left behind. The app can clear it.',
+  'sbx.stuckSocket@linux': 'sbx cannot start: a file from the last run (containerd.sock.ttrpc) was left behind. The app can clear it.',
   'setup.docs': 'Instructions',
   'setup.install': 'Install now',
   'setup.installHint':
@@ -345,7 +355,7 @@ export const en: Record<keyof typeof de, string> = {
   'setup.authMissing': 'Not signed in to Docker',
   'setup.authUnknown': 'Docker sign-in not checked',
   'setup.policyUnknown': 'Network policy not checked',
-  'setup.unverified': 'The daemon is not running, so this could not be checked. Sign in or start it with `sbx daemon start`, then click “Check again”.',
+  'setup.unverified': 'The daemon is not running, so this is unchecked. Sign in or run `sbx daemon start`.',
   'setup.login': 'Sign in to Docker',
   'setup.loginHint':
     'Runs `sbx login` in a terminal tab. Docker’s sign-in page opens in your browser; if not, click the link in the terminal. Once you have signed in and the tab ends, the app checks again automatically.',
@@ -731,11 +741,7 @@ export const en: Record<keyof typeof de, string> = {
   'create.extraPlaceholder@linux': '/home/…/docs',
   'setup.installHint@mac':
     'Installs via Homebrew (`brew install docker/tap/sbx`) in a terminal tab, as Docker describes it. The app checks again automatically afterwards.',
-  'setup.installHint@linux':
-    'On Linux you install Docker Sandboxes yourself in a terminal. **Ubuntu 24.04 or later:** `curl -fsSL https://get.docker.com | sudo REPO_ONLY=1 sh`, then `sudo apt install docker-sbx`. **Other distributions (Debian, Kali, Mint …):** Docker’s script often sets up the wrong repository there. Instead, use “Download page” to get `DockerSandboxes-linux-amd64-ubuntu2604.deb` (on ARM: `arm64`) and install it with `sudo apt install ./DockerSandboxes-linux-amd64-ubuntu2604.deb`. On Kali the newest file (2604) worked; if it does not fit, try `ubuntu2404`. Local sandboxes need KVM turned on (`lsmod | grep kvm`, otherwise `sudo kvm-ok`) and your user in the `kvm` group (`sudo usermod -aG kvm $USER`, then sign in again). Then click “Check again”.',
   'setup.noWinget@mac': 'Homebrew was not found. Install Homebrew (https://brew.sh) or Docker Sandboxes using the instructions, then click “Check again”.',
-  'setup.noWinget@linux':
-    'On Linux you install Docker Sandboxes yourself in a terminal. **Ubuntu 24.04 or later:** `curl -fsSL https://get.docker.com | sudo REPO_ONLY=1 sh`, then `sudo apt install docker-sbx`. **Other distributions (Debian, Kali, Mint …):** Docker’s script often sets up the wrong repository there. Instead, use “Download page” to get `DockerSandboxes-linux-amd64-ubuntu2604.deb` (on ARM: `arm64`) and install it with `sudo apt install ./DockerSandboxes-linux-amd64-ubuntu2604.deb`. On Kali the newest file (2604) worked; if it does not fit, try `ubuntu2404`. Local sandboxes need KVM turned on (`lsmod | grep kvm`, otherwise `sudo kvm-ok`) and your user in the `kvm` group (`sudo usermod -aG kvm $USER`, then sign in again). Then click “Check again”.',
   'settings.langSystem@mac': 'Same as macOS ({lang})',
   'settings.langSystem@linux': 'Same as the system ({lang})',
   'wiz.install.p1@mac':

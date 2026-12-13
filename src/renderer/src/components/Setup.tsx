@@ -5,7 +5,8 @@ import { type ReactNode, useState } from 'react'
 import { Rich, useI18n } from '../i18n'
 import { useStore } from '../store'
 import { api } from '../util'
-import { Button, Card, cx, inputCls, Spinner } from './ui'
+import { LinuxInstallHelp } from './LinuxHelp'
+import { Button, Card, cx, Fold, inputCls, Spinner } from './ui'
 
 export const SBX_DOCS = 'https://docs.docker.com/ai/sandboxes/'
 export const SBX_RELEASES = 'https://github.com/docker/sbx-releases/releases/latest'
@@ -122,8 +123,13 @@ function Step({ done, title, children, action }: { done: boolean; title: string;
     <div className="flex items-start gap-3 border-t border-line px-4 py-3 first:border-t-0">
       {done ? <CircleCheck className="mt-0.5 size-4 shrink-0 text-ok" /> : <CircleX className="mt-0.5 size-4 shrink-0 text-bad" />}
       <div className="min-w-0 flex-1">
-        <div className={cx('text-[13.5px] font-medium', done && 'text-muted')}>{title}</div>
-        {!done && children && <div className="mt-1 text-[12.5px] text-muted">{children}</div>}
+        {!done && children ? (
+          <Fold title={title} className="text-[13.5px]">
+            <div className="text-[12.5px] font-normal text-muted">{children}</div>
+          </Fold>
+        ) : (
+          <div className={cx('text-[13.5px] font-medium', done && 'text-muted')}>{title}</div>
+        )}
       </div>
       {!done && action && <div className="flex shrink-0 items-center gap-2">{action}</div>}
     </div>
@@ -157,7 +163,7 @@ export function SetupPanel() {
       </div>
 
       <Step done={st.sbxFound} title={st.sbxFound ? t('setup.sbxOk') : t('setup.sbxMissing')} action={<InstallActions />}>
-        <Rich text={st.installer ? t('setup.installHint') : t('setup.noWinget')} />
+        {api.platform === 'linux' ? <LinuxInstallHelp /> : <Rich text={st.installer ? t('setup.installHint') : t('setup.noWinget')} />}
       </Step>
 
       {st.sbxFound && (

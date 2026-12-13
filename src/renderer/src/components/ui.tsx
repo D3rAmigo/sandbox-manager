@@ -1,5 +1,5 @@
-import { CircleCheck, CircleX, Info, LoaderCircle, TriangleAlert, X } from 'lucide-react'
-import { type ButtonHTMLAttributes, type ReactNode, useEffect, useId, useRef } from 'react'
+import { ChevronRight, CircleCheck, CircleX, Copy, Info, LoaderCircle, TriangleAlert, X } from 'lucide-react'
+import { type ButtonHTMLAttributes, type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import { useI18n } from '../i18n'
 
 export function cx(...c: (string | false | null | undefined)[]): string {
@@ -343,6 +343,49 @@ export function Segmented<T extends string>({
           {o.label}
         </button>
       ))}
+    </div>
+  )
+}
+
+/** A heading with an arrow that folds its content in and out. */
+export function Fold({ title, children, defaultOpen = true, className }: { title: ReactNode; children: ReactNode; defaultOpen?: boolean; className?: string }) {
+  const [open, setOpen] = useState(defaultOpen)
+  return (
+    <div className={className}>
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        className="flex w-full items-center gap-1.5 rounded text-left font-semibold hover:text-accent"
+      >
+        <ChevronRight className={cx('size-4 shrink-0 text-muted transition-transform', open && 'rotate-90')} />
+        <span className="min-w-0 flex-1">{title}</span>
+      </button>
+      {open && <div className="mt-1.5 pl-[22px]">{children}</div>}
+    </div>
+  )
+}
+
+/** A shell command in its own box with a copy button. */
+export function Cmd({ children }: { children: string }) {
+  const { t } = useI18n()
+  const [done, setDone] = useState(false)
+  return (
+    <div className="my-1.5 flex items-start gap-2 rounded-md border border-line bg-surface-2 py-1.5 pl-3 pr-1.5">
+      <pre className="min-w-0 flex-1 select-text overflow-x-auto whitespace-pre-wrap break-all font-mono text-[12.5px] leading-relaxed">{children}</pre>
+      <button
+        type="button"
+        title={t('common.copy')}
+        aria-label={t('common.copy')}
+        className="shrink-0 rounded p-1 text-muted hover:bg-surface hover:text-fg"
+        onClick={() => {
+          void navigator.clipboard.writeText(children)
+          setDone(true)
+          setTimeout(() => setDone(false), 1200)
+        }}
+      >
+        {done ? <CircleCheck className="size-3.5 text-ok" /> : <Copy className="size-3.5" />}
+      </button>
     </div>
   )
 }

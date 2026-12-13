@@ -108,6 +108,6 @@ describe('texts per system', () => {
     expect(translate('en', 'setup.installHint')).toContain('Homebrew')
     expect(translate('de', 'v.notAbsolute', { path: 'x' })).toBe('Kein absoluter Pfad: x')
     setHost('linux')
-    expect(translate('en', 'setup.noWinget')).toContain('docker-sbx')
+    expect(translate('en', 'linux.other.text')).toContain('ubuntu2604')
   })
 })

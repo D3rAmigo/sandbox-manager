@@ -29,6 +29,7 @@ import { Rich, useI18n } from '../i18n'
 import { useStore, type View } from '../store'
 import { api } from '../util'
 import { useDialogs } from './dialogs'
+import { LinuxInstallHelp } from './LinuxHelp'
 import { LanguagePicker, LookPicker, ThemePicker } from './Settings'
 import { InstallActions, LoginAction, RecheckButton, SBX_DOCS, usePolicyInit, useSetupStatus } from './Setup'
 import { Button, cx, Spinner } from './ui'
@@ -168,7 +169,7 @@ function InstallStep() {
       <Status checking={!st.known} ok={st.sbxFound} okText={t('wiz.install.ok')} badText={t('wiz.install.missing')} />
       {st.known && !st.sbxFound && (
         <>
-          <P k={st.installer ? 'wiz.install.how' : 'setup.noWinget'} />
+          {api.platform === 'linux' ? <LinuxInstallHelp /> : <P k={st.installer ? 'wiz.install.how' : 'setup.noWinget'} />}
           <div className="flex flex-wrap gap-2">
             <InstallActions onLeave={minimizeGuide} />
             <RecheckButton />
