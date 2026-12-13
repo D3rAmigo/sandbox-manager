@@ -44,17 +44,17 @@ function TitleBar() {
   const { t } = useI18n()
   const { setPaletteOpen } = useStore()
   return (
-    <div className={cx('drag flex h-10 shrink-0 items-center gap-2.5', isMac ? 'pr-3.5 pl-[84px]' : 'pr-[150px] pl-3.5')}>
-      <div className="flex size-5 items-center justify-center rounded-md bg-gradient-to-br from-[#4cc2ff] to-[#0067c0]">
-        <Boxes className="size-3 text-white" />
+    <div className={cx('drag flex h-12 shrink-0 items-center gap-2.5', isMac ? 'pr-3.5 pl-[84px]' : 'pr-[150px] pl-3.5')}>
+      <div className="flex size-6 items-center justify-center rounded-md bg-gradient-to-br from-[#4cc2ff] to-[#0067c0]">
+        <Boxes className="size-3.5 text-white" />
       </div>
-      <span className="shrink-0 text-[12.5px] font-medium">{t('app.name')}</span>
+      <span className="shrink-0 text-[13px] font-semibold">{t('app.name')}</span>
       <div className="min-w-6 flex-1" />
       <button
         id="sbxm-search"
         type="button"
         onClick={() => setPaletteOpen(true)}
-        className="no-drag flex h-7 w-full min-w-56 max-w-[560px] flex-[3] items-center gap-2 rounded-md border border-line bg-surface-2/60 px-2.5 text-[12px] text-muted hover:border-line-strong hover:text-fg"
+        className="no-drag flex h-8 w-full min-w-56 max-w-[560px] flex-[3] items-center gap-2 rounded-md border border-line bg-surface-2/60 px-2.5 text-[13px] text-muted hover:border-line-strong hover:text-fg"
       >
         <Search className="size-3.5" />
         <span className="flex-1 text-left">{t('palette.open')}</span>

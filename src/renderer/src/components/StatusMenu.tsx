@@ -154,7 +154,7 @@ export function StatusMenu() {
         aria-label={t('status.menuLabel')}
         onClick={() => setOpen((o) => !o)}
         className={cx(
-          'flex h-7 items-center gap-2 rounded-full border border-line bg-surface px-3 text-[11.5px] transition-colors hover:bg-surface-2',
+          'flex h-8 items-center gap-2 rounded-full border border-line bg-surface px-3 text-[12px] transition-colors hover:bg-surface-2',
           open && 'bg-surface-2'
         )}
       >

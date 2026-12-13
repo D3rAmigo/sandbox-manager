@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-13
+
+### Changed
+- The title bar is taller (48 px) with a larger logo and name, and its search field and the status
+  display have the same height as the fields and buttons below them.
+
 ## [2.0.0] - 2026-12-13
 
 ### Added
@@ -201,7 +207,8 @@ this update.
 - First version: overview, terminals, lifecycle, recreate, network rules, ports, approvals, policy
   log, activity log, setup checklist and installer step for Docker Sandboxes.
 
-[Unreleased]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.1...HEAD
+[2.0.1]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v2.0.1
 [2.0.0]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v2.0.0
 [1.6.1]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v1.6.1
 [1.6.0]: https://github.com/D3rAmigo/sandbox-manager/releases/tag/v1.6.0

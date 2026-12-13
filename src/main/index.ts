@@ -101,7 +101,7 @@ function applyChrome(): void {
   if (!win || win.isDestroyed()) return
   const theme = THEME[currentTheme]
   try {
-    if (!isMac) win.setTitleBarOverlay({ color: micaOn ? '#00000000' : theme.color, symbolColor: theme.symbolColor, height: 40 })
+    if (!isMac) win.setTitleBarOverlay({ color: micaOn ? '#00000000' : theme.color, symbolColor: theme.symbolColor, height: 48 })
     win.setBackgroundColor(micaOn ? '#00000000' : theme.color)
   } catch {
     /* overlay not supported */
@@ -122,9 +122,9 @@ function createWindow(): void {
     title: 'Sandbox Manager',
     backgroundColor: THEME.dark.color,
     // Own title bar: Windows and Linux draw their window buttons over its right end,
-    // macOS keeps its traffic lights at the left, centred in the 40 px bar.
+    // macOS keeps its traffic lights at the left, centred in the 48 px bar.
     titleBarStyle: 'hidden',
-    ...(isMac ? { trafficLightPosition: { x: 14, y: 13 } } : { titleBarOverlay: { ...THEME.dark, height: 40 } }),
+    ...(isMac ? { trafficLightPosition: { x: 14, y: 17 } } : { titleBarOverlay: { ...THEME.dark, height: 48 } }),
     icon: join(__dirname, '../../build/icon.png'),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
