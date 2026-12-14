@@ -156,6 +156,9 @@ export const en: Record<keyof typeof de, string> = {
   'create.submit': 'Create',
   'create.busy': 'Creating …',
   'create.name': 'Name',
+  'create.apt': 'Allow installing packages (apt)',
+  'create.aptHint':
+    'Lets this sandbox reach the Debian package source `{host}`, so `sudo apt install` works. The rule applies to this sandbox only and can be changed later on the Network tab. Packages run with administrator rights inside the sandbox: only install what you know.',
   'create.nameTaken': 'This name already exists.',
   'create.nameHint': '2–63 characters: letters, digits, - and .',
   'create.namePlaceholder': 'my-project',

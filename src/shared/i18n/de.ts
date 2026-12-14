@@ -157,6 +157,9 @@ export const de = {
   'create.submit': 'Anlegen',
   'create.busy': 'Wird angelegt …',
   'create.name': 'Name',
+  'create.apt': 'Pakete installieren erlauben (apt)',
+  'create.aptHint':
+    'Erlaubt dieser Sandbox die Debian-Paketquelle `{host}`, damit `sudo apt install` funktioniert. Die Regel gilt nur für diese Sandbox und lässt sich später im Reiter Netzwerk ändern. Pakete laufen mit Administratorrechten in der Sandbox: installiere nur, was du kennst.',
   'create.nameTaken': 'Diesen Namen gibt es schon.',
   'create.nameHint': '2–63 Zeichen: Buchstaben, Ziffern, - und .',
   'create.namePlaceholder': 'mein-projekt',

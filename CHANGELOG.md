@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- New sandbox: a checkbox “Allow installing packages (apt)” right under the name. When ticked, the app allows the Debian
+  package source for that one sandbox after creating it, so `sudo apt install` works from the start. It is ticked by
+  default for desktop sandboxes only.
+
 ## [2.1.1] - 2026-12-14
 
 ### Added

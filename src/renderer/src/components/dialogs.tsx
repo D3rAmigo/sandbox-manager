@@ -1,4 +1,5 @@
 import { agentInfo, agentLabel } from '@shared/agents'
+import { APT_HOST } from '@shared/netmode'
 import { portExposed, workspaceRisk } from '@shared/security'
 import type { CmdResult, RecreatePlan, SecretEntry } from '@shared/types'
 import {
@@ -139,6 +140,8 @@ function CreateDialog({ onClose }: { onClose: () => void }) {
   const [memory, setMemory] = useState('')
   const [ports, setPorts] = useState<string[]>([])
   const [template, setTemplate] = useState('')
+  // Allows the Debian package source for this sandbox, so `sudo apt install` works from the start.
+  const [apt, setApt] = useState(false)
   // What to create; chosen first, the settings follow.
   const [kind, setKind] = useState<CreateKind | null>(null)
   const desktop = kind === 'desktop'
@@ -203,6 +206,8 @@ function CreateDialog({ onClose }: { onClose: () => void }) {
     setBusy(false)
     if (r.ok) {
       const n = name.trim()
+      // A failed rule does not undo the sandbox: the message says so, and the Network tab offers it again.
+      if (apt) await act('policy', t('rule.addLabel', { rule: APT_HOST }), () => api.policyAdd('allow', APT_HOST, n), t('apt.done', { name: n }))
       onClose()
       go({ page: 'detail', name: n })
       if (desktop) {
@@ -236,6 +241,8 @@ function CreateDialog({ onClose }: { onClose: () => void }) {
               type="button"
               onClick={() => {
                 setKind(k.id)
+                // A desktop is rarely used without installing something, so there it starts ticked.
+                setApt(k.id === 'desktop')
                 if (k.id === 'agent' && !agentChoices.includes(agent) && agentChoices[0]) setAgent(agentChoices[0])
               }}
               className="group flex items-center gap-4 rounded-xl border border-line bg-surface-2/40 p-4 text-left transition-colors hover:border-accent hover:bg-accent/10"
@@ -280,6 +287,17 @@ function CreateDialog({ onClose }: { onClose: () => void }) {
           <Field label={t('create.name')} hint={nameTaken ? <span className="text-bad">{t('create.nameTaken')}</span> : t('create.nameHint')}>
             <input autoFocus className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder={t('create.namePlaceholder')} />
           </Field>
+        </div>
+        <div className="col-span-2">
+          <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-line bg-surface-2/40 p-3">
+            <input type="checkbox" className="mt-0.5" checked={apt} onChange={(e) => setApt(e.target.checked)} disabled={busy} />
+            <span className="min-w-0">
+              <span className="block text-[13px] font-medium text-fg">{t('create.apt')}</span>
+              <span className="mt-0.5 block text-[12px] leading-relaxed text-muted">
+                <Rich text={t('create.aptHint', { host: APT_HOST })} />
+              </span>
+            </span>
+          </label>
         </div>
         {desktop && desktopReady === false && (
           <div className="col-span-2">
