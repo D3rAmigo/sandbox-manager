@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.0.6] - 2026-12-14
+
+### Added
+- Network mode per sandbox: on a sandbox's Network & ports tab you choose “Like global”, “Allow all” or “Block all”.
+  sbx has no per-sandbox mode, so the app sets one rule for every host (`**`) for that sandbox only and never touches
+  the global policy. “Block all” has no exceptions (allow rules and approvals do nothing while it is on).
+
+### Changed
+- German texts consistently use the informal “du”.
+
 ## [2.0.5] - 2026-12-13
 
 ### Added
@@ -258,7 +268,8 @@ this update.
 - First version: overview, terminals, lifecycle, recreate, network rules, ports, approvals, policy
   log, activity log, setup checklist and installer step for Docker Sandboxes.
 
-[Unreleased]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.5...HEAD
+[Unreleased]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.6...HEAD
+[2.0.6]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.5...v2.0.6
 [2.0.5]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.4...v2.0.5
 [2.0.4]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.3...v2.0.4
 [2.0.3]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.2...v2.0.3

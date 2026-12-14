@@ -313,6 +313,7 @@ function registerIpc(): void {
   handle('policy:list', (s?: string) => sbx.policyList(s || undefined))
   handle('policy:add', (d, r, s?: string) => sbx.policyAdd(d, r, s || undefined))
   handle('policy:remove', (id: string, s?: string) => sbx.policyRemove(id, s || undefined))
+  handle('policy:netmode', (n: unknown, m: unknown) => sbx.sandboxNetMode(n, m))
   handle('policy:log', (s?: string) => sbx.policyLog(s || undefined))
   handle('policy:approvals', (bg?: boolean) => sbx.approvals(!!bg))
   handle('policy:approvalRespond', (id: string, opt: string) => sbx.approvalRespond(id, opt))

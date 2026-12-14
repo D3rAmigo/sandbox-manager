@@ -7,6 +7,7 @@ import { homedir } from 'node:os'
 import { delimiter, dirname, isAbsolute, join } from 'node:path'
 import { DESKTOP_PORT } from '@shared/desktop'
 import { type Host, hostOf } from '@shared/i18n'
+import { NET_MODES, type NetMode, sandboxStarRules } from '@shared/netmode'
 import type {
   ActivityEntry,
   Approval,
@@ -716,6 +717,33 @@ export class SbxService {
     if (sandbox) args.push('--sandbox', v.sandboxName(sandbox))
     args.push(v.resources(resources))
     return this.run(args)
+  }
+
+  /**
+   * Sets the network mode of one sandbox. Only ever touches this sandbox's own `**` rules, and only locally
+   * added ones; every sbx call carries --sandbox, so nothing here can reach the global policy. The opposite rule
+   * is removed first, because sbx refuses a block next to an allow for the same hosts.
+   */
+  async sandboxNetMode(nameIn: unknown, mode: unknown): Promise<CmdResult> {
+    const name = v.sandboxName(nameIn)
+    if (!NET_MODES.includes(mode as NetMode)) throw new v.ValidationError(mt('v.netMode'))
+    const want = mode as NetMode
+    const list = await this.policyList(name)
+    if (!list.ok) return { ok: false, code: null, stdout: '', stderr: list.error ?? '', error: list.error }
+    const star = sandboxStarRules(list.rules, name)
+    const keep = want === 'global' ? undefined : star.find((r) => r.decision === want)
+    // Everything that is not the wanted rule goes: the opposite rule, and doubles.
+    for (const r of star) {
+      if (r === keep) continue
+      const rm = await this.policyRemove(r.id, name)
+      if (!rm.ok) return rm
+    }
+    if (want === 'global' || keep) return { ok: true, code: 0, stdout: '', stderr: '' }
+    const add = await this.run(
+      want === 'allow' ? ['policy', 'allow', 'network', '--sandbox', name, '**'] : ['policy', 'deny', 'network', '--sandbox', name, '**']
+    )
+    if (!add.ok) return { ...add, stderr: `${mt('sbx.netModeFellBack')}\n${add.stderr}`.trim() }
+    return add
   }
 
   policyRemove(id: string, sandbox?: string): Promise<CmdResult> {

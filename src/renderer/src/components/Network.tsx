@@ -1,4 +1,5 @@
 import { groupHosts, groupRule } from '@shared/hostgroup'
+import { detectGlobalMode, detectNetMode, type NetMode } from '@shared/netmode'
 import { portExposed } from '@shared/security'
 import type { Approval, PolicyLog, PolicyRule, Sandbox } from '@shared/types'
 import { Ban, Cable, ChevronRight, CircleCheck, Copy, Globe, Lock, Plus, RefreshCw, ShieldAlert, ShieldCheck, Trash2, TriangleAlert } from 'lucide-react'
@@ -528,7 +529,6 @@ export function PortsPanel({ sb }: { sb: Sandbox }) {
   )
 }
 
-/** Network section inside a sandbox's detail page. */
 /** Copy a sandbox's own rules to another sandbox, one sbx call per rule; what fails is reported at the end. */
 function useCopyRules(from: string, rules: PolicyRule[]) {
   const { act, sandboxes } = useStore()
@@ -577,6 +577,54 @@ function useCopyRules(from: string, rules: PolicyRule[]) {
   }
 }
 
+/** The network mode of one sandbox: follow the global policy, allow every host, or block every host. */
+function NetModeCard({ sb, rules, onChanged }: { sb: Sandbox; rules: PolicyRule[]; onChanged: () => void }) {
+  const { act } = useStore()
+  const { t } = useI18n()
+  const dialogs = useDialogs()
+  const mode = detectNetMode(rules, sb.name)
+  const apply = (next: NetMode) =>
+    void act('policy', t('netmode.set', { name: sb.name }), () => api.sandboxNetMode(sb.name, next), t('netmode.done', { name: sb.name })).then(onChanged)
+  const choose = (next: NetMode) => {
+    if (next === mode) return
+    if (next === 'global') return apply(next)
+    const allow = next === 'allow'
+    dialogs.open({
+      kind: 'confirm',
+      title: t(allow ? 'netmode.allowTitle' : 'netmode.denyTitle', { name: sb.name }),
+      confirmLabel: t(allow ? 'netmode.allowConfirm' : 'netmode.denyConfirm'),
+      danger: allow,
+      body: (
+        <Callout tone={allow ? 'bad' : 'warn'} icon={<ShieldAlert className={allow ? 'size-4 text-bad' : 'size-4 text-warn'} />}>
+          <Rich text={t(allow ? 'netmode.allowBody' : 'netmode.denyBody', { name: sb.name })} />
+        </Callout>
+      ),
+      onConfirm: () => apply(next)
+    })
+  }
+  const globalMode = t(`netmode.g.${detectGlobalMode(rules)}`)
+  return (
+    <div>
+      <SectionTitle>{t('netmode.title')}</SectionTitle>
+      <Card className="space-y-2.5 p-3">
+        <Segmented<NetMode>
+          value={mode}
+          onChange={choose}
+          options={[
+            { value: 'global', label: t('netmode.global') },
+            { value: 'allow', label: t('netmode.allow') },
+            { value: 'deny', label: t('netmode.deny') }
+          ]}
+        />
+        <div className="text-[12.5px] text-muted">
+          <Rich text={t(`netmode.hint.${mode}`, { global: t('netmode.globalNow', { mode: globalMode }) })} />
+        </div>
+      </Card>
+    </div>
+  )
+}
+
+/** Network section inside a sandbox's detail page. */
 export function SandboxNetwork({ sb }: { sb: Sandbox }) {
   const { go, sandboxes } = useStore()
   const { t } = useI18n()
@@ -588,6 +636,7 @@ export function SandboxNetwork({ sb }: { sb: Sandbox }) {
   const copyRules = useCopyRules(sb.name, vmRules)
   return (
     <div className="space-y-6">
+      <NetModeCard sb={sb} rules={data?.rules ?? []} onChanged={() => void reload()} />
       <div>
         <SectionTitle
           right={
@@ -638,6 +687,11 @@ export function SandboxNetwork({ sb }: { sb: Sandbox }) {
         )}
       </div>
       <PortsPanel sb={sb} />
+      {detectNetMode(data?.rules ?? [], sb.name) === 'deny' && (
+        <Callout tone="warn" icon={<Ban className="size-4 text-warn" />}>
+          {t('netmode.denyNotice')}
+        </Callout>
+      )}
       <ApprovalsView sandbox={sb.name} />
       <PolicyLogView sandbox={sb.name} onChanged={() => void reload()} />
     </div>

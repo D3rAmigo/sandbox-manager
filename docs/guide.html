@@ -216,6 +216,14 @@ sudo apt install docker-sbx</code></pre>
           <li>The <strong>policy log</strong> shows which targets were allowed and which were blocked. <strong>Allow</strong> on a blocked line adds the rule for that sandbox only.</li>
           <li><strong>Copy rules</strong> on a sandbox’s detail page copies its own rules to another sandbox.</li>
         </ul>
+        <h3>Network mode of one sandbox</h3>
+        <p>At the top of the <strong>Network &amp; ports</strong> tab you choose how open one sandbox is, for example a trusted sandbox against a test sandbox:</p>
+        <ul>
+          <li><strong>Like global</strong> (normal): the global policy from the setup guide applies, plus the sandbox's own rules.</li>
+          <li><strong>Allow all</strong>: this sandbox may reach any host. Blocking rules still win. The app asks first.</li>
+          <li><strong>Block all</strong>: nothing gets out, <em>without exceptions</em>. Allow rules, approvals and the Allow buttons in the log do nothing while this is on, so it is not the setup guide's &ldquo;block all&rdquo;, which allows exceptions. Go back to <strong>Like global</strong> to open single hosts.</li>
+        </ul>
+        <p>sbx has no per-sandbox mode of its own: the app sets one rule for all hosts (<code>**</code>) for this sandbox only and never changes the global policy. You can change the mode at any time; the sandbox does not have to be recreated.</p>
         <h3>Ports</h3>
         <p>If a web server runs in the sandbox, publish its port in the <strong>Network &amp; ports</strong> tab and open it in your browser. The format is <code>[[HOST_IP:]HOST_PORT:]SANDBOX_PORT</code>, for example <code>3000:3000</code>. Without an IP address the port is reachable from this computer only; with <code>0.0.0.0</code> in front it is reachable from your whole network, and the app warns you about that.</p>
       </section>

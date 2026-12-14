@@ -331,6 +331,8 @@ export interface SbxmApi {
   policyList(sandbox?: string): Promise<{ ok: boolean; rules: PolicyRule[]; error?: string }>
   policyAdd(decision: 'allow' | 'deny', resources: string, sandbox?: string): Promise<CmdResult>
   policyRemove(id: string, sandbox?: string): Promise<CmdResult>
+  /** Sandbox-wide network mode: `**` allow or block for this one sandbox, or none (follows the global policy). */
+  sandboxNetMode(name: string, mode: 'global' | 'allow' | 'deny'): Promise<CmdResult>
   policyLog(sandbox?: string): Promise<{ ok: boolean; log: PolicyLog; error?: string }>
   approvals(background?: boolean): Promise<{ ok: boolean; approvals: Approval[]; error?: string }>
   approvalRespond(id: string, option: string): Promise<CmdResult>

@@ -50,6 +50,7 @@ const api: SbxmApi = {
   policyList: (s) => inv('policy:list', s ?? ''),
   policyAdd: (d, r, s) => inv('policy:add', d, r, s ?? ''),
   policyRemove: (id, s) => inv('policy:remove', id, s ?? ''),
+  sandboxNetMode: (n, m) => inv('policy:netmode', n, m),
   policyLog: (s) => inv('policy:log', s ?? ''),
   approvals: (bg) => inv('policy:approvals', !!bg),
   approvalRespond: (id, o) => inv('policy:approvalRespond', id, o),

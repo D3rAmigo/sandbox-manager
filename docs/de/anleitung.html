@@ -216,6 +216,14 @@ sudo apt install docker-sbx</code></pre>
           <li>Das <strong>Policy-Log</strong> zeigt, welche Ziele erlaubt und welche blockiert wurden. <strong>Erlauben</strong> an einer blockierten Zeile legt die Regel nur für diese Sandbox an.</li>
           <li><strong>Regeln kopieren</strong> auf der Detailseite einer Sandbox übernimmt ihre eigenen Regeln in eine andere Sandbox.</li>
         </ul>
+        <h3>Netzwerkmodus einer Sandbox</h3>
+        <p>Oben im Reiter <strong>Netzwerk &amp; Ports</strong> stellst du ein, wie offen eine einzelne Sandbox ist, zum Beispiel eine vertrauenswürdige Sandbox gegenüber einer Test-Sandbox:</p>
+        <ul>
+          <li><strong>Wie global</strong> (Normalfall): Es gilt die globale Policy aus dem Assistenten plus die eigenen Regeln der Sandbox.</li>
+          <li><strong>Alles erlaubt</strong>: Diese Sandbox darf jeden Host erreichen. Regeln, die sperren, gelten weiter. Die App fragt vorher nach.</li>
+          <li><strong>Alles gesperrt</strong>: Nichts kommt hinaus, <em>ohne Ausnahmen</em>. Erlauben-Regeln, Freigaben und die Erlauben-Knöpfe im Log wirken nicht, solange das an ist. Es ist also nicht das „Alles sperren“ des Assistenten, das Ausnahmen erlaubt. Schalte zurück auf <strong>Wie global</strong>, um einzelne Hosts zu öffnen.</li>
+        </ul>
+        <p>sbx kennt keinen Modus pro Sandbox: Die App setzt nur für diese Sandbox eine Regel für alle Hosts (<code>**</code>) und ändert die globale Policy nie. Du kannst den Modus jederzeit wechseln; die Sandbox muss nicht neu erstellt werden.</p>
         <h3>Ports</h3>
         <p>Läuft in der Sandbox zum Beispiel ein Webserver, gibst du seinen Port im Reiter <strong>Netzwerk &amp; Ports</strong> frei und öffnest ihn im Browser. Das Format ist <code>[[HOST_IP:]HOST_PORT:]SANDBOX_PORT</code>, etwa <code>3000:3000</code>. Ohne IP-Adresse ist der Port nur auf diesem Computer erreichbar; mit <code>0.0.0.0</code> davor im ganzen Netzwerk, und davor warnt die App.</p>
       </section>
