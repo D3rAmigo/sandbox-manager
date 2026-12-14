@@ -1,6 +1,6 @@
 {
   "name": "sandbox-manager",
-  "version": "2.0.6",
+  "version": "2.0.7",
   "description": "Desktop app for managing Docker Sandboxes (sbx) on Windows, macOS and Linux. Not affiliated with Docker, Inc.",
   "keywords": [
     "docker-sandboxes",

@@ -2,16 +2,20 @@ import { FitAddon } from '@xterm/addon-fit'
 import { SearchAddon } from '@xterm/addon-search'
 import { WebLinksAddon } from '@xterm/addon-web-links'
 import { Terminal } from '@xterm/xterm'
-import { ArrowDown, ArrowUp, ChevronsDown, Columns2, Copy, History, Minus, Plus, Search, SquareTerminal, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronsDown, ClipboardCopy, Columns2, Copy, History, Minus, Plus, Search, SquareTerminal, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { t as translate, useI18n } from '../i18n'
 import { TERM_FONT, type TermTab, type TermThemeSetting, useStore } from '../store'
+import { terminalText } from '../termtext'
 import { api } from '../util'
 import { Button, cx, Empty, IconButton } from './ui'
 
 // Output that arrives before a tab's xterm is mounted is buffered here.
 const pending = new Map<string, string[]>()
 const writers = new Map<string, (d: string) => void>()
+// The mounted xterm of each tab, so the toolbar can copy its output.
+const live = new Map<string, Terminal>()
+
 // Tabs that were closed: late output for them is dropped instead of piling up in pending.
 const closed = new Set<string>()
 api.onTermData((id, data) => {
@@ -102,6 +106,7 @@ function TermView({ tab, slot }: { tab: TermTab; slot: 'full' | 'left' | 'right'
     term.loadAddon(new WebLinksAddon((_e, uri) => api.openExternal(uri)))
     term.open(host.current!)
     termRef.current = term
+    live.set(tab.id, term)
     fitRef.current = fit
     searchRef.current = search
     search.onDidChangeResults((r) => setHits(r.resultCount > 0 ? { index: r.resultIndex, count: r.resultCount } : { index: -1, count: 0 }))
@@ -190,6 +195,7 @@ function TermView({ tab, slot }: { tab: TermTab; slot: 'full' | 'left' | 'right'
       el.removeEventListener('contextmenu', onContextMenu)
       ro.disconnect()
       writers.delete(tab.id)
+      live.delete(tab.id)
       pending.delete(tab.id)
       closed.add(tab.id)
       term.dispose()
@@ -314,7 +320,7 @@ function TermView({ tab, slot }: { tab: TermTab; slot: 'full' | 'left' | 'right'
 /** Always mounted, so terminals keep their state while other pages are shown. */
 export function Terminals({ visible }: { visible: boolean }) {
   const { terms, activeTerm, setActiveTerm, closeTerminal, splitTerm, setSplitTerm, savedTerms, restoreTerminals } = useStore()
-  const { renameTerm, moveTerm, duplicateTerm, termFont, setTermFont, termTheme, resolvedTheme } = useStore()
+  const { renameTerm, moveTerm, duplicateTerm, termFont, setTermFont, termTheme, resolvedTheme, toast } = useStore()
   const { t } = useI18n()
   const [renaming, setRenaming] = useState<string | null>(null)
   const [dragging, setDragging] = useState<string | null>(null)
@@ -437,6 +443,20 @@ export function Terminals({ visible }: { visible: boolean }) {
           })}
         </div>
         <div className="mb-1 flex shrink-0 items-center gap-0.5">
+          {active && (
+            <IconButton
+              title={t('term.copyOutput')}
+              onClick={() => {
+                const term = live.get(active.id)
+                if (!term) return
+                const { text, selection } = terminalText(term)
+                if (!text) return toast({ tone: 'info', title: t('term.copyEmpty') })
+                void navigator.clipboard.writeText(text).then(() => toast({ tone: 'ok', title: t(selection ? 'term.copiedSelection' : 'term.copiedOutput') }))
+              }}
+            >
+              <ClipboardCopy className="size-4" />
+            </IconButton>
+          )}
           {active && (
             <IconButton title={t('term.duplicate')} onClick={() => void duplicateTerm(active.id)}>
               <Copy className="size-4" />

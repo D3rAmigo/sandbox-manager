@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.0.7] - 2026-12-14
+
+### Added
+- Terminal: new “Copy output” button in the terminal bar. It copies the selection, or the whole output including the
+  scrollback when nothing is selected. It also works when a program such as Claude Code has taken over the mouse and
+  text cannot be selected.
+
 ## [2.0.6] - 2026-12-14
 
 ### Added
@@ -268,7 +275,8 @@ this update.
 - First version: overview, terminals, lifecycle, recreate, network rules, ports, approvals, policy
   log, activity log, setup checklist and installer step for Docker Sandboxes.
 
-[Unreleased]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.6...HEAD
+[Unreleased]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.7...HEAD
+[2.0.7]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.6...v2.0.7
 [2.0.6]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.5...v2.0.6
 [2.0.5]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.4...v2.0.5
 [2.0.4]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.3...v2.0.4
