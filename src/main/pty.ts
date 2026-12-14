@@ -4,7 +4,8 @@
 import { homedir } from 'node:os'
 import { type IPty, spawn } from '@lydell/node-pty'
 import type { TerminalInfo, TerminalRequest } from '@shared/types'
-import { mcpUrl, simpleName } from './extras'
+import { GATEWAY_SECRET, gatewayUrl, mcpUrl, simpleName } from './extras'
+import { enableHypervisorArgs } from './hypervisor'
 import { mt } from './i18n'
 import { childEnv, HOST, resolveInstaller, resolveSbxPath, type SbxService, updateManager } from './sbx'
 import * as v from './validate'
@@ -33,6 +34,25 @@ export class PtyManager {
     if (req.kind === 'mcp-add') {
       const name = simpleName(req.mcpName)
       return { args: ['mcp', 'add', name, '--url', mcpUrl(req.mcpUrl)], title: mt('pty.mcpAdd', { name }), global: true }
+    }
+    // Local gateway: the token goes into the sbx secret store (typed in the tab, never through this app), the
+    // server is registered with a header that only references that secret. Loopback address only.
+    if (req.kind === 'mcp-gateway-secret') {
+      const name = simpleName(req.mcpName)
+      return { args: ['secret', 'set', `mcp:${name}:${GATEWAY_SECRET}`], title: mt('pty.mcpSecret', { name }), global: true }
+    }
+    if (req.kind === 'mcp-gateway-add') {
+      const name = simpleName(req.mcpName)
+      return {
+        args: ['mcp', 'add', name, '--url', gatewayUrl(req.mcpPort), '--header', `Authorization: Bearer \${${GATEWAY_SECRET}}`, '--skip-ssrf-check'],
+        title: mt('pty.mcpAdd', { name }),
+        global: true
+      }
+    }
+    // Windows: switch on the hypervisor. The tab shows the UAC step, the elevated window shows the result.
+    if (req.kind === 'enable-hypervisor') {
+      if (HOST !== 'win') throw new v.ValidationError(mt('v.termKind'))
+      return { file: 'powershell.exe', args: enableHypervisorArgs(mt('pty.hvIntro')), title: mt('pty.hv'), global: true }
     }
     if (req.kind === 'install-sbx' || req.kind === 'update-sbx') {
       const cmd = installCommand(

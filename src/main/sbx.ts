@@ -14,6 +14,7 @@ import type {
   CmdResult,
   CreateOptions,
   Health,
+  HypervisorState,
   ListResult,
   PolicyLog,
   PolicyMode,
@@ -29,6 +30,7 @@ import type {
 } from '@shared/types'
 import { isNewer } from '@shared/version'
 import { DESKTOP_TEMPLATE, freePort } from './desktop'
+import { hypervisorCheck } from './hypervisor'
 import { mt } from './i18n'
 import { savePlanBackup } from './planBackup'
 import { repairSocket, sandboxdDir, stuckSocket } from './sockrepair'
@@ -430,7 +432,9 @@ export class SbxService {
 
   /** First-run checks: is sbx installed, signed in, policy initialized … (from `sbx diagnose --json`). */
   async setupCheck(): Promise<SetupState> {
-    const base = { sbxPath: this.sbxPath, installer: resolveInstaller() }
+    const fakeHv = testHooks() ? (process.env.SBXM_FAKE_HYPERVISOR as HypervisorState | undefined) : undefined
+    const hypervisor = HOST === 'win' ? (fakeHv ?? (await hypervisorCheck())) : undefined
+    const base = { sbxPath: this.sbxPath, installer: resolveInstaller(), ...(hypervisor ? { hypervisor } : {}) }
     if (!existsSync(base.sbxPath)) return { ...base, sbxFound: false, checks: [] }
     let text: string
     const fake = testHooks() ? process.env.SBXM_DIAG_FILE : undefined

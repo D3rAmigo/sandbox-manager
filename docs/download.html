@@ -51,7 +51,7 @@
     <section>
       <div class="wrap">
         <h2 id="windows">Windows 11</h2>
-        <p><code>SandboxManager-Setup-&lt;version&gt;.exe</code> – installs for your user, no admin rights. If Docker Sandboxes is missing, the app offers to install it with winget (you accept Docker’s license there).</p>
+        <p><code>SandboxManager-Setup-&lt;version&gt;.exe</code> – installs for your user, no admin rights. The setup guide checks that the Windows hypervisor runs and offers to switch it on (Windows then asks for administrator rights and needs a restart). If Docker Sandboxes is missing, the app asks first and then installs it with winget (you accept Docker’s license there).</p>
         <p><code>SandboxManager-&lt;version&gt;-portable.exe</code> – runs without installing.</p>
         <div class="note">The files are not code-signed yet. Windows therefore shows “Windows protected your PC”: click <strong>More info</strong>, then <strong>Run anyway</strong>.</div>
 
@@ -63,6 +63,9 @@
         <p>For <strong>Ubuntu 24.04 or later</strong> and other <strong>Debian-based systems</strong> such as Debian, Kali or Mint (x64 and arm64). Docker officially supports Docker Sandboxes on Ubuntu 24.04+; on other systems it works with the package from Docker’s releases, as described below.</p>
         <h3>1. Install the app</h3>
         <pre><code>sudo apt install ./SandboxManager-&lt;version&gt;-linux-&lt;arch&gt;.deb</code></pre>
+        <p><strong>Portable instead (AppImage):</strong> <code>SandboxManager-&lt;version&gt;-linux-&lt;arch&gt;.AppImage</code> is built on Debian 13 and needs no installation. Make it executable and start it. On Debian 13 and Ubuntu 24.04 it needs FUSE 2 (<code>sudo apt install libfuse2t64</code>); without it start it with <code>--appimage-extract-and-run</code>. The AppImage does not update itself: the app only points to the new release.</p>
+        <pre><code>chmod +x SandboxManager-&lt;version&gt;-linux-&lt;arch&gt;.AppImage
+./SandboxManager-&lt;version&gt;-linux-&lt;arch&gt;.AppImage</code></pre>
         <h3>2. Install Docker Sandboxes</h3>
         <p>On Ubuntu 24.04 or later, as Docker describes it:</p>
         <pre><code>curl -fsSL https://get.docker.com | sudo REPO_ONLY=1 sh

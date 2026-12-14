@@ -1,6 +1,7 @@
 // Runs electron-builder for the system it runs on, with its download caches inside the project
 // folder, so packaging installs nothing outside it. Usage: node scripts/package.js [targets...]
 // Default targets: Windows portable + nsis, macOS dmg + zip (Apple silicon), Linux deb.
+// Linux AppImage (the portable format, no install needed) is built on request: node scripts/package.js AppImage.
 // It never publishes: the Release workflow uploads the files to a draft release itself.
 const { spawnSync } = require('node:child_process')
 const path = require('node:path')

@@ -127,7 +127,20 @@ export interface RecreatePlan {
 }
 
 export type TerminalKind =
-  'agent' | 'agent-continue' | 'agent-args' | 'shell' | 'shell-root' | 'custom' | 'login' | 'install-sbx' | 'update-sbx' | 'openai-oauth' | 'mcp-add'
+  | 'agent'
+  | 'agent-continue'
+  | 'agent-args'
+  | 'shell'
+  | 'shell-root'
+  | 'custom'
+  | 'login'
+  | 'install-sbx'
+  | 'update-sbx'
+  | 'openai-oauth'
+  | 'mcp-add'
+  | 'enable-hypervisor'
+  | 'mcp-gateway-secret'
+  | 'mcp-gateway-add'
 
 /** One entry of a folder inside a sandbox. */
 export interface FileEntry {
@@ -201,8 +214,13 @@ export interface SetupCheck {
   hint?: string
 }
 
+/** Windows only: is a hypervisor running (needed by sandboxes)? See src/main/hypervisor.ts. */
+export type HypervisorState = 'ok' | 'off' | 'bios' | 'unknown'
+
 export interface SetupState {
   sbxFound: boolean
+  /** Only on Windows. */
+  hypervisor?: HypervisorState
   sbxPath: string
   /** winget on Windows, Homebrew on macOS, if found (installs Docker Sandboxes); null on Linux. */
   installer: string | null
@@ -223,6 +241,8 @@ export interface TerminalRequest {
   /** Only for kind 'mcp-add': name and address of the MCP server to register. */
   mcpName?: string
   mcpUrl?: string
+  /** Only for the kinds 'mcp-gateway-secret' and 'mcp-gateway-add': port of the local gateway on this PC. */
+  mcpPort?: number
   cols: number
   rows: number
 }

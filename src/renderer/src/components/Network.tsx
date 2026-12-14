@@ -8,7 +8,7 @@ import { Rich, useI18n } from '../i18n'
 import { useStore } from '../store'
 import { api, fmtDate, fmtRelative, portLabel, portSpecOf } from '../util'
 import { RiskNote, useDialogs } from './dialogs'
-import { Badge, Button, Callout, Card, cx, IconButton, inputCls, SectionTitle, Segmented } from './ui'
+import { Badge, Button, Callout, Card, cx, IconButton, inputCls, SectionTitle, Segmented, Select } from './ui'
 
 export function useLoader<T>(fn: () => Promise<T>, deps: unknown[]): { data: T | null; loading: boolean; reload: () => Promise<void> } {
   const [data, setData] = useState<T | null>(null)
@@ -544,13 +544,12 @@ function useCopyRules(from: string, rules: PolicyRule[]) {
       body: (
         <div className="space-y-3 text-[13px]">
           <div>{t('rules.copyBody', { count: rules.length })}</div>
-          <select className={inputCls} defaultValue={choice.target} aria-label={t('rules.copyTarget')} onChange={(e) => (choice.target = e.target.value)}>
-            {others.map((o) => (
-              <option key={o.name} value={o.name}>
-                {o.name}
-              </option>
-            ))}
-          </select>
+          <Select
+            defaultValue={choice.target}
+            ariaLabel={t('rules.copyTarget')}
+            onChange={(v) => (choice.target = v)}
+            options={others.map((o) => ({ value: o.name, label: o.name }))}
+          />
           <div className="text-[12px] text-muted">{t('rules.copyHint')}</div>
         </div>
       ),

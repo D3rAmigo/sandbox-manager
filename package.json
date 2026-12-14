@@ -1,6 +1,6 @@
 {
   "name": "sandbox-manager",
-  "version": "2.0.7",
+  "version": "2.1.0",
   "description": "Desktop app for managing Docker Sandboxes (sbx) on Windows, macOS and Linux. Not affiliated with Docker, Inc.",
   "keywords": [
     "docker-sandboxes",
@@ -27,6 +27,7 @@
     "icon": "electron scripts/make-icon.js",
     "check": "npm run typecheck && npm run lint && npm test",
     "build": "npm run check && electron-vite build && npm run notices && node scripts/package.js",
+    "build:appimage": "npm run check && electron-vite build && npm run notices && node scripts/package.js AppImage",
     "build:portable": "npm run typecheck && electron-vite build && npm run notices && node scripts/package.js portable",
     "site": "node scripts/build-site.mjs"
   },
@@ -119,6 +120,9 @@
       "maintainer": "D3rAmigo <241190076+D3rAmigo@users.noreply.github.com>"
     },
     "deb": {
+      "artifactName": "SandboxManager-${version}-linux-${arch}.${ext}"
+    },
+    "appImage": {
       "artifactName": "SandboxManager-${version}-linux-${arch}.${ext}"
     },
     "electronDist": "node_modules/electron/dist",

@@ -58,6 +58,23 @@ export function mcpUrl(p: unknown): string {
   throw new v.ValidationError(mt('v.mcpUrl'))
 }
 
+/** Name of the secret that holds the local gateway's token (stored by sbx as mcp:<name>:gw-token). */
+export const GATEWAY_SECRET = 'gw-token'
+
+/** Port of the local MCP gateway on this PC (loopback only). */
+export function gatewayPort(p: unknown): number {
+  if (typeof p !== 'number' || !Number.isInteger(p) || p < 1024 || p > 65535) throw new v.ValidationError(mt('v.gatewayPort'))
+  return p
+}
+
+/**
+ * The one place where plain http is allowed: the local gateway on 127.0.0.1. The address is built here from
+ * the port, never taken from the window, so no other http address can get through this path.
+ */
+export function gatewayUrl(port: unknown): string {
+  return `http://127.0.0.1:${gatewayPort(port)}/mcp`
+}
+
 /** The sandbox side of an `sbx ls` mount entry HOST:TARGET[:ro]. */
 export function mountTarget(entry: string | undefined): string | null {
   if (!entry) return null
@@ -256,8 +273,13 @@ export class Extras {
     return q.ok ? { ok: true, servers: parseNamed(null, q.stdout) } : { ok: false, servers: [], error: errText(q) }
   }
 
-  mcpRemove(name: unknown): Promise<CmdResult> {
-    return this.sbx.run(['mcp', 'rm', simpleName(name), '--force'])
+  async mcpRemove(name: unknown): Promise<CmdResult> {
+    const n = simpleName(name)
+    const r = await this.sbx.run(['mcp', 'rm', n, '--force'])
+    // sbx keeps the header token of a local gateway as secrets (mcp:<name>:gw-token and its :endpoint entry)
+    // after the server is gone. Clean them up so no stale token stays behind; absent ones are ignored.
+    if (r.ok) for (const key of [`mcp:${n}:${GATEWAY_SECRET}`, `mcp:${n}:${GATEWAY_SECRET}:endpoint`]) await this.sbx.run(['secret', 'rm', key, '--force'])
+    return r
   }
 
   mcpLoad(name: unknown, sandbox: unknown, load: boolean): Promise<CmdResult> {

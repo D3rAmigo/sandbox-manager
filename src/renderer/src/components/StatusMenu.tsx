@@ -1,21 +1,24 @@
 import { docsUrl, REPO_URL } from '@shared/docs'
 import { localeOf } from '@shared/i18n'
 import type { AppUpdateProgress } from '@shared/types'
-import { AppWindow, Boxes, Download, LogOut, Power, RefreshCw, Stethoscope, UserRound } from 'lucide-react'
+import { AppWindow, Boxes, ChevronDown, Cpu, Download, LogOut, Power, RefreshCw, Stethoscope, UserRound } from 'lucide-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Rich, useI18n } from '../i18n'
 import { useProtected } from '../protect'
 import { useStore } from '../store'
 import { api } from '../util'
 import { useDialogs } from './dialogs'
+import { HypervisorAction, hypervisorProblem, useConfirmInstall } from './Setup'
 import { cx } from './ui'
 
 type Tone = 'ok' | 'warn' | 'bad' | 'accent'
 const dot: Record<Tone, string> = { ok: 'bg-ok', warn: 'bg-warn', bad: 'bg-bad', accent: 'bg-accent' }
 
-function Row({ icon, title, tone, children }: { icon: ReactNode; title: string; tone: Tone; children: ReactNode }) {
+type Section = 'engine' | 'account' | 'updates' | 'hypervisor'
+
+function Row({ icon, title, tone, children, focused }: { icon: ReactNode; title: string; tone: Tone; children: ReactNode; focused?: boolean }) {
   return (
-    <div className="flex gap-3 px-4 py-3">
+    <div className={cx('flex gap-3 px-4 py-3 transition-colors', focused && 'bg-accent/10')}>
       <div className="mt-0.5 text-muted">{icon}</div>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2 text-[12.5px] font-medium">
@@ -30,16 +33,48 @@ function Row({ icon, title, tone, children }: { icon: ReactNode; title: string; 
 
 const small = 'no-drag rounded-md border border-line px-2.5 py-1 text-[12px] font-medium text-fg hover:bg-surface-2'
 
-/** One status pill in the title bar; a click shows account, sbx and update details. */
-export function StatusMenu() {
-  const { health, setup, setupChecking, checkSetup, update, updateChecking, checkUpdate, appUpdate, openTerminal, act, refresh, repairSocket, sandboxes } =
-    useStore()
-  const { t, lang } = useI18n()
-  const dialogs = useDialogs()
-  const { has } = useProtected()
-  const [open, setOpen] = useState(false)
-  const [diagBusy, setDiagBusy] = useState(false)
-  // App update the user started: progress while it downloads, an error if it failed.
+const chipText: Record<Tone, string> = { ok: 'text-fg', bad: 'text-bad', warn: 'text-warn', accent: 'text-accent' }
+
+/** One clickable chip of the status bar. The chevron and the hover state show that it opens something. */
+function Chip({
+  icon,
+  tone,
+  active,
+  title,
+  onClick,
+  children
+}: {
+  icon: ReactNode
+  tone: Tone
+  active: boolean
+  title: string
+  onClick: () => void
+  children: ReactNode
+}) {
+  return (
+    <button
+      type="button"
+      aria-haspopup="dialog"
+      aria-expanded={active}
+      title={title}
+      onClick={onClick}
+      className={cx(
+        'flex h-8 items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 text-[12px] transition-colors hover:border-line-strong hover:bg-surface-3',
+        active && 'border-line-strong bg-surface-3'
+      )}
+    >
+      <span className={cx('size-2 shrink-0 rounded-full', dot[tone], tone !== 'ok' && 'animate-pulse')} />
+      <span className="text-muted">{icon}</span>
+      <span className={cx('font-medium', chipText[tone])}>{children}</span>
+      <ChevronDown className={cx('size-3 text-muted transition-transform', active && 'rotate-180')} />
+    </button>
+  )
+}
+
+/** Installs the app update from inside the app (download, check, install, restart); shared by the menu and the update bar. */
+export function useAppUpdateInstall() {
+  const { t } = useI18n()
+  // Progress while it downloads, an error if it failed.
   const [installing, setInstalling] = useState<AppUpdateProgress | null>(null)
   const [installError, setInstallError] = useState('')
   useEffect(() => api.onAppUpdateProgress(setInstalling), [])
@@ -52,10 +87,28 @@ export function StatusMenu() {
       setInstallError(r.error ?? t('status.unknown'))
     }
   }
+  return { installing, installError, installUpdate }
+}
+
+/** Status chips in the title bar (sbx, account, updates, on Windows the hypervisor); a click opens details and actions. */
+export function StatusMenu() {
+  const { health, setup, setupChecking, checkSetup, update, updateChecking, checkUpdate, appUpdate, openTerminal, act, refresh, repairSocket, sandboxes } =
+    useStore()
+  const { t, lang } = useI18n()
+  const dialogs = useDialogs()
+  const confirmInstall = useConfirmInstall()
+  const { has } = useProtected()
+  const [open, setOpen] = useState(false)
+  const [focus, setFocus] = useState<Section | null>(null)
+  const [diagBusy, setDiagBusy] = useState(false)
+  const { installing, installError, installUpdate } = useAppUpdateInstall()
   const box = useRef<HTMLDivElement>(null)
   // The info bars at the top of the content open this menu.
   useEffect(() => {
-    const on = () => setOpen(true)
+    const on = () => {
+      setFocus(null)
+      setOpen(true)
+    }
     window.addEventListener('sbxm:open-status', on)
     return () => window.removeEventListener('sbxm:open-status', on)
   }, [])
@@ -125,15 +178,14 @@ export function StatusMenu() {
           ? t('health.daemonDown')
           : t('health.error')
 
-  // The pill names the most pressing thing; details are in the panel.
-  let tone: Tone = engineTone
-  let label = engineText
-  if (health.kind === 'ok' && signedIn === false) {
-    tone = 'warn'
-    label = t('status.signedOut')
-  } else if (health.kind === 'ok' && (update?.state === 'available' || appUpdate?.state === 'available')) {
-    tone = 'accent'
-    label = t('status.updateAvailable')
+  const updateAvailable = update?.state === 'available' || appUpdate?.state === 'available'
+  const hv = hypervisorProblem(setup?.hypervisor)
+  const toggle = (s: Section) => {
+    if (open && focus === s) setOpen(false)
+    else {
+      setFocus(s)
+      setOpen(true)
+    }
   }
   const version = update?.current ?? (health.kind === 'ok' ? health.version.replace(/^v/, '') : '')
   // Today: just the time; otherwise the day as well, so an old check does not look fresh.
@@ -147,30 +199,88 @@ export function StatusMenu() {
 
   return (
     <div ref={box} className="no-drag relative">
-      <button
-        type="button"
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-label={t('status.menuLabel')}
-        onClick={() => setOpen((o) => !o)}
-        className={cx(
-          'flex h-8 items-center gap-2 rounded-full border border-line bg-surface px-3 text-[12px] transition-colors hover:bg-surface-2',
-          open && 'bg-surface-2'
+      <div className="flex items-center gap-1.5">
+        {hv && (
+          <Chip
+            icon={<Cpu className="size-3.5" />}
+            tone="warn"
+            active={open && focus === 'hypervisor'}
+            title={t('status.chip.hint')}
+            onClick={() => toggle('hypervisor')}
+          >
+            {t('status.chip.hypervisor')}
+          </Chip>
         )}
-      >
-        <span className={cx('size-2 rounded-full', dot[tone], tone !== 'ok' && 'animate-pulse')} />
-        <span className={cx('font-medium', tone === 'ok' ? 'text-fg' : tone === 'bad' ? 'text-bad' : tone === 'warn' ? 'text-warn' : 'text-accent')}>
-          {label}
-        </span>
-        {version && <span className="font-mono text-[11px] text-muted">sbx {version}</span>}
-      </button>
+        <Chip
+          icon={<Boxes className="size-3.5" />}
+          tone={engineTone}
+          active={open && focus === 'engine'}
+          title={t('status.chip.hint')}
+          onClick={() => toggle('engine')}
+        >
+          {health.kind === 'ok' ? (
+            <>
+              {engineText}
+              {version && <span className="ml-1.5 font-mono text-[11px] font-normal text-muted">sbx {version}</span>}
+            </>
+          ) : (
+            engineText
+          )}
+        </Chip>
+        <Chip
+          icon={<UserRound className="size-3.5" />}
+          tone={signedIn === false ? 'warn' : signedIn ? 'ok' : 'accent'}
+          active={open && focus === 'account'}
+          title={t('status.chip.hint')}
+          onClick={() => toggle('account')}
+        >
+          {signedIn === false ? t('status.signedOut') : signedIn ? t('status.chip.signedIn') : t('status.chip.account')}
+        </Chip>
+        <Chip
+          icon={<Download className="size-3.5" />}
+          tone={updateAvailable ? 'accent' : update?.state === 'current' ? 'ok' : 'warn'}
+          active={open && focus === 'updates'}
+          title={t('status.chip.hint')}
+          onClick={() => toggle('updates')}
+        >
+          {updateAvailable ? t('status.updateAvailable') : update?.state === 'current' ? t('status.chip.upToDate') : t('status.chip.updates')}
+        </Chip>
+      </div>
       {open && (
         <div
           role="dialog"
           aria-label={t('status.menuLabel')}
-          className="absolute right-0 top-9 z-50 w-[340px] overflow-hidden rounded-xl border border-line-strong bg-surface shadow-2xl anim-pop"
+          className="absolute right-0 top-9 z-50 w-[360px] overflow-hidden rounded-xl border border-line-strong bg-surface shadow-2xl anim-pop"
         >
-          <Row icon={<UserRound className="size-4" />} title={t('status.account')} tone={signedIn === false ? 'warn' : signedIn ? 'ok' : 'accent'}>
+          <div className="border-b border-line bg-surface-2/60 px-4 py-2.5">
+            <div className="text-[13px] font-semibold">{t('status.menuTitle')}</div>
+            <div className="mt-0.5 text-[11.5px] text-muted">{t('status.menuIntro')}</div>
+          </div>
+          {setup?.hypervisor && setup.hypervisor !== 'unknown' && (
+            <>
+              <Row icon={<Cpu className="size-4" />} title={t('status.hypervisor')} tone={hv ? 'warn' : 'ok'} focused={focus === 'hypervisor'}>
+                {hv === 'bios' ? (
+                  <p>
+                    <Rich text={t('setup.hvBiosHint')} />
+                  </p>
+                ) : hv === 'off' ? (
+                  <>
+                    <p>{localStorage.getItem('hvPending') === '1' ? t('setup.hvPending') : t('setup.hvOffHint')}</p>
+                    <HypervisorAction onLeave={() => setOpen(false)} />
+                  </>
+                ) : (
+                  <p>{t('status.hypervisorOk')}</p>
+                )}
+              </Row>
+              <div className="border-t border-line" />
+            </>
+          )}
+          <Row
+            icon={<UserRound className="size-4" />}
+            title={t('status.account')}
+            tone={signedIn === false ? 'warn' : signedIn ? 'ok' : 'accent'}
+            focused={focus === 'account'}
+          >
             {signedIn === undefined ? (
               <p>{health.kind === 'ok' ? t('status.checking') : '–'}</p>
             ) : signedIn ? (
@@ -191,7 +301,7 @@ export function StatusMenu() {
             )}
           </Row>
           <div className="border-t border-line" />
-          <Row icon={<Boxes className="size-4" />} title={t('status.engine')} tone={engineTone}>
+          <Row icon={<Boxes className="size-4" />} title={t('status.engine')} tone={engineTone} focused={focus === 'engine'}>
             <p>{health.kind === 'ok' ? t('status.engineRunning', { version: version || '?' }) : (health.detail ?? engineText)}</p>
             {health.kind !== 'missing' && (
               <div className="flex flex-wrap gap-2">
@@ -245,7 +355,7 @@ export function StatusMenu() {
               </button>
             )}
             {health.kind === 'missing' && setup?.installer && (
-              <button type="button" className={small} onClick={() => void openTerminal('', 'install-sbx').then(() => setOpen(false))}>
+              <button type="button" className={small} onClick={() => confirmInstall('install-sbx', () => setOpen(false))}>
                 {t('status.install')}
               </button>
             )}
@@ -255,6 +365,7 @@ export function StatusMenu() {
             icon={<Download className="size-4" />}
             title={t('status.updates')}
             tone={update?.state === 'available' ? 'accent' : update?.state === 'current' ? 'ok' : 'warn'}
+            focused={focus === 'updates'}
           >
             {!update ? (
               <p>{updateChecking ? t('status.checking') : t('status.notChecked')}</p>
@@ -267,7 +378,7 @@ export function StatusMenu() {
                     <button
                       type="button"
                       className={cx(small, 'border-accent bg-accent text-accent-fg hover:bg-accent/90')}
-                      onClick={() => void openTerminal('', 'update-sbx').then(() => setOpen(false))}
+                      onClick={() => confirmInstall('update-sbx', () => setOpen(false))}
                     >
                       {t('status.update')}
                     </button>

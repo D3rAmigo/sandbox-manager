@@ -78,6 +78,7 @@
             <tr><td>Windows 11 (x64)</td><td><code>SandboxManager-Setup-&lt;version&gt;.exe</code></td><td>Installs for your user, no admin rights. There is also a <code>…-portable.exe</code> that runs without installing.</td></tr>
             <tr><td>macOS 14+ (Apple silicon)</td><td><code>SandboxManager-&lt;version&gt;-mac-arm64.dmg</code></td><td>Drag the app to Applications.</td></tr>
             <tr><td>Linux, Debian-based (x64, arm64)</td><td><code>SandboxManager-&lt;version&gt;-linux-&lt;arch&gt;.deb</code></td><td><code>sudo apt install ./SandboxManager-….deb</code><br>For Ubuntu 24.04+, Debian, Kali, Mint and similar.</td></tr>
+            <tr><td>Linux, portable (x64, arm64)</td><td><code>SandboxManager-&lt;version&gt;-linux-&lt;arch&gt;.AppImage</code></td><td>Built on Debian 13, nothing to install: <code>chmod +x</code> it and run it. Needs <code>libfuse2t64</code> (or start it with <code>--appimage-extract-and-run</code>).</td></tr>
           </tbody>
         </table>
         <div class="warn"><p><strong>Warning on first start:</strong> the app is not code-signed yet. Windows therefore shows “Windows protected your PC”: click <strong>More info</strong>, then <strong>Run anyway</strong>. The Mac app is signed ad hoc but not notarized by Apple, so allow it once under <strong>System Settings → Privacy &amp; Security</strong>.</p></div>
@@ -86,9 +87,9 @@
 
       <section id="setup">
         <h2>Setup</h2>
-        <p>On first start the <strong>setup guide</strong> opens. It checks every step live, and you can open it again at any time with <strong>Guide</strong> in the sidebar.</p>
+        <p>On first start the <strong>setup guide</strong> opens. It checks every step live, and you can open it again at any time with <strong>Guide</strong> in the sidebar. On Windows it first checks that the Windows hypervisor is running; if not, it offers to switch it on (Windows asks for administrator rights and needs a restart), or points to the BIOS/UEFI setting when virtualization is off there.</p>
         <ol>
-          <li><strong>Install Docker Sandboxes.</strong> Nothing works without <code>sbx</code>. Docker Sandboxes is a separate program by Docker, Inc. with its own license terms and is not included in the app. On Windows, “Install now” installs it with winget, on a Mac with Homebrew; accept Docker's license in the terminal tab with <kbd>Y</kbd>. On Linux you install it yourself:
+          <li><strong>Install Docker Sandboxes.</strong> Nothing works without <code>sbx</code>. Docker Sandboxes is a separate program by Docker, Inc. with its own license terms and is not included in the app. On Windows, “Install now” installs it with winget, on a Mac with Homebrew, after the app has asked you and shown the command; accept Docker's license in the terminal tab with <kbd>Y</kbd>. On Linux you install it yourself:
             <pre><code>curl -fsSL https://get.docker.com | sudo REPO_ONLY=1 sh
 sudo apt install docker-sbx</code></pre>
             That is for Ubuntu 24.04 or later. On other distributions (Debian, Kali, Mint …) Docker’s script often sets up the wrong repository; download <code>DockerSandboxes-linux-amd64-ubuntu2604.deb</code> (ARM: <code>arm64</code>) from the <a href="https://github.com/docker/sbx-releases/releases/latest">Docker Sandboxes releases</a> instead and install it with <code>sudo apt install ./DockerSandboxes-linux-amd64-ubuntu2604.deb</code>. On Kali the newest file worked; if it does not fit, try <code>ubuntu2404</code>.
@@ -248,7 +249,8 @@ sudo apt install docker-sbx</code></pre>
         <figure>
           <img src="images/mcp.png" width="1400" height="886" alt="MCP page with two servers set up" loading="lazy">
         </figure>
-        <p>Only servers with an address are allowed (<code>https://…</code> or an image from <code>dhi.io/…</code>). Servers that run as a command would have full rights on your computer. If a sign-in is needed, it runs in a terminal tab and opens the browser when necessary.</p>
+        <p>Under <strong>Add</strong> you choose <strong>Remote</strong> or <strong>Local</strong>. Remote servers need an address (<code>https://…</code> or an image from <code>dhi.io/…</code>). Servers that run as a command would have full rights on your computer and are not offered. If a sign-in is needed, it runs in a terminal tab and opens the browser when necessary.</p>
+        <p><strong>Local</strong> is for an MCP server that runs on this PC, listens on <code>127.0.0.1</code> and wants a bearer token. Step 1 stores the token in the sbx secret store (you paste it in the terminal tab; the app never sees it), step 2 registers the server with a header that only refers to that secret. Plain <code>http</code> is allowed for this one address form only. If step 2 says “requires OAuth”, the token was wrong: repeat step 1.</p>
       </section>
 
       <section id="storage">

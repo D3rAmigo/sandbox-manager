@@ -19,7 +19,10 @@ open agent and shell terminals, and manage network rules, ports and approvals, w
   explained; the guide waits as a small button and comes back when an install or sign-in tab ends.
 - **Setup checklist**: if something is still missing, the overview shows what and offers one button
   per step:
-  - Install: on Windows `winget install --id Docker.sbx --exact --source winget` in a terminal tab
+  - Windows hypervisor: checked first (read-only). If it is not running, the app explains why and offers
+    to switch on the Windows Hypervisor Platform (after a question; Windows asks for administrator rights,
+    then restart). If the firmware has virtualization off, it points to the BIOS/UEFI setting instead.
+  - Install (the app asks first and shows the command): on Windows `winget install --id Docker.sbx --exact --source winget` in a terminal tab
     (winget asks there before accepting Docker's license); on macOS `brew trust docker/tap` and
     `brew install docker/tap/sbx`; on Linux the guide shows Docker's install commands to run yourself.
   - Sign in: `sbx login` in a terminal tab. Links in terminals are clickable and open your browser.
@@ -87,6 +90,7 @@ Linux (Ubuntu 24.04+ and other Debian-based systems such as Debian or Kali; x64 
 - `SandboxManager-Setup-<version>.exe`: installer, per user, no admin rights. If Docker Sandboxes is
   missing, it offers to install it with winget (you accept Docker's license there).
 - `SandboxManager-<version>-portable.exe`: runs without installing.
+- Before it installs anything with winget, the app asks and shows the command.
 
 The executables are not code-signed yet, so SmartScreen may warn on first start ("More info", then
 "Run anyway").
@@ -103,6 +107,10 @@ can install Docker Sandboxes with Homebrew if it is missing.
 ```sh
 sudo apt install ./SandboxManager-<version>-linux-<arch>.deb
 ```
+
+Portable instead: `SandboxManager-<version>-linux-<arch>.AppImage` (built on Debian 13, x64 and arm64) needs no
+installation. `chmod +x` it and run it; on Debian 13 and Ubuntu 24.04 it needs `sudo apt install libfuse2t64`
+(or start it with `--appimage-extract-and-run`). It does not update itself; the app points to new releases.
 
 The package sets up Electron's sandbox (an AppArmor profile on Ubuntu 24.04). Install Docker
 Sandboxes as Docker describes it (`curl -fsSL https://get.docker.com | sudo REPO_ONLY=1 sh`, then

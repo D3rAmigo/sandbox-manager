@@ -114,7 +114,7 @@ interface Store {
   /** Opens a tab and returns its id (undefined if it could not be opened). */
   openTerminal: (sandbox: string, kind: TerminalKind, extra?: string) => Promise<string | undefined>
   /** Opens a global tab that is not bound to a sandbox, e.g. registering an MCP server. */
-  openGlobalTerminal: (kind: TerminalKind, extra: { mcpName?: string; mcpUrl?: string }) => Promise<void>
+  openGlobalTerminal: (kind: TerminalKind, extra: { mcpName?: string; mcpUrl?: string; mcpPort?: number }) => Promise<void>
   closeTerminal: (id: string) => void
   /** Second tab shown next to the active one, or null when the terminals are not split. */
   splitTerm: string | null
@@ -482,7 +482,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   )
 
   const openGlobalTerminal = useCallback(
-    async (kind: TerminalKind, extra: { mcpName?: string; mcpUrl?: string }) => {
+    async (kind: TerminalKind, extra: { mcpName?: string; mcpUrl?: string; mcpPort?: number }) => {
       setView({ page: 'terminals' })
       const r = await api.termOpen({ sandbox: '', kind, ...extra, cols: 120, rows: 32 })
       if (!r.ok || !r.info) {
@@ -598,14 +598,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       api.onTermExit((id, code) => {
         const tab = termsRef.current.find((x) => x.id === id)
         // After signing in or installing sbx, look again so the setup banner updates by itself.
-        if (tab && (tab.kind === 'login' || tab.kind === 'install-sbx' || tab.kind === 'update-sbx')) {
+        if (tab && (tab.kind === 'login' || tab.kind === 'install-sbx' || tab.kind === 'update-sbx' || tab.kind === 'enable-hypervisor')) {
           void refresh(false)
           void checkSetup()
           // Bring a minimized guide back to the step that started this tab.
           setGuide((g) => (g.open && g.minimized ? { ...g, minimized: false } : g))
         }
         if (tab?.kind === 'install-sbx' || tab?.kind === 'update-sbx') void checkUpdate()
-        if (tab?.kind === 'openai-oauth' || tab?.kind === 'mcp-add') setSecretsTick((n) => n + 1)
+        if (tab?.kind === 'openai-oauth' || tab?.kind === 'mcp-add' || tab?.kind === 'mcp-gateway-add') setSecretsTick((n) => n + 1)
         if (tab && (tab.kind === 'agent' || tab.kind === 'agent-continue' || tab.kind === 'agent-args')) {
           notify({
             title: t('notify.agentEndedTitle', { name: tab.sandbox }),

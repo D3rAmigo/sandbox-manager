@@ -5,6 +5,7 @@ import {
   CircleCheck,
   CircleX,
   Compass,
+  Download,
   HardDrive,
   History,
   Info,
@@ -30,7 +31,8 @@ import { NetworkPage } from './components/Network'
 import { Overview } from './components/Overview'
 import { Palette } from './components/Palette'
 import { SettingsPage } from './components/Settings'
-import { StatusMenu } from './components/StatusMenu'
+import { useConfirmInstall } from './components/Setup'
+import { StatusMenu, useAppUpdateInstall } from './components/StatusMenu'
 import { StoragePage } from './components/Storage'
 import { Terminals } from './components/Terminals'
 import { Button, cx, InfoBar } from './components/ui'
@@ -234,6 +236,8 @@ const OPEN_STATUS = 'sbxm:open-status'
 function InfoBars() {
   const { health, update, appUpdate, view, go } = useStore()
   const { t } = useI18n()
+  const confirmInstall = useConfirmInstall()
+  const { installing, installError, installUpdate } = useAppUpdateInstall()
   const [closed, setClosed] = useState<string[]>(() => {
     try {
       const v = JSON.parse(localStorage.getItem('closedBars') ?? '[]')
@@ -278,14 +282,55 @@ function InfoBars() {
   const appId = `app:${appUpdate?.latest}`
   if (appUpdate?.state === 'available' && !closed.includes(appId))
     bars.push(
-      <InfoBar key="app" tone="info" title={t('bar.appUpdate')} actions={details} onClose={() => close(appId)}>
+      <InfoBar
+        key="app"
+        tone="info"
+        title={t('bar.appUpdate')}
+        onClose={() => close(appId)}
+        actions={
+          <>
+            {installing ? (
+              <span className="text-[12px] text-muted" role="status">
+                {installing.phase === 'install' ? t('status.appInstalling') : t('status.appDownloading', { percent: installing.percent })}
+              </span>
+            ) : appUpdate.canInstall ? (
+              <Button size="sm" variant="primary" icon={<Download className="size-3.5" />} onClick={() => void installUpdate()}>
+                {t('status.appInstall')}
+              </Button>
+            ) : (
+              appUpdate.url && (
+                <Button size="sm" variant="primary" icon={<Download className="size-3.5" />} onClick={() => api.openExternal(appUpdate.url ?? '')}>
+                  {t('status.appDownload')}
+                </Button>
+              )
+            )}
+            {details}
+          </>
+        }
+      >
         {t('status.appAvailable', { latest: appUpdate.latest ?? '?', current: appUpdate.current })}
+        {installError && <span className="ml-2 text-bad">{installError}</span>}
       </InfoBar>
     )
   const sbxId = `sbx:${update?.latest}`
   if (update?.state === 'available' && !closed.includes(sbxId))
     bars.push(
-      <InfoBar key="sbx" tone="info" title={t('bar.sbxUpdate')} actions={details} onClose={() => close(sbxId)}>
+      <InfoBar
+        key="sbx"
+        tone="info"
+        title={t('bar.sbxUpdate')}
+        onClose={() => close(sbxId)}
+        actions={
+          <>
+            {update.managed && (
+              <Button size="sm" variant="primary" icon={<Download className="size-3.5" />} onClick={() => confirmInstall('update-sbx')}>
+                {t('status.update')}
+              </Button>
+            )}
+            {details}
+          </>
+        }
+      >
         {t('status.available', { latest: update.latest ?? '?', current: update.current ?? '?' })}
       </InfoBar>
     )

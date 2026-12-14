@@ -269,8 +269,8 @@ function featureCards(lang) {
       'plug',
       'MCP',
       en
-        ? 'Connect MCP servers to your agents by address and see which ones are set up.'
-        : 'Verbinde MCP-Server per Adresse mit deinen Agents und sieh, welche eingerichtet sind.'
+        ? 'Connect MCP servers to your agents, remote by address or a local one on this PC, and see which ones are set up.'
+        : 'Verbinde MCP-Server mit deinen Agents, entfernt per Adresse oder lokal auf diesem PC, und sieh, welche eingerichtet sind.'
     ),
     c(
       'lock',
@@ -358,7 +358,7 @@ function homePage(lang) {
         <div class="oscards">
           <div class="card"><h3>Windows 11</h3><p>${en ? 'Installer per user (no admin rights) or portable.' : 'Installer pro Benutzer (ohne Administratorrechte) oder portabel.'}</p></div>
           <div class="card"><h3>macOS 14+</h3><p>${en ? 'For Apple silicon, as a disk image.' : 'Für Apple-Chips, als Disk-Image.'}</p></div>
-          <div class="card"><h3>Linux</h3><p>${en ? '<code>.deb</code> for Ubuntu 24.04+ and other Debian-based systems, x64 and arm64.' : '<code>.deb</code> für Ubuntu 24.04+ und andere Debian-basierte Systeme, x64 und arm64.'}</p></div>
+          <div class="card"><h3>Linux</h3><p>${en ? '<code>.deb</code> for Ubuntu 24.04+ and other Debian-based systems, or a portable <code>.AppImage</code> built on Debian 13; x64 and arm64.' : '<code>.deb</code> für Ubuntu 24.04+ und andere Debian-basierte Systeme oder ein portables <code>.AppImage</code>, gebaut auf Debian 13; x64 und arm64.'}</p></div>
         </div>
         <div class="buttons left"><a class="btn primary" href="${link('download', lang)}">${en ? 'Go to the download page' : 'Zur Download-Seite'}</a></div>
       </div>
@@ -513,7 +513,7 @@ function downloadPage(lang) {
     <section>
       <div class="wrap">
         <h2 id="windows">Windows 11</h2>
-        <p><code>SandboxManager-Setup-&lt;${en ? 'version' : 'Version'}&gt;.exe</code> – ${en ? 'installs for your user, no admin rights. If Docker Sandboxes is missing, the app offers to install it with winget (you accept Docker’s license there).' : 'installiert für deinen Benutzer, ohne Administratorrechte. Fehlt Docker Sandboxes, bietet die App an, es mit winget zu installieren (Dockers Lizenz bestätigst du dort).'}</p>
+        <p><code>SandboxManager-Setup-&lt;${en ? 'version' : 'Version'}&gt;.exe</code> – ${en ? 'installs for your user, no admin rights. The setup guide checks that the Windows hypervisor runs and offers to switch it on (Windows then asks for administrator rights and needs a restart). If Docker Sandboxes is missing, the app asks first and then installs it with winget (you accept Docker’s license there).' : 'installiert für deinen Benutzer, ohne Administratorrechte. Der Einrichtungs-Assistent prüft, ob der Windows-Hypervisor läuft, und bietet an, ihn einzuschalten (Windows fragt dann nach Administratorrechten und braucht einen Neustart). Fehlt Docker Sandboxes, fragt die App zuerst nach und installiert es dann mit winget (Dockers Lizenz bestätigst du dort).'}</p>
         <p><code>SandboxManager-&lt;${en ? 'version' : 'Version'}&gt;-portable.exe</code> – ${en ? 'runs without installing.' : 'läuft ohne Installation.'}</p>
         <div class="note">${en ? 'The files are not code-signed yet. Windows therefore shows “Windows protected your PC”: click <strong>More info</strong>, then <strong>Run anyway</strong>.' : 'Die Dateien sind noch nicht codesigniert. Windows zeigt deshalb „Der Computer wurde durch Windows geschützt“: Klicke auf <strong>Weitere Informationen</strong>, dann auf <strong>Trotzdem ausführen</strong>.'}</div>
 
@@ -525,6 +525,9 @@ function downloadPage(lang) {
         <p>${en ? 'For <strong>Ubuntu 24.04 or later</strong> and other <strong>Debian-based systems</strong> such as Debian, Kali or Mint (x64 and arm64). Docker officially supports Docker Sandboxes on Ubuntu 24.04+; on other systems it works with the package from Docker’s releases, as described below.' : 'Für <strong>Ubuntu 24.04 oder neuer</strong> und andere <strong>Debian-basierte Systeme</strong> wie Debian, Kali oder Mint (x64 und arm64). Docker unterstützt Docker Sandboxes offiziell unter Ubuntu 24.04+; auf anderen Systemen funktioniert es mit dem Paket aus Dockers Releases, wie unten beschrieben.'}</p>
         <h3>${en ? '1. Install the app' : '1. App installieren'}</h3>
         <pre><code>sudo apt install ./SandboxManager-&lt;${en ? 'version' : 'Version'}&gt;-linux-&lt;arch&gt;.deb</code></pre>
+        <p>${en ? '<strong>Portable instead (AppImage):</strong> <code>SandboxManager-&lt;version&gt;-linux-&lt;arch&gt;.AppImage</code> is built on Debian 13 and needs no installation. Make it executable and start it. On Debian 13 and Ubuntu 24.04 it needs FUSE 2 (<code>sudo apt install libfuse2t64</code>); without it start it with <code>--appimage-extract-and-run</code>. The AppImage does not update itself: the app only points to the new release.' : '<strong>Stattdessen portabel (AppImage):</strong> <code>SandboxManager-&lt;Version&gt;-linux-&lt;arch&gt;.AppImage</code> ist auf Debian 13 gebaut und braucht keine Installation. Ausführbar machen und starten. Auf Debian 13 und Ubuntu 24.04 braucht es FUSE 2 (<code>sudo apt install libfuse2t64</code>); ohne startest du es mit <code>--appimage-extract-and-run</code>. Das AppImage aktualisiert sich nicht selbst: Die App verweist nur auf den neuen Release.'}</p>
+        <pre><code>chmod +x SandboxManager-&lt;${en ? 'version' : 'Version'}&gt;-linux-&lt;arch&gt;.AppImage
+./SandboxManager-&lt;${en ? 'version' : 'Version'}&gt;-linux-&lt;arch&gt;.AppImage</code></pre>
         <h3>${en ? '2. Install Docker Sandboxes' : '2. Docker Sandboxes installieren'}</h3>
         <p>${en ? 'On Ubuntu 24.04 or later, as Docker describes it:' : 'Unter Ubuntu 24.04 oder neuer, wie Docker es beschreibt:'}</p>
         <pre><code>curl -fsSL https://get.docker.com | sudo REPO_ONLY=1 sh

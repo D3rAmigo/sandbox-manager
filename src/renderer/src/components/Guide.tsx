@@ -31,7 +31,7 @@ import { api } from '../util'
 import { useDialogs } from './dialogs'
 import { LinuxInstallHelp } from './LinuxHelp'
 import { LanguagePicker, LookPicker, ThemePicker } from './Settings'
-import { InstallActions, LoginAction, RecheckButton, SBX_DOCS, usePolicyInit, useSetupStatus } from './Setup'
+import { HypervisorAction, hypervisorProblem, InstallActions, LoginAction, RecheckButton, SBX_DOCS, usePolicyInit, useSetupStatus } from './Setup'
 import { Button, cx, Spinner } from './ui'
 
 type StepId = 'welcome' | 'install' | 'login' | 'policy' | 'sandboxes' | 'credentials' | 'terminals' | 'network' | 'activity' | 'done'
@@ -162,10 +162,24 @@ function InstallStep() {
   const { t } = useI18n()
   const { minimizeGuide } = useStore()
   const st = useSetupStatus()
+  const hv = hypervisorProblem(st.hypervisor)
   return (
     <>
       <Heading icon={<Download className="size-5" />} title={t('wiz.install.title')} />
       <P k="wiz.install.p1" />
+      {st.hypervisor === 'ok' && <Status ok okText={t('wiz.hv.ok')} badText="" />}
+      {hv && (
+        <>
+          <Status ok={false} okText="" badText={hv === 'bios' ? t('setup.hvBios') : t('setup.hvOff')} />
+          <div className="mb-4 text-[13px] text-muted">
+            {hv === 'bios' ? <Rich text={t('setup.hvBiosHint')} /> : localStorage.getItem('hvPending') === '1' ? t('setup.hvPending') : t('setup.hvOffHint')}
+          </div>
+          <div className="mb-5 flex flex-wrap gap-2">
+            {hv === 'off' && <HypervisorAction onLeave={minimizeGuide} />}
+            <RecheckButton />
+          </div>
+        </>
+      )}
       <Status checking={!st.known} ok={st.sbxFound} okText={t('wiz.install.ok')} badText={t('wiz.install.missing')} />
       {st.known && !st.sbxFound && (
         <>

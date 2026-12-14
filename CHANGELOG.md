@@ -6,6 +6,26 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-14
+
+### Added
+- Local MCP server: on the MCP page, “Add → Local” registers an MCP server that runs on this PC (`http://127.0.0.1:<port>/mcp`)
+  and wants a bearer token. Step 1 stores the token in the sbx secret store (typed in the terminal tab, never seen by the
+  app), step 2 registers the server with a header that only refers to that secret. Plain http is allowed for this one
+  address form only; the general address check (https / dhi.io) is unchanged. Removing a server also removes its token secrets.
+- Setup (Windows): the guide and the checklist check whether the Windows hypervisor is running (read-only). If it is not,
+  they offer to switch on the Windows Hypervisor Platform after a question (PowerShell with UAC, then a restart); if the
+  firmware has virtualization off, they point to the BIOS/UEFI setting.
+- Linux: a portable AppImage (x64 and arm64), built on Debian 13 in the release workflow. It does not update itself; the
+  app points to the release page.
+
+### Changed
+- Installing or updating Docker Sandboxes with winget or Homebrew now asks first and shows the exact command.
+- MCP page redesigned: the target sandbox sits on top of the server list, servers are shown as tiles with type and status,
+  and adding a server has a Remote/Local switch with numbered steps.
+- Drop-down lists (and the template suggestions) follow the theme instead of the blue system popup.
+- Storage: when sbx cannot measure the images (it prints “unknown”), the page says so and no longer draws an empty bar.
+
 ## [2.0.7] - 2026-12-14
 
 ### Added
@@ -275,7 +295,8 @@ this update.
 - First version: overview, terminals, lifecycle, recreate, network rules, ports, approvals, policy
   log, activity log, setup checklist and installer step for Docker Sandboxes.
 
-[Unreleased]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.7...HEAD
+[Unreleased]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.7...v2.1.0
 [2.0.7]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.6...v2.0.7
 [2.0.6]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.5...v2.0.6
 [2.0.5]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.4...v2.0.5

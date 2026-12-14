@@ -1,5 +1,6 @@
-import { CircleCheck, CircleX, Copy, Info, LoaderCircle, TriangleAlert, X } from 'lucide-react'
-import { type ButtonHTMLAttributes, type ReactNode, useEffect, useId, useRef, useState } from 'react'
+import { Check, ChevronDown, CircleCheck, CircleX, Copy, Info, LoaderCircle, TriangleAlert, X } from 'lucide-react'
+import { type ButtonHTMLAttributes, type ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useI18n } from '../i18n'
 
 export function cx(...c: (string | false | null | undefined)[]): string {
@@ -114,6 +115,291 @@ export function Field({ label, hint, children }: { label: string; hint?: ReactNo
 export const inputCls =
   'h-8 w-full rounded-md border border-line bg-surface-2 px-2.5 text-[13px] text-fg outline-none transition-colors placeholder:text-muted/70 focus:border-accent focus:bg-surface'
 
+export type SelectOption = { value: string; label: string }
+
+/**
+ * Replaces the native <select>: Chromium draws that popup itself and highlights the hovered entry in system
+ * blue. This list follows the theme (accent for the chosen entry) and is drawn in a portal, so dialogs and
+ * scrolling areas cannot clip it. Works controlled (value) or uncontrolled (defaultValue).
+ * Keyboard: arrows, Home/End, Enter, Space, Escape (closes only the list, not a dialog around it), Tab.
+ */
+export function Select({
+  value,
+  defaultValue,
+  onChange,
+  options,
+  ariaLabel,
+  className,
+  disabled
+}: {
+  value?: string
+  defaultValue?: string
+  onChange: (value: string) => void
+  options: SelectOption[]
+  ariaLabel?: string
+  className?: string
+  disabled?: boolean
+}) {
+  const [inner, setInner] = useState(defaultValue ?? options[0]?.value ?? '')
+  const current = value ?? inner
+  const [open, setOpen] = useState(false)
+  const [active, setActive] = useState(0)
+  const [box, setBox] = useState<{ left: number; width: number; top?: number; bottom?: number } | null>(null)
+  const btn = useRef<HTMLButtonElement>(null)
+  const list = useRef<HTMLDivElement>(null)
+  const uid = useId()
+  const selected = Math.max(
+    0,
+    options.findIndex((o) => o.value === current)
+  )
+
+  const show = () => {
+    const el = btn.current
+    if (!el || disabled || options.length === 0) return
+    const r = el.getBoundingClientRect()
+    const height = Math.min(options.length * 34 + 10, 280)
+    const width = Math.max(r.width, 160)
+    const left = Math.max(8, r.left + width > window.innerWidth - 12 ? r.right - width : r.left)
+    const up = r.bottom + height + 12 > window.innerHeight && r.top > height + 12
+    setBox(up ? { left, width, bottom: window.innerHeight - r.top + 4 } : { left, width, top: r.bottom + 4 })
+    setActive(selected)
+    setOpen(true)
+  }
+  const close = useCallback(() => setOpen(false), [])
+  const pick = (i: number) => {
+    const o = options[i]
+    if (o) {
+      setInner(o.value)
+      onChange(o.value)
+    }
+    close()
+    btn.current?.focus()
+  }
+
+  useEffect(() => {
+    if (!open) return
+    const outside = (e: MouseEvent) => {
+      const n = e.target as Node
+      if (!list.current?.contains(n) && !btn.current?.contains(n)) close()
+    }
+    const away = (e: Event) => {
+      if (!list.current?.contains(e.target as Node)) close()
+    }
+    document.addEventListener('mousedown', outside)
+    window.addEventListener('scroll', away, true)
+    window.addEventListener('resize', close)
+    return () => {
+      document.removeEventListener('mousedown', outside)
+      window.removeEventListener('scroll', away, true)
+      window.removeEventListener('resize', close)
+    }
+  }, [open, close])
+
+  useEffect(() => {
+    if (open) document.getElementById(`${uid}-${active}`)?.scrollIntoView({ block: 'nearest' })
+  }, [open, active, uid])
+
+  const onKey = (e: React.KeyboardEvent) => {
+    const last = options.length - 1
+    if (!open) {
+      if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) {
+        e.preventDefault()
+        show()
+      }
+      return
+    }
+    if (e.key === 'ArrowDown') setActive((i) => Math.min(last, i + 1))
+    else if (e.key === 'ArrowUp') setActive((i) => Math.max(0, i - 1))
+    else if (e.key === 'Home') setActive(0)
+    else if (e.key === 'End') setActive(last)
+    else if (e.key === 'Enter' || e.key === ' ') pick(active)
+    else if (e.key === 'Escape' || e.key === 'Tab') close()
+    else return
+    if (e.key !== 'Tab') e.preventDefault()
+  }
+
+  return (
+    <>
+      <button
+        ref={btn}
+        type="button"
+        role="combobox"
+        disabled={disabled}
+        aria-label={ariaLabel}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={open ? uid : undefined}
+        aria-activedescendant={open ? `${uid}-${active}` : undefined}
+        onClick={() => (open ? close() : show())}
+        onKeyDown={onKey}
+        className={cx(
+          inputCls,
+          'inline-flex items-center justify-between gap-2 text-left hover:border-line-strong disabled:opacity-50',
+          open && 'border-accent bg-surface',
+          className
+        )}
+      >
+        <span className="truncate">{options[selected]?.label}</span>
+        <ChevronDown className={cx('size-4 shrink-0 text-muted transition-transform', open && 'rotate-180 text-accent')} />
+      </button>
+      {open &&
+        box &&
+        createPortal(
+          <div
+            ref={list}
+            id={uid}
+            role="listbox"
+            aria-label={ariaLabel}
+            data-select-popup=""
+            style={{ position: 'fixed', left: box.left, width: box.width, top: box.top, bottom: box.bottom }}
+            className="anim-pop z-[60] max-h-[280px] overflow-y-auto rounded-lg border border-line-strong bg-surface-2 p-1 shadow-2xl"
+          >
+            {options.map((o, i) => {
+              const isSel = i === selected
+              return (
+                <div
+                  key={o.value}
+                  id={`${uid}-${i}`}
+                  role="option"
+                  aria-selected={isSel}
+                  tabIndex={-1}
+                  onMouseEnter={() => setActive(i)}
+                  onClick={() => pick(i)}
+                  className={cx(
+                    'flex cursor-pointer items-center justify-between gap-3 rounded-md px-2.5 py-1.5 text-[13px]',
+                    i === active && 'bg-surface-3',
+                    isSel ? 'font-medium text-accent' : 'text-fg'
+                  )}
+                >
+                  <span className="truncate">{o.label}</span>
+                  {isSel && <Check className="size-4 shrink-0" />}
+                </div>
+              )
+            })}
+          </div>,
+          document.body
+        )}
+    </>
+  )
+}
+
+/**
+ * Text field with suggestions (replaces <input list> + <datalist>, whose popup Chromium draws in system blue).
+ * Any text may be typed; the list only offers matches. Arrows move, Enter picks, Escape closes the list.
+ */
+export function Suggest({
+  value,
+  onChange,
+  suggestions,
+  className,
+  placeholder
+}: {
+  value: string
+  onChange: (v: string) => void
+  suggestions: string[]
+  className?: string
+  placeholder?: string
+}) {
+  const [open, setOpen] = useState(false)
+  const [active, setActive] = useState(-1)
+  const [box, setBox] = useState<{ left: number; width: number; top: number } | null>(null)
+  const input = useRef<HTMLInputElement>(null)
+  const uid = useId()
+  const q = value.trim().toLowerCase()
+  const shown = suggestions.filter((s) => s.toLowerCase().includes(q) && s !== value).slice(0, 30)
+
+  const show = () => {
+    const r = input.current?.getBoundingClientRect()
+    if (!r) return
+    setBox({ left: r.left, width: r.width, top: r.bottom + 4 })
+    setOpen(true)
+  }
+  const pick = (s: string) => {
+    onChange(s)
+    setOpen(false)
+    setActive(-1)
+  }
+  useEffect(() => {
+    if (!open) return
+    const away = (e: Event) => {
+      if (e.target !== input.current && !(e.target as HTMLElement).closest?.('[data-select-popup]')) setOpen(false)
+    }
+    document.addEventListener('mousedown', away)
+    window.addEventListener('scroll', away, true)
+    window.addEventListener('resize', away)
+    return () => {
+      document.removeEventListener('mousedown', away)
+      window.removeEventListener('scroll', away, true)
+      window.removeEventListener('resize', away)
+    }
+  }, [open])
+
+  const list = open && box && shown.length > 0
+  return (
+    <>
+      <input
+        ref={input}
+        className={className}
+        value={value}
+        placeholder={placeholder}
+        role="combobox"
+        aria-expanded={!!list}
+        aria-controls={list ? uid : undefined}
+        aria-autocomplete="list"
+        aria-activedescendant={list && active >= 0 ? `${uid}-${active}` : undefined}
+        onFocus={show}
+        onChange={(e) => {
+          onChange(e.target.value)
+          setActive(-1)
+          show()
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault()
+            if (!open) show()
+            setActive((i) => (e.key === 'ArrowDown' ? Math.min(shown.length - 1, i + 1) : Math.max(0, i - 1)))
+          } else if (e.key === 'Enter' && list && active >= 0 && shown[active] !== undefined) {
+            e.preventDefault()
+            pick(shown[active] as string)
+          } else if (e.key === 'Escape' && open) {
+            e.preventDefault()
+            setOpen(false)
+          }
+        }}
+      />
+      {list &&
+        createPortal(
+          <div
+            id={uid}
+            role="listbox"
+            data-select-popup=""
+            style={{ position: 'fixed', left: box.left, width: box.width, top: box.top }}
+            className="anim-pop z-[60] max-h-[240px] overflow-y-auto rounded-lg border border-line-strong bg-surface-2 p-1 shadow-2xl"
+          >
+            {shown.map((s, i) => (
+              <div
+                key={s}
+                id={`${uid}-${i}`}
+                role="option"
+                aria-selected={i === active}
+                tabIndex={-1}
+                onMouseEnter={() => setActive(i)}
+                onMouseDown={(e) => {
+                  e.preventDefault() // keep the focus in the field
+                  pick(s)
+                }}
+                className={cx('cursor-pointer truncate rounded-md px-2.5 py-1.5 font-mono text-[12.5px] text-fg', i === active && 'bg-surface-3')}
+              >
+                {s}
+              </div>
+            ))}
+          </div>,
+          document.body
+        )}
+    </>
+  )
+}
+
 /** Open dialogs, innermost last: only the one on top reacts to Escape and Tab. */
 const dialogStack: symbol[] = []
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
@@ -153,6 +439,8 @@ export function Dialog({
     }
     const key = (e: KeyboardEvent) => {
       if (dialogStack[dialogStack.length - 1] !== token) return
+      // An open dropdown list takes Escape first (it closes itself); the dialog stays.
+      if (e.key === 'Escape' && document.querySelector('[data-select-popup]')) return
       if (e.key === 'Escape') {
         // Only the dialog on top closes, and nothing else listening for Escape reacts as well.
         e.preventDefault()

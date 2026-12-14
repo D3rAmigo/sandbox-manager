@@ -9,7 +9,7 @@ import { Rich, useI18n } from '../i18n'
 import { useStore } from '../store'
 import { api } from '../util'
 import { useDialogs } from './dialogs'
-import { Button, Callout, Card, Field, IconButton, inputCls, SectionTitle, Spinner } from './ui'
+import { Button, Callout, Card, Field, IconButton, inputCls, SectionTitle, Select, Spinner } from './ui'
 
 export function CredentialsPage() {
   const { act, sandboxes, openTerminal, secretsTick } = useStore()
@@ -133,23 +133,17 @@ export function CredentialsPage() {
             <Card className="space-y-3 p-4">
               <div className="grid grid-cols-2 gap-3">
                 <Field label={t('cred.service')}>
-                  <select className={inputCls} value={service} onChange={(e) => setService(e.target.value)}>
-                    {services.map((s) => (
-                      <option key={s} value={s}>
-                        {s}
-                      </option>
-                    ))}
-                  </select>
+                  <Select value={service} onChange={setService} options={services.map((s) => ({ value: s, label: s }))} />
                 </Field>
                 <Field label={t('cred.scope')}>
-                  <select className={inputCls} value={scope} onChange={(e) => setScope(e.target.value)}>
-                    <option value="">{t('cred.allSandboxes')}</option>
-                    {sandboxes.map((s) => (
-                      <option key={s.name} value={s.name}>
-                        {t('cred.oneSandbox', { name: s.name })}
-                      </option>
-                    ))}
-                  </select>
+                  <Select
+                    value={scope}
+                    onChange={setScope}
+                    options={[
+                      { value: '', label: t('cred.allSandboxes') },
+                      ...sandboxes.map((s) => ({ value: s.name, label: t('cred.oneSandbox', { name: s.name }) }))
+                    ]}
+                  />
                 </Field>
               </div>
               {service && (

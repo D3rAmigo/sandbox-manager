@@ -74,7 +74,7 @@ Linux (Ubuntu 24.04+ und andere Debian-basierte Systeme wie Debian oder Kali; x6
 **Windows**
 
 - `SandboxManager-Setup-<version>.exe`: Installer, pro Benutzer, ohne Admin-Rechte. Fehlt Docker
-  Sandboxes, bietet er die Installation über winget an (Dockers Lizenz wird dort akzeptiert).
+  Sandboxes, fragt er zuerst nach, zeigt den Befehl und installiert dann über winget (Dockers Lizenz wird dort akzeptiert). Der Assistent prüft außerdem, ob der Windows-Hypervisor läuft, und bietet an, ihn einzuschalten (Administratorrechte per UAC, danach Neustart).
 - `SandboxManager-<version>-portable.exe`: läuft ohne Installation.
 
 Die EXE-Dateien sind noch nicht signiert; SmartScreen warnt beim ersten Start („Weitere
@@ -92,6 +92,10 @@ macOS verweigert deshalb den ersten Start: Systemeinstellungen → Datenschutz &
 ```sh
 sudo apt install ./SandboxManager-<version>-linux-<arch>.deb
 ```
+
+Stattdessen portabel: `SandboxManager-<version>-linux-<arch>.AppImage` (auf Debian 13 gebaut, x64 und arm64) braucht keine
+Installation. Mit `chmod +x` ausführbar machen und starten; auf Debian 13 und Ubuntu 24.04 braucht es `sudo apt install libfuse2t64`
+(oder Start mit `--appimage-extract-and-run`). Es aktualisiert sich nicht selbst; die App verweist auf neue Releases.
 
 Das Paket richtet Electrons Sandbox ein (AppArmor-Profil unter Ubuntu 24.04). Docker Sandboxes
 installierst du so, wie Docker es beschreibt (`curl -fsSL https://get.docker.com | sudo REPO_ONLY=1 sh`,

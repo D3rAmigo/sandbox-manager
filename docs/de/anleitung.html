@@ -78,6 +78,7 @@
             <tr><td>Windows 11 (x64)</td><td><code>SandboxManager-Setup-&lt;Version&gt;.exe</code></td><td>Installiert für deinen Benutzer, ohne Adminrechte. Es gibt auch eine <code>…-portable.exe</code>, die ohne Installation läuft.</td></tr>
             <tr><td>macOS 14+ (Apple-Chip)</td><td><code>SandboxManager-&lt;Version&gt;-mac-arm64.dmg</code></td><td>Ziehe die App in „Programme“.</td></tr>
             <tr><td>Linux, Debian-basiert (x64, arm64)</td><td><code>SandboxManager-&lt;Version&gt;-linux-&lt;arch&gt;.deb</code></td><td><code>sudo apt install ./SandboxManager-….deb</code><br>Für Ubuntu 24.04+, Debian, Kali, Mint und ähnliche.</td></tr>
+            <tr><td>Linux, portabel (x64, arm64)</td><td><code>SandboxManager-&lt;Version&gt;-linux-&lt;arch&gt;.AppImage</code></td><td>Auf Debian 13 gebaut, nichts zu installieren: mit <code>chmod +x</code> ausführbar machen und starten. Braucht <code>libfuse2t64</code> (oder Start mit <code>--appimage-extract-and-run</code>).</td></tr>
           </tbody>
         </table>
         <div class="warn"><p><strong>Warnung beim ersten Start:</strong> Die App ist noch nicht signiert. Windows zeigt deshalb „Der Computer wurde durch Windows geschützt“: Klicke auf <strong>Weitere Informationen</strong> und dann <strong>Trotzdem ausführen</strong>. Die Mac-App ist ad hoc signiert, aber nicht von Apple beglaubigt; erlaube sie deshalb einmal unter <strong>Systemeinstellungen → Datenschutz &amp; Sicherheit</strong>.</p></div>
@@ -86,9 +87,9 @@
 
       <section id="setup">
         <h2>Einrichtung</h2>
-        <p>Beim ersten Start öffnet sich der <strong>Einrichtungsassistent</strong>. Er prüft jeden Schritt live und kann jederzeit über <strong>Assistent</strong> in der Seitenleiste wieder geöffnet werden.</p>
+        <p>Beim ersten Start öffnet sich der <strong>Einrichtungsassistent</strong>. Er prüft jeden Schritt live und kann jederzeit über <strong>Assistent</strong> in der Seitenleiste wieder geöffnet werden. Unter Windows prüft er zuerst, ob der Windows-Hypervisor läuft; wenn nicht, bietet er an, ihn einzuschalten (Windows fragt nach Administratorrechten und braucht einen Neustart), oder verweist auf die BIOS/UEFI-Einstellung, wenn die Virtualisierung dort aus ist.</p>
         <ol>
-          <li><strong>Docker Sandboxes installieren.</strong> Ohne <code>sbx</code> geht nichts. Docker Sandboxes ist ein eigenes Programm von Docker, Inc. mit eigenen Lizenzbedingungen und nicht in der App enthalten. Auf Windows installiert „Jetzt installieren“ es mit winget, auf dem Mac mit Homebrew; bestätige Dockers Lizenz im Terminal-Tab mit <kbd>Y</kbd>. Unter Linux installierst du es selbst:
+          <li><strong>Docker Sandboxes installieren.</strong> Ohne <code>sbx</code> geht nichts. Docker Sandboxes ist ein eigenes Programm von Docker, Inc. mit eigenen Lizenzbedingungen und nicht in der App enthalten. Auf Windows installiert „Jetzt installieren“ es mit winget, auf dem Mac mit Homebrew, nachdem die App dich gefragt und den Befehl gezeigt hat; bestätige Dockers Lizenz im Terminal-Tab mit <kbd>Y</kbd>. Unter Linux installierst du es selbst:
             <pre><code>curl -fsSL https://get.docker.com | sudo REPO_ONLY=1 sh
 sudo apt install docker-sbx</code></pre>
             Das gilt für Ubuntu 24.04 oder neuer. Auf anderen Distributionen (Debian, Kali, Mint …) richtet Dockers Skript oft das falsche Repository ein; lade stattdessen <code>DockerSandboxes-linux-amd64-ubuntu2604.deb</code> (ARM: <code>arm64</code>) von den <a href="https://github.com/docker/sbx-releases/releases/latest">Docker-Sandboxes-Releases</a> und installiere sie mit <code>sudo apt install ./DockerSandboxes-linux-amd64-ubuntu2604.deb</code>. Auf Kali lief die neueste Datei; passt sie nicht, probiere <code>ubuntu2404</code>.
@@ -248,7 +249,8 @@ sudo apt install docker-sbx</code></pre>
         <figure>
           <img src="../images/de/mcp.png" width="1400" height="886" alt="MCP-Seite mit zwei eingerichteten Servern" loading="lazy">
         </figure>
-        <p>Erlaubt sind nur Server mit Adresse (<code>https://…</code> oder ein Image von <code>dhi.io/…</code>). Server, die als Befehl laufen, hätten volle Rechte auf deinem Computer. Eine nötige Anmeldung läuft in einem Terminal-Tab und öffnet bei Bedarf den Browser.</p>
+        <p>Unter <strong>Hinzufügen</strong> wählst du <strong>Remote</strong> oder <strong>Lokal</strong>. Remote-Server brauchen eine Adresse (<code>https://…</code> oder ein Image von <code>dhi.io/…</code>). Server, die als Befehl laufen, hätten volle Rechte auf deinem Computer und werden nicht angeboten. Eine nötige Anmeldung läuft in einem Terminal-Tab und öffnet bei Bedarf den Browser.</p>
+        <p><strong>Lokal</strong> ist für einen MCP-Server, der auf diesem PC läuft, auf <code>127.0.0.1</code> lauscht und einen Bearer-Token verlangt. Schritt 1 legt den Token im Geheimspeicher von sbx ab (du fügst ihn im Terminal-Tab ein, die App sieht ihn nie), Schritt 2 trägt den Server mit einem Header ein, der nur auf dieses Geheimnis verweist. Einfaches <code>http</code> ist nur für diese eine Adressform erlaubt. Meldet Schritt 2 „requires OAuth“, war der Token falsch: Schritt 1 wiederholen.</p>
       </section>
 
       <section id="storage">

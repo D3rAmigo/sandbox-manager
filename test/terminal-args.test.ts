@@ -41,6 +41,25 @@ describe('PtyManager.argsFor', () => {
   it('sign-in is global and needs no sandbox', () => {
     expect(PtyManager.argsFor(req({ kind: 'login', sandbox: '' }))).toMatchObject({ args: ['login'], global: true })
   })
+  it('local gateway: token via secret store, header only references it, loopback address only', () => {
+    expect(PtyManager.argsFor(req({ kind: 'mcp-gateway-secret', sandbox: '', mcpName: 'local-mcp' }))).toMatchObject({
+      args: ['secret', 'set', 'mcp:local-mcp:gw-token'],
+      global: true
+    })
+    expect(PtyManager.argsFor(req({ kind: 'mcp-gateway-add', sandbox: '', mcpName: 'local-mcp', mcpPort: 8080 })).args).toEqual([
+      'mcp',
+      'add',
+      'local-mcp',
+      '--url',
+      'http://127.0.0.1:8080/mcp',
+      '--header',
+      // biome-ignore lint/suspicious/noTemplateCurlyInString: sbx reads the literal ${name} placeholder itself
+      'Authorization: Bearer ${gw-token}',
+      '--skip-ssrf-check'
+    ])
+    expect(() => PtyManager.argsFor(req({ kind: 'mcp-gateway-add', sandbox: '', mcpName: 'x', mcpPort: 80 }))).toThrow()
+    expect(() => PtyManager.argsFor(req({ kind: 'mcp-gateway-secret', sandbox: '', mcpName: '../x' }))).toThrow()
+  })
   it('rejects bad sandbox names and unknown kinds', () => {
     expect(() => PtyManager.argsFor(req({ kind: 'shell', sandbox: '--help' }))).toThrow(ValidationError)
     expect(() => PtyManager.argsFor(req({ kind: 'nope' as never, sandbox: 'demo' }))).toThrow(ValidationError)

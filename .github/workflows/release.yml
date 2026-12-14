@@ -47,8 +47,43 @@ jobs:
           path: ${{ matrix.files }}
           if-no-files-found: error
 
+  # The Linux AppImage (portable, no install) is built inside Debian 13 "trixie", the newest stable Debian, so it
+  # needs nothing newer than that system provides. It has no latest*.yml: the AppImage does not update itself,
+  # the app only points to the release page (the deb keeps its own update files).
+  appimage:
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-24.04, name: linux-x64-appimage }
+          - { os: ubuntu-24.04-arm, name: linux-arm64-appimage }
+    runs-on: ${{ matrix.os }}
+    container: debian:trixie
+    steps:
+      - name: Tools for checkout and the build
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git curl xz-utils file
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm audit --omit=dev --audit-level=low
+      - name: Tag matches package.json
+        shell: bash
+        run: |
+          v="$(node -p "require('./package.json').version")"
+          [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "Tag $GITHUB_REF_NAME does not match version $v"; exit 1; }
+      - run: npm run build:appimage
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.name }}
+          path: dist/*.AppImage
+          if-no-files-found: error
+
   release:
-    needs: build
+    needs: [build, appimage]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -82,6 +117,7 @@ jobs:
           | Windows | `SandboxManager-Setup-*.exe` (installer) or `SandboxManager-*-portable.exe` |
           | macOS (Apple silicon) | `SandboxManager-*-mac-arm64.dmg` |
           | Ubuntu (x64 / ARM) | `SandboxManager-*-linux-*.deb` (x64 or arm64), install with `sudo apt install ./<file>.deb` |
+          | Linux, portable (x64 / ARM) | `SandboxManager-*-linux-*.AppImage`, built on Debian 13. `chmod +x` it and run it; needs `libfuse2t64` on Debian 13 and Ubuntu 24.04 (`sudo apt install libfuse2t64`), or start it with `--appimage-extract-and-run` |
 
           Check a download: `sha256sum -c SHA256SUMS.txt --ignore-missing` (macOS: `shasum -a 256 -c …`, Windows: `(Get-FileHash <file>).Hash`).
           EOF

@@ -24,7 +24,7 @@ import { isProtected, setProtected, useProtected } from '../protect'
 import { useStore } from '../store'
 import { api, resultText } from '../util'
 import { AgentPicker } from './Agents'
-import { Button, Callout, Dialog, Field, IconButton, inputCls, Spinner } from './ui'
+import { Button, Callout, Dialog, Field, IconButton, inputCls, Spinner, Suggest } from './ui'
 
 type DialogState =
   | { kind: 'create' }
@@ -330,18 +330,13 @@ function CreateDialog({ onClose }: { onClose: () => void }) {
         </div>
         <div className={desktop ? 'hidden' : 'col-span-2'}>
           <Field label={t('create.template')} hint={t('create.templateHint')}>
-            <input
+            <Suggest
               className={`${inputCls} font-mono text-[12.5px]`}
-              list="sbxm-templates"
               value={template}
-              onChange={(e) => setTemplate(e.target.value)}
+              onChange={setTemplate}
+              suggestions={templates}
               placeholder={t('create.templatePlaceholder')}
             />
-            <datalist id="sbxm-templates">
-              {templates.map((t) => (
-                <option key={t} value={t} />
-              ))}
-            </datalist>
           </Field>
         </div>
       </div>

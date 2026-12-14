@@ -2,7 +2,19 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
-import { hostSource, mcpUrl, mountTarget, parseLs, parseNamed, parseStatus, repoPath, sandboxPath, simpleName } from '../src/main/extras'
+import {
+  gatewayPort,
+  gatewayUrl,
+  hostSource,
+  mcpUrl,
+  mountTarget,
+  parseLs,
+  parseNamed,
+  parseStatus,
+  repoPath,
+  sandboxPath,
+  simpleName
+} from '../src/main/extras'
 import { ValidationError } from '../src/main/validate'
 
 const dir = mkdtempSync(join(tmpdir(), 'sbxm-extras-'))
@@ -53,6 +65,19 @@ describe('mcpUrl', () => {
       expect(() => mcpUrl(u)).toThrow(ValidationError)
     }
   )
+})
+
+describe('gatewayUrl', () => {
+  it('builds the loopback address from the port and nothing else', () => {
+    expect(gatewayUrl(8080)).toBe('http://127.0.0.1:8080/mcp')
+  })
+  it.each([80, 1023, 65536, 4.5, '8080', NaN, null, {}, '8080@evil.example'])('rejects the port %s', (p) => {
+    expect(() => gatewayPort(p)).toThrow(ValidationError)
+    expect(() => gatewayUrl(p)).toThrow(ValidationError)
+  })
+  it('does not widen the general address check: plain http stays refused there', () => {
+    expect(() => mcpUrl('http://127.0.0.1:8080/mcp')).toThrow(ValidationError)
+  })
 })
 
 describe('parseLs', () => {

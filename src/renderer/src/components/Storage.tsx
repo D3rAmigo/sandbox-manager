@@ -54,9 +54,17 @@ function UsageChart({ text, sandboxes }: { text: string; sandboxes: StorageSandb
                 <span className="font-medium">{key ? t(key) : r.type}</span>
                 <span className="text-[12px] text-muted">{t('storage.counts', { total: r.total, active: r.active })}</span>
                 <span className="flex-1" />
-                <span className="font-mono text-[12.5px]">{r.size === null ? t('storage.unknown') : formatBytes(r.size)}</span>
+                {r.size === null ? (
+                  <span className="text-[12px] text-muted">{t('storage.unknown')}</span>
+                ) : (
+                  <span className="font-mono text-[12.5px]">{formatBytes(r.size)}</span>
+                )}
               </div>
-              <Bar value={r.size} reclaimable={r.reclaimable} max={max} />
+              {r.size === null ? (
+                <div className="text-[11.5px] text-muted">{t('storage.notMeasuredHint')}</div>
+              ) : (
+                <Bar value={r.size} reclaimable={r.reclaimable} max={max} />
+              )}
               {r.reclaimable ? (
                 <div className="mt-0.5 text-[11.5px] text-muted">
                   {t('storage.reclaimable', {

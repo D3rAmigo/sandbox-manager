@@ -5,8 +5,9 @@ import { type ReactNode, useState } from 'react'
 import { Rich, useI18n } from '../i18n'
 import { useStore } from '../store'
 import { api } from '../util'
+import { useDialogs } from './dialogs'
 import { LinuxInstallHelp } from './LinuxHelp'
-import { Button, Card, cx, inputCls, Spinner } from './ui'
+import { Button, Card, cx, Select, Spinner } from './ui'
 
 export const SBX_DOCS = 'https://docs.docker.com/ai/sandboxes/'
 export const SBX_RELEASES = 'https://github.com/docker/sbx-releases/releases/latest'
@@ -20,6 +21,7 @@ export function useSetupStatus() {
   return {
     known: !!setup,
     sbxFound,
+    hypervisor: setup?.hypervisor,
     installer: !!setup?.installer,
     authOk: sbxFound && checkState(auth) === 'ok',
     authUnverified: sbxFound && checkState(auth) === 'unverified',
@@ -52,11 +54,71 @@ export function RecheckButton() {
   )
 }
 
+/** The command the app runs for the user, shown in the question before it does. */
+function installCommandText(what: 'install-sbx' | 'update-sbx'): string {
+  if (api.platform === 'darwin') return what === 'install-sbx' ? 'brew install docker/tap/sbx' : 'brew upgrade docker/tap/sbx'
+  return `winget ${what === 'install-sbx' ? 'install' : 'upgrade'} --id Docker.sbx --exact --source winget`
+}
+
+/** Asks before the app runs winget (or Homebrew) for the user; nothing is installed without the yes. */
+export function useConfirmInstall() {
+  const { openTerminal } = useStore()
+  const dialogs = useDialogs()
+  const { t } = useI18n()
+  return (what: 'install-sbx' | 'update-sbx', after?: () => void) => {
+    const install = what === 'install-sbx'
+    dialogs.open({
+      kind: 'confirm',
+      title: t(install ? 'setup.installConfirmTitle' : 'setup.updateConfirmTitle'),
+      confirmLabel: t(install ? 'setup.installConfirm' : 'setup.updateConfirm'),
+      body: <Rich text={t(install ? 'setup.installConfirmBody' : 'setup.updateConfirmBody', { command: installCommandText(what) })} />,
+      onConfirm: () => {
+        after?.()
+        void openTerminal('', what)
+      }
+    })
+  }
+}
+
+/** Windows: switch on the hypervisor (after a question; Windows then asks for administrator rights). */
+export function HypervisorAction({ onLeave }: { onLeave?: () => void }) {
+  const { openTerminal } = useStore()
+  const dialogs = useDialogs()
+  const { t } = useI18n()
+  return (
+    <Button
+      size="sm"
+      variant="primary"
+      icon={<ShieldCheck className="size-3.5" />}
+      onClick={() =>
+        dialogs.open({
+          kind: 'confirm',
+          title: t('setup.hvConfirmTitle'),
+          confirmLabel: t('setup.hvConfirm'),
+          body: <Rich text={t('setup.hvConfirmBody')} />,
+          onConfirm: () => {
+            localStorage.setItem('hvPending', '1')
+            onLeave?.()
+            void openTerminal('', 'enable-hypervisor')
+          }
+        })
+      }
+    >
+      {t('setup.hvEnable')}
+    </Button>
+  )
+}
+
+/** The hypervisor line of the setup list: null when it runs (or this is not Windows). */
+export function hypervisorProblem(hypervisor: string | undefined): 'off' | 'bios' | null {
+  return hypervisor === 'off' || hypervisor === 'bios' ? hypervisor : null
+}
+
 /** "Instructions" and "Install now" (winget or Homebrew in a terminal tab). onLeave runs before the terminal page opens. */
 export function InstallActions({ onLeave }: { onLeave?: () => void }) {
-  const { openTerminal } = useStore()
   const { t } = useI18n()
   const { installer } = useSetupStatus()
+  const confirmInstall = useConfirmInstall()
   return (
     <>
       <Button size="sm" variant="subtle" icon={<BookOpen className="size-3.5" />} onClick={() => api.openExternal(SBX_DOCS)}>
@@ -74,10 +136,7 @@ export function InstallActions({ onLeave }: { onLeave?: () => void }) {
           variant="primary"
           disabled={!installer}
           icon={<Download className="size-3.5" />}
-          onClick={() => {
-            onLeave?.()
-            void openTerminal('', 'install-sbx')
-          }}
+          onClick={() => confirmInstall('install-sbx', onLeave)}
         >
           {t('setup.install')}
         </Button>
@@ -146,7 +205,8 @@ export function SetupPanel() {
   const [open, setOpen] = useState(() => localStorage.getItem('setupOpen') !== 'off')
   const policyInit = usePolicyInit()
   if (!st.known) return null
-  const allGood = st.sbxFound && st.authOk && st.policyOk && st.others.length === 0 && !st.error
+  const hv = hypervisorProblem(st.hypervisor)
+  const allGood = !hv && st.sbxFound && st.authOk && st.policyOk && st.others.length === 0 && !st.error
   if (allGood) return null
 
   return (
@@ -174,6 +234,9 @@ export function SetupPanel() {
 
       {open && (
         <div>
+          <Step done={!hv} title={hv === 'bios' ? t('setup.hvBios') : t('setup.hvOff')} action={hv === 'off' ? <HypervisorAction /> : undefined}>
+            {hv === 'bios' ? <Rich text={t('setup.hvBiosHint')} /> : localStorage.getItem('hvPending') === '1' ? t('setup.hvPending') : t('setup.hvOffHint')}
+          </Step>
           <Step done={st.sbxFound} title={st.sbxFound ? t('setup.sbxOk') : t('setup.sbxMissing')} action={<InstallActions />}>
             {api.platform === 'linux' ? <LinuxInstallHelp /> : <Rich text={st.installer ? t('setup.installHint') : t('setup.noWinget')} />}
           </Step>
@@ -195,16 +258,17 @@ export function SetupPanel() {
                 action={
                   st.policyUnverified ? null : (
                     <>
-                      <select
-                        className={`${inputCls} w-48`}
+                      <Select
+                        className="w-48"
                         value={mode}
-                        aria-label={t('wiz.policy.title')}
-                        onChange={(e) => setMode(e.target.value as PolicyMode)}
-                      >
-                        <option value="balanced">{t('setup.policyRecommended')}</option>
-                        <option value="allow-all">allow-all</option>
-                        <option value="deny-all">deny-all</option>
-                      </select>
+                        ariaLabel={t('wiz.policy.title')}
+                        onChange={(v) => setMode(v as PolicyMode)}
+                        options={[
+                          { value: 'balanced', label: t('setup.policyRecommended') },
+                          { value: 'allow-all', label: 'allow-all' },
+                          { value: 'deny-all', label: 'deny-all' }
+                        ]}
+                      />
                       <Button
                         size="sm"
                         variant="primary"
