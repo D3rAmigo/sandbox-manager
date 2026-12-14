@@ -180,7 +180,7 @@ export function StatusMenu() {
 
   const updateAvailable = update?.state === 'available' || appUpdate?.state === 'available'
   const hv = hypervisorProblem(setup?.hypervisor)
-  const toggle = (s: Section) => {
+  const toggle = (s: Section | null) => {
     if (open && focus === s) setOpen(false)
     else {
       setFocus(s)
@@ -197,55 +197,31 @@ export function StatusMenu() {
     : ''
   const busy = setupChecking || updateChecking
 
+  // One summary for the whole field: the most urgent thing first, or "Ready" when nothing is open.
+  const issues: { tone: Tone; text: string; focus: Section }[] = []
+  if (engineTone === 'bad') issues.push({ tone: 'bad', text: engineText, focus: 'engine' })
+  if (hv) issues.push({ tone: 'warn', text: t('status.chip.hypervisor'), focus: 'hypervisor' })
+  if (signedIn === false) issues.push({ tone: 'warn', text: t('status.signedOut'), focus: 'account' })
+  if (updateAvailable) issues.push({ tone: 'accent', text: t('status.updateAvailable'), focus: 'updates' })
+  const first = issues[0]
+  const summary: { tone: Tone; text: string; focus: Section | null } = !first
+    ? { tone: 'ok', text: engineText, focus: null }
+    : issues.length === 1
+      ? first
+      : { tone: first.tone, text: t('status.summary.many', { n: issues.length }), focus: first.focus }
+
   return (
     <div ref={box} className="no-drag relative">
-      <div className="flex items-center gap-1.5">
-        {hv && (
-          <Chip
-            icon={<Cpu className="size-3.5" />}
-            tone="warn"
-            active={open && focus === 'hypervisor'}
-            title={t('status.chip.hint')}
-            onClick={() => toggle('hypervisor')}
-          >
-            {t('status.chip.hypervisor')}
-          </Chip>
-        )}
-        <Chip
-          icon={<Boxes className="size-3.5" />}
-          tone={engineTone}
-          active={open && focus === 'engine'}
-          title={t('status.chip.hint')}
-          onClick={() => toggle('engine')}
-        >
-          {health.kind === 'ok' ? (
-            <>
-              {engineText}
-              {version && <span className="ml-1.5 font-mono text-[11px] font-normal text-muted">sbx {version}</span>}
-            </>
-          ) : (
-            engineText
-          )}
-        </Chip>
-        <Chip
-          icon={<UserRound className="size-3.5" />}
-          tone={signedIn === false ? 'warn' : signedIn ? 'ok' : 'accent'}
-          active={open && focus === 'account'}
-          title={t('status.chip.hint')}
-          onClick={() => toggle('account')}
-        >
-          {signedIn === false ? t('status.signedOut') : signedIn ? t('status.chip.signedIn') : t('status.chip.account')}
-        </Chip>
-        <Chip
-          icon={<Download className="size-3.5" />}
-          tone={updateAvailable ? 'accent' : update?.state === 'current' ? 'ok' : 'warn'}
-          active={open && focus === 'updates'}
-          title={t('status.chip.hint')}
-          onClick={() => toggle('updates')}
-        >
-          {updateAvailable ? t('status.updateAvailable') : update?.state === 'current' ? t('status.chip.upToDate') : t('status.chip.updates')}
-        </Chip>
-      </div>
+      {/* The field is always called "Status and actions"; the dot shows how things stand, the tooltip says it in words. */}
+      <Chip
+        icon={<Boxes className="size-3.5" />}
+        tone={summary.tone}
+        active={open}
+        title={`${summary.text}${summary.tone === 'ok' && version ? ` · sbx ${version}` : ''}`}
+        onClick={() => toggle(summary.focus)}
+      >
+        {t('status.menuTitle')}
+      </Chip>
       {open && (
         <div
           role="dialog"

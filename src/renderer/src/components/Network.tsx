@@ -1,5 +1,5 @@
 import { groupHosts, groupRule } from '@shared/hostgroup'
-import { detectGlobalMode, detectNetMode, type NetMode } from '@shared/netmode'
+import { APT_HOST, aptAccess, detectGlobalMode, detectNetMode, type NetMode } from '@shared/netmode'
 import { portExposed } from '@shared/security'
 import type { Approval, PolicyLog, PolicyRule, Sandbox } from '@shared/types'
 import { Ban, Cable, ChevronRight, CircleCheck, Copy, Globe, Lock, Plus, RefreshCw, ShieldAlert, ShieldCheck, Trash2, TriangleAlert } from 'lucide-react'
@@ -623,6 +623,45 @@ function NetModeCard({ sb, rules, onChanged }: { sb: Sandbox; rules: PolicyRule[
   )
 }
 
+/** `sudo apt install` needs the Debian mirror: says whether it is reachable and opens it for this sandbox on request. */
+function AptCard({ sb, rules, onChanged }: { sb: Sandbox; rules: PolicyRule[]; onChanged: () => void }) {
+  const { act } = useStore()
+  const { t } = useI18n()
+  const dialogs = useDialogs()
+  const access = aptAccess(rules, sb.name)
+  const allow = () =>
+    dialogs.open({
+      kind: 'confirm',
+      title: t('apt.confirmTitle', { name: sb.name }),
+      confirmLabel: t('apt.confirm'),
+      body: (
+        <Callout tone="warn" icon={<ShieldAlert className="size-4 text-warn" />}>
+          <Rich text={t('apt.confirmBody', { name: sb.name, host: APT_HOST })} />
+        </Callout>
+      ),
+      onConfirm: () =>
+        void act('policy', t('rule.addLabel', { rule: APT_HOST }), () => api.policyAdd('allow', APT_HOST, sb.name), t('apt.done', { name: sb.name })).then(
+          onChanged
+        )
+    })
+  return (
+    <div>
+      <SectionTitle>{t('apt.title')}</SectionTitle>
+      <Card className="flex items-center gap-3 p-3">
+        <div className="min-w-0 flex-1 text-[12.5px] text-muted">
+          <Rich text={t(`apt.${access}`, { host: APT_HOST })} />
+        </div>
+        {access === 'closed' && (
+          <Button size="sm" variant="primary" onClick={allow}>
+            {t('apt.allow')}
+          </Button>
+        )}
+        {access === 'open' && <Badge tone="ok">{t('apt.ready')}</Badge>}
+      </Card>
+    </div>
+  )
+}
+
 /** Network section inside a sandbox's detail page. */
 export function SandboxNetwork({ sb }: { sb: Sandbox }) {
   const { go, sandboxes } = useStore()
@@ -636,6 +675,7 @@ export function SandboxNetwork({ sb }: { sb: Sandbox }) {
   return (
     <div className="space-y-6">
       <NetModeCard sb={sb} rules={data?.rules ?? []} onChanged={() => void reload()} />
+      {data?.ok && <AptCard sb={sb} rules={data.rules} onChanged={() => void reload()} />}
       <div>
         <SectionTitle
           right={

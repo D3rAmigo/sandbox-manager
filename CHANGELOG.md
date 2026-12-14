@@ -6,6 +6,25 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-12-14
+
+### Added
+- Network tab of a sandbox: a new “Install software (apt)” card. `sudo` works without a password in a sandbox, but the
+  network policy blocks the Debian package source (`deb.debian.org`), so `apt install` failed with 403. The card says
+  whether the source is reachable and, after a question, allows it for that one sandbox. This applies to desktop
+  sandboxes as well.
+- Opening a desktop sandbox shows a progress bar with the current step (sandbox starting, preparing the desktop, waiting
+  for the screen). sbx reports nothing between its steps, so the bar is an estimate that creeps towards the end of each step.
+
+### Changed
+- The three status chips in the title bar are one field, “Status and actions”. Its dot shows how things stand (ready,
+  notice, update, problem) and the tooltip says it in words; a click opens the same details and actions as before.
+- A failed update check in `sbx diagnose` (“could not check for updates”, usually GitHub's limit of 60 anonymous requests
+  an hour) is no longer shown as an unfinished setup; Settings says it in plain words.
+- While everything is fine, the setup check on window focus runs at most every 10 minutes instead of every minute (each run
+  asks GitHub for the newest sbx version). With something open it stays at one minute.
+- A plain shell sandbox no longer shows the Agent button, the agent entries in its menu or the agent command in the search.
+
 ## [2.1.0] - 2026-12-14
 
 ### Added

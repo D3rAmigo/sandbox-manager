@@ -116,9 +116,14 @@ export function SandboxMenu({ sb, align = 'right' }: { sb: Sandbox; align?: 'lef
             align === 'right' ? 'right-0' : 'left-0'
           )}
         >
-          {item(<Bot className="size-4" />, t('menu.agent'), () => void openTerminal(sb.name, 'agent'))}
-          {item(<StepForward className="size-4" />, t('menu.agentContinue'), () => void openTerminal(sb.name, 'agent-continue'))}
-          {item(<SlidersHorizontal className="size-4" />, t('menu.agentArgs'), () => dialogs.open({ kind: 'agentArgs', name: sb.name, agent: sb.agent }))}
+          {/* A plain shell sandbox has no agent: these entries would only open a shell again. */}
+          {sb.agent !== 'shell' && (
+            <>
+              {item(<Bot className="size-4" />, t('menu.agent'), () => void openTerminal(sb.name, 'agent'))}
+              {item(<StepForward className="size-4" />, t('menu.agentContinue'), () => void openTerminal(sb.name, 'agent-continue'))}
+              {item(<SlidersHorizontal className="size-4" />, t('menu.agentArgs'), () => dialogs.open({ kind: 'agentArgs', name: sb.name, agent: sb.agent }))}
+            </>
+          )}
           {item(<SquareTerminal className="size-4" />, t('menu.shell'), () => void openTerminal(sb.name, 'shell'))}
           {item(<UserCog className="size-4" />, t('menu.shellRoot'), () => void openTerminal(sb.name, 'shell-root'))}
           {item(<SquareTerminal className="size-4" />, t('menu.custom'), () => dialogs.open({ kind: 'custom', name: sb.name }))}
@@ -166,12 +171,17 @@ export function QuickActions({ sb }: { sb: Sandbox }) {
         >
           {t('quick.desktop')}
         </Button>
-      ) : (
+      ) : sb.agent !== 'shell' ? (
         <Button size="sm" variant="primary" icon={<Bot className="size-3.5" />} onClick={() => void openTerminal(sb.name, 'agent')}>
           {t('quick.agent')}
         </Button>
-      )}
-      <Button size="sm" icon={<SquareTerminal className="size-3.5" />} onClick={() => void openTerminal(sb.name, 'shell')}>
+      ) : null}
+      <Button
+        size="sm"
+        variant={isDesktop(sb) || sb.agent !== 'shell' ? 'default' : 'primary'}
+        icon={<SquareTerminal className="size-3.5" />}
+        onClick={() => void openTerminal(sb.name, 'shell')}
+      >
         {t('quick.shell')}
       </Button>
       {running ? (

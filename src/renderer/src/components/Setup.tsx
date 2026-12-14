@@ -1,4 +1,4 @@
-import { checkState } from '@shared/setup'
+import { checkState, isUpdateCheckFailure } from '@shared/setup'
 import type { PolicyMode, SetupCheck } from '@shared/types'
 import { BookOpen, ChevronRight, CircleX, Compass, Download, LogIn, RefreshCw, ShieldCheck, TriangleAlert } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
@@ -30,7 +30,12 @@ export function useSetupStatus() {
     policyUnverified: sbxFound && checkState(policy) === 'unverified',
     policyMode: policy?.message.replace(/^initialized\s*/, '').replace(/[()]/g, '') ?? '',
     others: (setup?.checks ?? []).filter(
-      (c) => c.id !== 'authentication' && c.id !== 'global-network-policy' && c.id !== 'daemon' && (c.status === 'fail' || c.status === 'warn')
+      (c) =>
+        c.id !== 'authentication' &&
+        c.id !== 'global-network-policy' &&
+        c.id !== 'daemon' &&
+        !isUpdateCheckFailure(c) &&
+        (c.status === 'fail' || c.status === 'warn')
     ),
     error: setup?.error
   }

@@ -1,3 +1,4 @@
+import { isUpdateCheckFailure } from '@shared/setup'
 import type { AppInfo } from '@shared/types'
 import { Compass, ExternalLink, FileText, Monitor, Moon, RotateCcw, Scale, Sun } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
@@ -138,7 +139,8 @@ export function SettingsPage() {
   useEffect(() => {
     void api.appInfo().then(setInfo)
   }, [])
-  const sbxVersion = setup?.checks.find((c) => c.id === 'binary-version' || c.name === 'Binary version')?.message
+  const versionCheck = setup?.checks.find((c) => c.id === 'binary-version' || c.name === 'Binary version')
+  const sbxVersion = versionCheck && isUpdateCheckFailure(versionCheck) ? t('settings.sbxVersionUnchecked') : versionCheck?.message
 
   return (
     <div className="h-full overflow-auto [scrollbar-gutter:stable]">

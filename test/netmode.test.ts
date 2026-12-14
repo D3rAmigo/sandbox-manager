@@ -2,7 +2,7 @@
 // but this one sandbox's own `**` rules.
 import type { CmdResult, PolicyRule } from '@shared/types'
 import { describe, expect, it, vi } from 'vitest'
-import { detectGlobalMode, detectNetMode, type NetMode, sandboxStarRules } from '../src/shared/netmode'
+import { APT_HOST, aptAccess, detectGlobalMode, detectNetMode, type NetMode, resourceCovers, sandboxStarRules } from '../src/shared/netmode'
 
 vi.mock('@lydell/node-pty', () => ({ spawn: vi.fn() }))
 vi.mock('electron', () => ({ app: { isPackaged: true, commandLine: { hasSwitch: () => false } } }))
@@ -159,5 +159,32 @@ describe('sandboxStarRules', () => {
   it('only returns the sandbox-wide rules of that sandbox', () => {
     const rules = [rule({ id: 'a' }), rule({ id: 'b', scope: 'sandbox:other' }), rule({ id: 'c', resources: ['x.com'] })]
     expect(sandboxStarRules(rules, 'box').map((r) => r.id)).toEqual(['a'])
+  })
+})
+
+describe('apt access (the Debian mirror)', () => {
+  const allowHost = (over: Partial<PolicyRule> = {}) => rule({ decision: 'allow', resources: [APT_HOST], ...over })
+  it('is closed when no rule covers the mirror', () => {
+    expect(aptAccess([], 'box')).toBe('closed')
+    expect(aptAccess([rule({ decision: 'allow', resources: ['github.com'] })], 'box')).toBe('closed')
+  })
+  it('is open with a rule for the host, a wildcard, or every host', () => {
+    expect(aptAccess([allowHost()], 'box')).toBe('open')
+    expect(aptAccess([allowHost({ resources: ['*.debian.org'] })], 'box')).toBe('open')
+    expect(aptAccess([allowHost({ resources: ['**'] })], 'box')).toBe('open')
+    expect(aptAccess([allowHost({ resources: ['deb.debian.org:443'] })], 'box')).toBe('open')
+  })
+  it('counts global rules, but never the rules of another sandbox', () => {
+    expect(aptAccess([allowHost({ scope: 'global' })], 'box')).toBe('open')
+    expect(aptAccess([allowHost({ scope: 'sandbox:other' })], 'box')).toBe('closed')
+  })
+  it('is blocked by a deny rule for the mirror or for everything, which wins over an allow', () => {
+    expect(aptAccess([allowHost(), rule({ decision: 'deny', resources: ['**'] })], 'box')).toBe('blocked')
+    expect(aptAccess([allowHost(), rule({ decision: 'deny', resources: [APT_HOST] })], 'box')).toBe('blocked')
+  })
+  it('matches hosts exactly, not by suffix text', () => {
+    expect(resourceCovers('*.debian.org', 'deb.debian.org')).toBe(true)
+    expect(resourceCovers('*.debian.org', 'evildebian.org')).toBe(false)
+    expect(resourceCovers('debian.org', 'deb.debian.org')).toBe(false)
   })
 })

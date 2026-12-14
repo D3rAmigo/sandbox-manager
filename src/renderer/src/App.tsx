@@ -23,6 +23,7 @@ import { type ReactNode, useEffect, useState } from 'react'
 import { ActivityPage } from './components/Activity'
 import { AppIcon } from './components/AppIcon'
 import { CredentialsPage } from './components/Credentials'
+import { DesktopProgressCard } from './components/DesktopProgress'
 import { Detail } from './components/Detail'
 import { DialogsProvider } from './components/dialogs'
 import { Guide } from './components/Guide'
@@ -363,6 +364,7 @@ function Main() {
       <Guide />
       <Palette />
       <Toasts />
+      <DesktopProgressCard />
     </div>
   )
 }

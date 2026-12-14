@@ -276,6 +276,17 @@ export interface AppUpdateInfo {
   canInstall?: boolean
 }
 
+/**
+ * Progress of opening a desktop sandbox. `percent` is where the step starts and `to` where it ends: the
+ * window lets the bar creep towards `to` while the step runs, because sbx reports nothing in between.
+ */
+export interface DesktopProgress {
+  name: string
+  phase: 'sandbox' | 'setup' | 'wait' | 'done' | 'failed'
+  percent: number
+  to: number
+}
+
 /** Progress of an app update the user started. */
 export interface AppUpdateProgress {
   phase: 'download' | 'install'
@@ -333,6 +344,7 @@ export interface SbxmApi {
   /** Downloads and installs the app update, then restarts. Only after the user clicked. */
   appUpdateInstall(): Promise<{ ok: boolean; error?: string }>
   onAppUpdateProgress(cb: (p: AppUpdateProgress) => void): () => void
+  onDesktopProgress(cb: (p: DesktopProgress) => void): () => void
   policyInit(mode: PolicyMode): Promise<CmdResult>
   openExternal(url: string): void
   setLanguage(lang: 'de' | 'en'): void

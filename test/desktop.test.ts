@@ -165,6 +165,27 @@ describe('Desktop.start', () => {
     expect(exec?.args.join(' ')).not.toContain(pw)
   })
 
+  it('reports progress step by step, from the sandbox start to done, and never goes backwards', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({ ok: true }))
+    )
+    const { sbx } = fakeSbx(() => ok(), [desk])
+    const seen: { phase: string; percent: number; to: number }[] = []
+    const r = await new Desktop(sbx).start('desk', null, (p) => seen.push(p))
+    expect(r.ok).toBe(true)
+    expect(seen.map((p) => p.phase)).toEqual(['sandbox', 'setup', 'done'])
+    expect(seen.map((p) => p.percent)).toEqual([...seen.map((p) => p.percent)].sort((a, b) => a - b))
+    expect(seen.at(-1)).toMatchObject({ phase: 'done', percent: 100 })
+  })
+
+  it('reports a failure so the bar goes away', async () => {
+    const { sbx } = fakeSbx(() => bad('not found', 127), [desk])
+    const seen: string[] = []
+    await new Desktop(sbx).start('desk', null, (p) => seen.push(p.phase))
+    expect(seen.at(-1)).toBe('failed')
+  })
+
   it('hands the workspace folder to the script on stdin, never in the arguments', async () => {
     vi.stubGlobal(
       'fetch',

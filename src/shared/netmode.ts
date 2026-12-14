@@ -43,3 +43,29 @@ export function detectGlobalMode(rules: PolicyRule[]): GlobalMode {
   if (global.some((r) => r.name.startsWith('default-') || r.resources.length > 0)) return 'balanced'
   return 'deny-all'
 }
+
+/**
+ * The Debian mirror of the sandbox images (Debian 13). `sudo` works in a sandbox without a password,
+ * but the network policy blocks this host by default, so `apt` ends in "403 Forbidden" until it is allowed.
+ * The security updates come from the same host.
+ */
+export const APT_HOST = 'deb.debian.org'
+
+/** Does a rule's resource (`host`, `*.host`, `host:port`, `**`) cover this host? */
+export function resourceCovers(resource: string, host: string): boolean {
+  const r = resource.trim().toLowerCase().replace(/:\d+$/, '')
+  if (r === '**' || r === '*') return true
+  if (r.startsWith('*.')) return host === r.slice(2) || host.endsWith(r.slice(1))
+  return r === host
+}
+
+/** `open`: apt can reach its mirror. `closed`: a rule for the mirror is missing. `blocked`: a block rule wins. */
+export type AptAccess = 'open' | 'closed' | 'blocked'
+
+export function aptAccess(rules: PolicyRule[], sandbox: string): AptAccess {
+  const applies = rules.filter((r) => r.resource_type === 'network' && (r.scope === 'global' || r.scope === `sandbox:${sandbox}`))
+  const covers = (r: PolicyRule) => r.resources.some((x) => resourceCovers(x, APT_HOST))
+  if (applies.some((r) => r.decision === 'deny' && covers(r))) return 'blocked'
+  if (applies.some((r) => r.decision === 'allow' && covers(r))) return 'open'
+  return 'closed'
+}

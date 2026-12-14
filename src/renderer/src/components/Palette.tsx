@@ -126,13 +126,18 @@ export function Palette() {
           icon: <Boxes className="size-4" />,
           run: () => go({ page: 'detail', name: sb.name })
         },
-        {
-          id: `a:${sb.name}`,
-          title: t('palette.agent', { name: sb.name }),
-          hint,
-          icon: <Bot className="size-4" />,
-          run: () => void openTerminal(sb.name, 'agent')
-        },
+        // A plain shell sandbox has no agent to open.
+        ...(sb.agent === 'shell'
+          ? []
+          : [
+              {
+                id: `a:${sb.name}`,
+                title: t('palette.agent', { name: sb.name }),
+                hint,
+                icon: <Bot className="size-4" />,
+                run: () => void openTerminal(sb.name, 'agent')
+              }
+            ]),
         {
           id: `sh:${sb.name}`,
           title: t('palette.shell', { name: sb.name }),

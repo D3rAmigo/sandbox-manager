@@ -1,4 +1,5 @@
 import { accentFor, parseAccent } from '@shared/accent'
+import { RECHECK_OPEN_MS, RECHECK_SETTLED_MS, setupIsSettled } from '@shared/setup'
 import type { Approval, AppUpdateInfo, CmdResult, Health, NotifyRequest, Sandbox, SetupState, TerminalInfo, TerminalKind, UpdateInfo } from '@shared/types'
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { t } from './i18n'
@@ -234,6 +235,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   })
   const [setup, setSetup] = useState<SetupState | null>(null)
   const [setupChecking, setSetupChecking] = useState(false)
+  const setupRef = useRef<SetupState | null>(null)
+  setupRef.current = setup
   const [secretsTick, setSecretsTick] = useState(0)
   const [update, setUpdate] = useState<UpdateInfo | null>(null)
   const [updateChecking, setUpdateChecking] = useState(false)
@@ -325,10 +328,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [checkUpdate])
 
   // Signing in or out happens outside the app too: look again when the window gets focus,
-  // at most once a minute (sbx diagnose takes about a second).
+  // at most once a minute while something is open, every ten minutes when all is well: sbx diagnose asks
+  // GitHub for the newest version each time, and GitHub allows only 60 anonymous requests an hour.
   useEffect(() => {
     const onFocus = () => {
-      if (Date.now() - lastSetupCheck.current > 60_000) void checkSetup()
+      const wait = setupIsSettled(setupRef.current) ? RECHECK_SETTLED_MS : RECHECK_OPEN_MS
+      if (Date.now() - lastSetupCheck.current > wait) void checkSetup()
     }
     window.addEventListener('focus', onFocus)
     return () => window.removeEventListener('focus', onFocus)

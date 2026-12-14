@@ -35,6 +35,7 @@ const api: SbxmApi = {
   appUpdateCheck: () => inv('app:updateCheck'),
   appUpdateInstall: () => inv('app:updateInstall'),
   onAppUpdateProgress: (cb) => listen('app:updateProgress', cb),
+  onDesktopProgress: (cb) => listen('desktop:progress', cb),
   policyInit: (m) => inv('policy:init', m),
   openExternal: (url) => ipcRenderer.send('shell:openExternal', url),
   setLanguage: (lang) => ipcRenderer.send('lang:set', lang),

@@ -7,7 +7,7 @@
 import { randomBytes, randomInt } from 'node:crypto'
 import { createServer } from 'node:net'
 import { DESKTOP_PORT, desktopPort } from '@shared/desktop'
-import type { CmdResult } from '@shared/types'
+import type { CmdResult, DesktopProgress } from '@shared/types'
 import { mt } from './i18n'
 import type { SbxService } from './sbx'
 import * as v from './validate'
@@ -231,34 +231,50 @@ export class Desktop {
    * Starts the sandbox if needed, then the desktop inside it with a new password.
    * Returns noVNC's address for this opening.
    */
-  async start(nameIn: string, workdir?: string | null): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
+  async start(
+    nameIn: string,
+    workdir?: string | null,
+    onProgress?: (p: DesktopProgress) => void
+  ): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
     const name = v.sandboxName(nameIn)
+    const report = (phase: DesktopProgress['phase'], percent: number, to = percent) => onProgress?.({ name, phase, percent, to })
+    const failed = (error: string) => {
+      report('failed', 0)
+      return { ok: false as const, error }
+    }
+    report('sandbox', 3, 40)
     let sb = (await this.sbx.list(true)).sandboxes.find((s) => s.name === name)
-    if (!sb) return { ok: false, error: mt('pty.noSandbox', { name }) }
+    if (!sb) return failed(mt('pty.noSandbox', { name }))
     // Always detached (`sbx run -d`, also when it runs): otherwise sbx stops the sandbox 30 s
     // after the last session ends, and starting the desktop is such a session.
     const started = await this.sbx.start(name)
-    if (!started.ok) return { ok: false, error: started.stderr || started.error || mt('sbx.unknownError') }
+    if (!started.ok) return failed(started.stderr || started.error || mt('sbx.unknownError'))
     if (sb.status !== 'running') sb = (await this.sbx.list(true)).sandboxes.find((s) => s.name === name) ?? sb
     const port = desktopPort(sb.ports)
-    if (!port) return { ok: false, error: mt('desktop.noPort') }
+    if (!port) return failed(mt('desktop.noPort'))
+    report('setup', 45, 70)
     const password = newPassword()
     // The current script goes in on every opening (older templates have an older one). Without sudo or
     // with no desktop at all, the start below says so.
     await this.sbx.run(['exec', '-i', name, 'sudo', 'tee', START_SCRIPT], { timeoutMs: 60_000, input: START_SCRIPT_TEXT })
     const r = await this.sbx.run(['exec', '-i', name, START_SCRIPT], { timeoutMs: 60_000, input: `${password}\n${safeDir(workdir)}\n` })
-    if (!r.ok) return { ok: false, error: r.code === 127 || r.code === 126 ? mt('desktop.notDesktop') : r.stderr || r.error || mt('sbx.unknownError') }
+    if (!r.ok) return failed(r.code === 127 || r.code === 126 ? mt('desktop.notDesktop') : r.stderr || r.error || mt('sbx.unknownError'))
     const url = desktopUrl(port, password)
     // websockify needs a moment before it answers.
     for (let i = 0; i < 30; i++) {
       try {
         const res = await fetch(`http://127.0.0.1:${port}/vnc.html`, { signal: AbortSignal.timeout(2000) })
-        if (res.ok) return { ok: true, url }
+        if (res.ok) {
+          report('done', 100)
+          return { ok: true, url }
+        }
       } catch {
         // not up yet
       }
+      // The last step: from 70 % towards 98 % while websockify comes up.
+      report('wait', 70 + Math.round((i / 30) * 28), 98)
       await new Promise((s) => setTimeout(s, 500))
     }
-    return { ok: false, error: mt('desktop.noAnswer') }
+    return failed(mt('desktop.noAnswer'))
   }
 }
