@@ -10,6 +10,7 @@ export function LinuxInstallHelp() {
       <Section title={t('linux.ubuntu.title')}>
         <p className="mb-1 text-muted">{t('linux.ubuntu.text')}</p>
         <Cmd>curl -fsSL https://get.docker.com | sudo REPO_ONLY=1 sh</Cmd>
+        <Cmd>sudo apt update</Cmd>
         <Cmd>sudo apt install docker-sbx</Cmd>
       </Section>
       <Section title={t('linux.other.title')}>

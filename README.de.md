@@ -99,7 +99,7 @@ Installation. Mit `chmod +x` ausführbar machen und starten; auf Debian 13 und U
 
 Das Paket richtet Electrons Sandbox ein (AppArmor-Profil unter Ubuntu 24.04). Docker Sandboxes
 installierst du so, wie Docker es beschreibt (`curl -fsSL https://get.docker.com | sudo REPO_ONLY=1 sh`,
-danach `sudo apt install docker-sbx`); lokale Sandboxes brauchen KVM und deinen Benutzer in der
+danach `sudo apt update` und `sudo apt install docker-sbx`); lokale Sandboxes brauchen KVM und deinen Benutzer in der
 Gruppe `kvm`.
 
 Entwicklung, Sicherheitsmodell, Test-Schalter und bekannte Einschränkungen stehen ausführlich in der

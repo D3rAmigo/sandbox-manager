@@ -91,6 +91,7 @@
         <ol>
           <li><strong>Docker Sandboxes installieren.</strong> Ohne <code>sbx</code> geht nichts. Docker Sandboxes ist ein eigenes Programm von Docker, Inc. mit eigenen Lizenzbedingungen und nicht in der App enthalten. Auf Windows installiert „Jetzt installieren“ es mit winget, auf dem Mac mit Homebrew, nachdem die App dich gefragt und den Befehl gezeigt hat; bestätige Dockers Lizenz im Terminal-Tab mit <kbd>Y</kbd>. Unter Linux installierst du es selbst:
             <pre><code>curl -fsSL https://get.docker.com | sudo REPO_ONLY=1 sh
+sudo apt update
 sudo apt install docker-sbx</code></pre>
             Das gilt für Ubuntu 24.04 oder neuer. Auf anderen Distributionen (Debian, Kali, Mint …) richtet Dockers Skript oft das falsche Repository ein; lade stattdessen <code>DockerSandboxes-linux-amd64-ubuntu2604.deb</code> (ARM: <code>arm64</code>) von den <a href="https://github.com/docker/sbx-releases/releases/latest">Docker-Sandboxes-Releases</a> und installiere sie mit <code>sudo apt install ./DockerSandboxes-linux-amd64-ubuntu2604.deb</code>. Auf Kali lief die neueste Datei; passt sie nicht, probiere <code>ubuntu2404</code>.
             Unter Linux muss außerdem KVM aktiv und dein Benutzer in der Gruppe <code>kvm</code> sein.</li>

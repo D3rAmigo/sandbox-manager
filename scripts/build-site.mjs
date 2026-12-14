@@ -531,6 +531,7 @@ function downloadPage(lang) {
         <h3>${en ? '2. Install Docker Sandboxes' : '2. Docker Sandboxes installieren'}</h3>
         <p>${en ? 'On Ubuntu 24.04 or later, as Docker describes it:' : 'Unter Ubuntu 24.04 oder neuer, wie Docker es beschreibt:'}</p>
         <pre><code>curl -fsSL https://get.docker.com | sudo REPO_ONLY=1 sh
+sudo apt update
 sudo apt install docker-sbx</code></pre>
         <p>${en ? 'On Debian, Kali, Mint and similar systems that script often sets up the wrong repository. Download the matching <code>DockerSandboxes-linux-&lt;arch&gt;-ubuntu2604.deb</code> from the <a href="' + SBX_RELEASES + '">Docker Sandboxes releases</a> and install it:' : 'Auf Debian, Kali, Mint und ähnlichen Systemen richtet dieses Skript oft das falsche Repository ein. Lade stattdessen die passende <code>DockerSandboxes-linux-&lt;arch&gt;-ubuntu2604.deb</code> aus den <a href="' + SBX_RELEASES + '">Docker-Sandboxes-Releases</a> herunter und installiere sie:'}</p>
         <pre><code>sudo apt install ./DockerSandboxes-linux-amd64-ubuntu2604.deb</code></pre>
