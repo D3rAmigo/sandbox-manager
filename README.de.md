@@ -1,11 +1,24 @@
-# Sandbox Manager
+<div align="center">
 
-Desktop-App für Windows, macOS und Linux zum Verwalten von [Docker Sandboxes](https://docs.docker.com/ai/sandboxes/)
-(microVMs für KI-Coding-Agents, CLI `sbx`). Sandboxes anlegen, starten, stoppen, neu erstellen und
-löschen, Agent- und Shell-Terminals öffnen, Netzwerkregeln, Ports und Approvals verwalten, ohne
-`sbx`-Befehle zu tippen.
+<h1>📦 Sandbox Manager</h1>
 
-[Website](https://d3ramigo.github.io/sandbox-manager/de/) · [Anleitung](https://d3ramigo.github.io/sandbox-manager/de/anleitung.html) · [Download](https://github.com/D3rAmigo/sandbox-manager/releases/latest) · [English](README.md)
+<p><b>KI-Coding-Agents in einer Sandbox laufen lassen, ohne Befehle zu tippen.</b></p>
+
+<p>Eine Desktop-App für <a href="https://docs.docker.com/ai/sandboxes/">Docker Sandboxes</a>: Sandbox anlegen, Claude Code, Codex oder einen anderen Agent wählen<br>und ihn in einer abgeschotteten microVM arbeiten lassen statt auf deinem ganzen Rechner.</p>
+
+[![Release](https://img.shields.io/github/v/release/D3rAmigo/sandbox-manager?label=release&color=44cc11)](https://github.com/D3rAmigo/sandbox-manager/releases/latest)
+[![Plattform](https://img.shields.io/badge/Plattform-Windows%20%7C%20macOS%20%7C%20Linux-007ec6)](https://github.com/D3rAmigo/sandbox-manager/releases/latest)
+[![Lizenz](https://img.shields.io/badge/Lizenz-MIT-9f9f9f)](LICENSE)
+
+<img src="docs/icon.png" width="150" alt="Sandbox Manager icon">
+
+<a href="https://d3ramigo.github.io/sandbox-manager/de/">Website</a> · <a href="https://d3ramigo.github.io/sandbox-manager/de/anleitung.html">Anleitung</a> · <a href="https://github.com/D3rAmigo/sandbox-manager/releases/latest">Download</a> · <a href="README.md">English</a>
+
+<img src="docs/images/demo.gif" width="880" alt="Eine Sandbox anlegen und darin einen Coding-Agent starten (Demo-Daten)">
+
+<p><sub>Demo mit Beispieldaten; die Agent-Ausgabe ist nachgestellt.</sub></p>
+
+</div>
 
 > **Kein Produkt von Docker, Inc.** Sandbox Manager ist ein unabhängiges Open-Source-Projekt und wird
 > von Docker, Inc. weder hergestellt noch unterstützt. „Docker“ und „Docker Sandboxes“ sind Marken von

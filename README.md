@@ -1,11 +1,24 @@
-# Sandbox Manager
+<div align="center">
 
-A desktop app for Windows, macOS and Linux for managing [Docker Sandboxes](https://docs.docker.com/ai/sandboxes/)
-(microVMs for AI coding agents, CLI `sbx`). Create, start, stop, recreate and delete sandboxes,
-open agent and shell terminals, and manage network rules, ports and approvals, without typing
-`sbx` commands.
+<h1>📦 Sandbox Manager</h1>
 
-[Website](https://d3ramigo.github.io/sandbox-manager/) · [Guide](https://d3ramigo.github.io/sandbox-manager/guide.html) · [Download](https://github.com/D3rAmigo/sandbox-manager/releases/latest) · [Deutsch](README.de.md)
+<p><b>Run AI coding agents in a sandbox, without typing commands.</b></p>
+
+<p>A desktop app for <a href="https://docs.docker.com/ai/sandboxes/">Docker Sandboxes</a>: create a sandbox, pick Claude Code, Codex or another agent,<br>and let it work in an isolated microVM instead of on your whole computer.</p>
+
+[![Release](https://img.shields.io/github/v/release/D3rAmigo/sandbox-manager?label=release&color=44cc11)](https://github.com/D3rAmigo/sandbox-manager/releases/latest)
+[![platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-007ec6)](https://github.com/D3rAmigo/sandbox-manager/releases/latest)
+[![license](https://img.shields.io/badge/license-MIT-9f9f9f)](LICENSE)
+
+<img src="docs/icon.png" width="150" alt="Sandbox Manager icon">
+
+<a href="https://d3ramigo.github.io/sandbox-manager/">Website</a> · <a href="https://d3ramigo.github.io/sandbox-manager/guide.html">Guide</a> · <a href="https://github.com/D3rAmigo/sandbox-manager/releases/latest">Download</a> · <a href="README.de.md">Deutsch</a>
+
+<img src="docs/images/demo.gif" width="880" alt="Creating a sandbox and starting a coding agent in it (demo data)">
+
+<p><sub>Demo with sample data; the agent output is simulated.</sub></p>
+
+</div>
 
 > **Not affiliated with Docker, Inc.** Sandbox Manager is an independent open-source project. It is
 > not made, endorsed or supported by Docker, Inc. "Docker" and "Docker Sandboxes" are trademarks of
