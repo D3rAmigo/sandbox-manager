@@ -24,7 +24,39 @@
 > not made, endorsed or supported by Docker, Inc. "Docker" and "Docker Sandboxes" are trademarks of
 > Docker, Inc. and are used here only to say which software this app works with.
 
-## Features
+## Why?
+
+AI agents are great until one of them runs `rm -rf` in the wrong folder.
+So give it its own little computer to play in. **It gets your project. It doesn't get your PC.**
+
+<table>
+<tr>
+<td align="center" width="25%"><h3>🛡️</h3><b>Locked in</b><br><sub>The agent works in its own microVM, with the folders you pick.</sub></td>
+<td align="center" width="25%"><h3>🤖</h3><b>Your agent</b><br><sub>Claude Code, Codex, Copilot, Cursor, OpenCode and more.</sub></td>
+<td align="center" width="25%"><h3>🔑</h3><b>Your keys stay yours</b><br><sub>API keys are added by the proxy. The agent never sees them.</sub></td>
+<td align="center" width="25%"><h3>🖱️</h3><b>Just click</b><br><sub>No sbx commands to learn. Create, pick an agent, go.</sub></td>
+</tr>
+</table>
+
+## Take a look
+
+<table>
+<tr>
+<td align="center" width="50%"><img src="docs/images/changes.png" width="420" alt="See what the agent did"><br><b>See what the agent did</b><br><sub>Every changed file, as a colored diff.</sub></td>
+<td align="center" width="50%"><img src="docs/images/network.png" width="420" alt="Decide who it talks to"><br><b>Decide who it talks to</b><br><sub>It wants to reach a new host? You allow it, or you don’t.</sub></td>
+</tr>
+</table>
+
+## Up and running in 3 steps
+
+1. **Download** the app for your system and open it.
+2. **Follow the setup guide.** It helps you install Docker Sandboxes and sign in.
+3. **Click "New sandbox"**, pick an agent and a folder. That's it.
+
+## Everything it can do
+
+<details>
+<summary><b>Setup and updates</b></summary>
 
 - **Setup guide** on first start (and any time from the sidebar or Settings). It walks through
   installing Docker Sandboxes, signing in to Docker and choosing a network policy, checks each step
@@ -41,8 +73,43 @@
   - Sign in: `sbx login` in a terminal tab. Links in terminals are clickable and open your browser.
   - Network policy: `sbx policy init balanced|allow-all|deny-all`. Only offered while no global policy
     exists; an existing policy is never overwritten.
+- **Status menu** in the title bar: Docker sign-in, sbx version and daemon, and whether a newer
+  Docker Sandboxes is available (asked from winget on Windows, from Docker's GitHub releases on macOS
+  and Linux; the update runs visibly in a terminal tab with winget, Homebrew or apt).
+- **App updates**: a new release on GitHub shows up in the status menu. The Windows installer and the
+  Linux deb install it on a click ("Install update": download, checksum check, install, restart);
+  the portable exe and macOS get a link to the release page. Nothing is downloaded before you click;
+  the check can be switched off in the settings.
+- **Repair on Windows**: if sbx cannot start because Windows blocks a socket file left from the last
+  run (`containerd.sock.ttrpc`), the app moves it aside on a click, or by itself if you turn that on.
+  Everything else in the folder is only renamed, never copied or deleted.
+
+</details>
+
+<details>
+<summary><b>Sandboxes and agents</b></summary>
+
 - **Overview** of all sandboxes as cards or a list (name, agent, status, workspaces, ports, created,
   last used), refreshed every 4 seconds without flicker, with search.
+- **New sandbox** dialog: first choose a coding agent, a shell or a Linux desktop, then name, agent, workspace folder, extra workspaces (read-only or with a target
+  path), CPUs, memory, ports and an optional template.
+- **All sbx agents**, not just Claude: Codex (OpenAI), GitHub Copilot, Cursor, Devin, Docker Agent,
+  Droid (Factory), Kiro, OpenCode and a plain shell. The new-sandbox dialog explains each agent, which
+  access it needs and whether that access is already stored. **Start agent with options** passes
+  arguments after `--`, for example `--model opus` for Claude Code.
+- **Lifecycle**: start, stop, delete (type the name to confirm) and recreate (reads the current
+  settings and rules, shows the plan, then `sbx rm` + `sbx create` and re-adds the rules).
+- **Linux desktop** sandboxes: an Xfce desktop in its own window, for programs with a graphical
+  interface. Reachable from this computer only, with a new password every time it opens. The first
+  one builds a template once (about 300 MB from Debian).
+- **Storage** page: disk usage (`sbx df`), cleanup of stopped sandboxes you pick one by one, and
+  volumes. It never runs `sbx prune`.
+
+</details>
+
+<details>
+<summary><b>Working in them</b></summary>
+
 - **Terminals**, as many tabs as you like, for different sandboxes: start or continue the agent,
   bash shell (also as root), or your own command. Closing a tab never stops the sandbox. Two tabs
   side by side, search with Ctrl+F, and the last tabs can be reopened after a restart.
@@ -55,50 +122,50 @@
   attention (OSC 9/777), or an agent ends, plus an optional counter on the taskbar or dock icon (off by default).
 - **Search** in the title bar (or Ctrl+K / Cmd+K), opening right on the field: jump to pages, sandboxes and terminals; open agents and
   shells; start and stop.
-- **Storage** page: disk usage (`sbx df`), cleanup of stopped sandboxes you pick one by one, and
-  volumes. It never runs `sbx prune`.
-- **MCP servers**: list, remove, load into or unload from a running sandbox, and add remote servers
-  (https or `dhi.io/…`) with the sign-in in a terminal tab.
-- **Repair on Windows**: if sbx cannot start because Windows blocks a socket file left from the last
-  run (`containerd.sock.ttrpc`), the app moves it aside on a click, or by itself if you turn that on.
-  Everything else in the folder is only renamed, never copied or deleted.
-- **Linux desktop** sandboxes: an Xfce desktop in its own window, for programs with a graphical
-  interface. Reachable from this computer only, with a new password every time it opens. The first
-  one builds a template once (about 300 MB from Debian).
-- **Licenses** of the app and its third-party packages, shown in the app.
-- **Lifecycle**: start, stop, delete (type the name to confirm) and recreate (reads the current
-  settings and rules, shows the plan, then `sbx rm` + `sbx create` and re-adds the rules).
-- **All sbx agents**, not just Claude: Codex (OpenAI), GitHub Copilot, Cursor, Devin, Docker Agent,
-  Droid (Factory), Kiro, OpenCode and a plain shell. The new-sandbox dialog explains each agent, which
-  access it needs and whether that access is already stored. **Start agent with options** passes
-  arguments after `--`, for example `--model opus` for Claude Code.
+- **Activity**: every `sbx` command the app ran, with output, duration and exit code.
+
+</details>
+
+<details>
+<summary><b>Network, keys and safety</b></summary>
+
+- **Network**: per-sandbox and global policy rules, port publishing, pending approvals and the
+  policy log. Global changes need an extra confirmation.
 - **Access** page: store, replace and remove API keys and tokens with `sbx secret` (for all sandboxes
   or one), and sign in to OpenAI for Codex in the browser. Keys go to sbx on stdin; the app never
   stores, shows or logs them.
-- **Status menu** in the title bar: Docker sign-in, sbx version and daemon, and whether a newer
-  Docker Sandboxes is available (asked from winget on Windows, from Docker's GitHub releases on macOS
-  and Linux; the update runs visibly in a terminal tab with winget, Homebrew or apt).
+- **MCP servers**: list, remove, load into or unload from a running sandbox, and add remote servers
+  (https or `dhi.io/…`) with the sign-in in a terminal tab.
 - **Warnings** before mounting a whole drive, the user folder, system folders or folders such as
   `.ssh`, and before publishing a port on all network interfaces.
-- **App updates**: a new release on GitHub shows up in the status menu. The Windows installer and the
-  Linux deb install it on a click ("Install update": download, checksum check, install, restart);
-  the portable exe and macOS get a link to the release page. Nothing is downloaded before you click;
-  the check can be switched off in the settings.
 - **Hardened** Electron setup; see [SECURITY.md](SECURITY.md) for the security model.
-- **New sandbox** dialog: first choose a coding agent, a shell or a Linux desktop, then name, agent, workspace folder, extra workspaces (read-only or with a target
-  path), CPUs, memory, ports and an optional template.
-- **Network**: per-sandbox and global policy rules, port publishing, pending approvals and the
-  policy log. Global changes need an extra confirmation.
-- **Activity**: every `sbx` command the app ran, with output, duration and exit code.
+
+</details>
+
+<details>
+<summary><b>And the small stuff</b></summary>
+
+- **Licenses** of the app and its third-party packages, shown in the app.
 - English and German (follows the system, switchable in Settings), dark and light theme.
 
+</details>
+
 ## Install
+
+<div align="center">
+
+<a href="https://github.com/D3rAmigo/sandbox-manager/releases/latest"><img src="https://img.shields.io/badge/Download-Windows-0078D4?style=for-the-badge" alt="Download Windows"></a>
+<a href="https://github.com/D3rAmigo/sandbox-manager/releases/latest"><img src="https://img.shields.io/badge/Download-macOS-555555?style=for-the-badge&logo=apple&logoColor=white" alt="Download macOS"></a>
+<a href="https://github.com/D3rAmigo/sandbox-manager/releases/latest"><img src="https://img.shields.io/badge/Download-Linux-E95420?style=for-the-badge&logo=linux&logoColor=white" alt="Download Linux"></a>
+
+</div>
 
 Download from the [releases](https://github.com/D3rAmigo/sandbox-manager/releases). The app needs
 Docker Sandboxes (`sbx`) and runs where it runs: Windows 11 x64, macOS 14+ on Apple silicon, and
 Linux (Ubuntu 24.04+ and other Debian-based systems such as Debian or Kali; x64 or arm64). Signing in needs a Docker account.
 
-**Windows**
+<details>
+<summary><b>Windows</b></summary>
 
 - `SandboxManager-Setup-<version>.exe`: installer, per user, no admin rights. If Docker Sandboxes is
   missing, it offers to install it with winget (you accept Docker's license there).
@@ -108,14 +175,20 @@ Linux (Ubuntu 24.04+ and other Debian-based systems such as Debian or Kali; x64 
 The executables are not code-signed yet, so SmartScreen may warn on first start ("More info", then
 "Run anyway").
 
-**macOS (Apple silicon)**
+</details>
+
+<details>
+<summary><b>macOS (Apple silicon)</b></summary>
 
 Open `SandboxManager-<version>-mac-arm64.dmg` and drag the app to Applications. It is signed ad hoc
 but not notarized by Apple (that needs a paid Apple Developer ID), so macOS refuses the first start:
 open System Settings → Privacy & Security and click "Open Anyway" next to Sandbox Manager. The app
 can install Docker Sandboxes with Homebrew if it is missing.
 
-**Linux (Debian-based: Ubuntu 24.04+, Debian, Kali …)**
+</details>
+
+<details>
+<summary><b>Linux (Ubuntu 24.04+, Debian, Kali …)</b></summary>
 
 ```sh
 sudo apt install ./SandboxManager-<version>-linux-<arch>.deb
@@ -132,11 +205,16 @@ often sets up the wrong repository: install the matching `DockerSandboxes-linux-
 [Docker Sandboxes releases](https://github.com/docker/sbx-releases/releases/latest) with `sudo apt install ./<file>.deb`
 instead. Local sandboxes need KVM and your user in the `kvm` group.
 
+</details>
+
 **Where sbx is looked up:** the documented install location first (Windows
 `%LOCALAPPDATA%\DockerSandboxes\bin\sbx.exe`, macOS `/opt/homebrew/bin/sbx` or
 `/usr/local/bin/sbx`, Linux `/usr/bin/sbx` or `/usr/local/bin/sbx`), then `PATH`.
 
-## Security model
+## For the curious
+
+<details>
+<summary><b>Security model</b></summary>
 
 - Every `sbx` call goes through `execFile` with an argument array, never a shell. Every value that
   becomes an argument is validated first (`src/main/validate.ts`), and values that could be read as a
@@ -156,7 +234,10 @@ instead. Local sandboxes need KVM and your user in the `kvm` group.
 
 See [SECURITY.md](SECURITY.md) for reporting vulnerabilities.
 
-## Develop
+</details>
+
+<details>
+<summary><b>Build it yourself</b></summary>
 
 Requires Node.js 22 or newer and npm. No build tools or admin rights are needed; `@lydell/node-pty`
 ships prebuilt ConPTY binaries.
@@ -205,7 +286,10 @@ For testing the setup flow without touching a real installation, start the app w
 | `SBXM_DIAG_FILE` | A saved `sbx diagnose --format json` report used instead of running diagnose; `sbx policy init` is refused in this mode |
 | `SBXM_SBX_STATE_DIR` | A stand-in for sandboxd's state folder, to try the socket repair without touching the real one |
 
-## Known limitations
+</details>
+
+<details>
+<summary><b>Known limitations</b></summary>
 
 - Model choice through sbx itself (`sbx run --model/--provider`, including local models) is an
   experimental sbx feature that needs global `sbx settings` and recreates the container; the app does
@@ -226,7 +310,14 @@ For testing the setup flow without touching a real installation, start the app w
   real sandboxes there has not been tested yet. Intel Macs are not supported, because Docker
   Sandboxes needs Apple silicon.
 
-## License
+</details>
 
-[MIT](LICENSE). Docker Sandboxes itself is not part of this project and has its own license from
-Docker, Inc.
+---
+
+<div align="center">
+
+**Like it? A star helps other people find it. Something annoys you? [Tell me](https://github.com/D3rAmigo/sandbox-manager/issues).**
+
+<sub><a href="LICENSE">MIT</a>. Docker Sandboxes itself is not part of this project and has its own license from Docker, Inc.</sub>
+
+</div>
