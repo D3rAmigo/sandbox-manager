@@ -26,6 +26,7 @@ import { CredentialsPage } from './components/Credentials'
 import { DesktopProgressCard } from './components/DesktopProgress'
 import { Detail } from './components/Detail'
 import { DialogsProvider } from './components/dialogs'
+import { ErrorBoundary } from './components/ErrorBoundary'
 import { Guide } from './components/Guide'
 import { McpPage } from './components/Mcp'
 import { NetworkPage } from './components/Network'
@@ -371,12 +372,14 @@ function Main() {
 
 export default function App() {
   return (
-    <I18nProvider>
-      <StoreProvider>
-        <DialogsProvider>
-          <Main />
-        </DialogsProvider>
-      </StoreProvider>
-    </I18nProvider>
+    <ErrorBoundary>
+      <I18nProvider>
+        <StoreProvider>
+          <DialogsProvider>
+            <Main />
+          </DialogsProvider>
+        </StoreProvider>
+      </I18nProvider>
+    </ErrorBoundary>
   )
 }

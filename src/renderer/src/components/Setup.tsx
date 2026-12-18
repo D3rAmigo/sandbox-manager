@@ -1,5 +1,5 @@
 import { checkState, isUpdateCheckFailure } from '@shared/setup'
-import type { PolicyMode, SetupCheck } from '@shared/types'
+import type { PolicyMode } from '@shared/types'
 import { BookOpen, ChevronRight, CircleX, Compass, Download, LogIn, RefreshCw, ShieldCheck, TriangleAlert } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { Rich, useI18n } from '../i18n'

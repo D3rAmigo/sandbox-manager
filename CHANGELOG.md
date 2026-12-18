@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.1.4] - 2026-12-18
+
+### Added
+- If the window hits an error while drawing, it now shows a short message with a **Reload** button instead of staying
+  blank. Your sandboxes keep running; they live in sbx, not in the window.
+
 ## [2.1.3] - 2026-12-18
 
 ### Changed
@@ -328,7 +334,8 @@ this update.
 - First version: overview, terminals, lifecycle, recreate, network rules, ports, approvals, policy
   log, activity log, setup checklist and installer step for Docker Sandboxes.
 
-[Unreleased]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.1.3...HEAD
+[Unreleased]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.1.4...HEAD
+[2.1.4]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.1.3...v2.1.4
 [2.1.3]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.1.2...v2.1.3
 [2.1.0]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.7...v2.1.0
 [2.0.7]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.6...v2.0.7
