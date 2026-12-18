@@ -54,8 +54,6 @@ export const AGENTS: AgentInfo[] = [
     docs: `${DOCS}codex/`
   },
   { id: 'copilot', name: 'GitHub Copilot CLI', vendor: 'GitHub', access: 'key', services: ['github'], docs: `${DOCS}copilot/` },
-  { id: 'cursor', name: 'Cursor CLI', vendor: 'Cursor', access: 'key-or-signin', services: ['cursor'], docs: `${DOCS}cursor/` },
-  { id: 'devin', name: 'Devin CLI', vendor: 'Cognition', access: 'signin', services: [], docs: `${DOCS}devin/` },
   {
     id: 'docker-agent',
     name: 'Docker Agent',
@@ -64,8 +62,6 @@ export const AGENTS: AgentInfo[] = [
     services: ['openai', 'anthropic', 'google', 'xai', 'nebius', 'mistral', 'openrouter'],
     docs: `${DOCS}docker-agent/`
   },
-  { id: 'droid', name: 'Droid', vendor: 'Factory', access: 'key-or-signin', services: ['droid'], docs: `${DOCS}droid/` },
-  { id: 'kiro', name: 'Kiro CLI', vendor: 'AWS', access: 'signin', services: [], docs: `${DOCS}kiro/` },
   {
     id: 'opencode',
     name: 'OpenCode',
@@ -77,6 +73,14 @@ export const AGENTS: AgentInfo[] = [
   },
   { id: 'shell', name: 'Shell', vendor: 'bash', access: 'none', services: [], docs: `${DOCS}shell/` }
 ]
+
+/**
+ * sbx agents the app does not offer in its pickers. Sandboxes that already use them keep working, and
+ * the app still accepts their names; they are only left out of the lists the user chooses from.
+ */
+export const HIDDEN_AGENTS = ['cursor', 'devin', 'droid', 'kiro']
+/** `sbx secret` services that only the hidden agents use. */
+export const HIDDEN_SERVICES = ['cursor', 'droid']
 
 export function agentInfo(id: string): AgentInfo | undefined {
   return AGENTS.find((a) => a.id === id)

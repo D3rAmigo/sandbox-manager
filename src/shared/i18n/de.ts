@@ -687,13 +687,8 @@ export const de = {
   'agent.codex.desc':
     'Coding-Agent von OpenAI mit den GPT-Modellen. Anmeldung mit ChatGPT-Konto (unter „Zugänge“ per Browser) oder API-Schlüssel. Das Modell wählst du beim Start mit `--model`.',
   'agent.copilot.desc': 'GitHub Copilot im Terminal. Braucht ein GitHub-Token mit Copilot-Zugang.',
-  'agent.cursor.desc': 'Der Agent von Cursor im Terminal (`cursor-agent`). Mit Cursor-API-Schlüssel oder Anmeldung beim ersten Start.',
-  'agent.devin.desc': 'Devin im Terminal. Du meldest dich beim ersten Start an; sbx merkt sich die Anmeldung.',
   'agent.docker-agent.desc':
     'Agent von Docker, der mit mehreren Anbietern arbeitet (OpenAI, Anthropic, Google, xAI, Mistral, Nebius, OpenRouter). Er nimmt den Anbieter, für den ein Schlüssel hinterlegt ist.',
-  'agent.droid.desc': 'Coding-Agent von Factory. Braucht ein Factory-Konto; die Modelle kommen über Factory, eigene Anbieter-Schlüssel sind nicht nötig.',
-  'agent.kiro.desc':
-    'Kiro im Terminal. Beim ersten Start zeigt er einen Link und Code zur Anmeldung im Browser. Die Anmeldung liegt in der Sandbox und ist nach dem Löschen weg.',
   'agent.opencode.desc':
     'Offener Agent für viele Anbieter und Modelle: OpenAI, Anthropic, Google, xAI, Groq, OpenRouter und die Copilot-Modelle über ein GitHub-Token. Anbieter und Modell wählst du im Agent oder beim Start mit `--model`.',
   'agent.shell.desc': 'Kein Agent, nur eine bash. Gut zum Ausprobieren oder um einen anderen Agent selbst zu installieren.',
@@ -746,7 +741,7 @@ export const de = {
   'wiz.cred.title': 'Andere Agents und Modelle',
   'wiz.cred.p1': 'Claude ist nur einer von mehreren Agents. Beim Anlegen einer Sandbox wählst du den Agent, und die App zeigt, welchen Zugang er braucht.',
   'wiz.cred.b1':
-    '**Codex** (OpenAI), **Copilot** (GitHub), **Cursor**, **Devin**, **Droid** (Factory), **Kiro**, **OpenCode** und **Docker Agent**. OpenCode und Docker Agent arbeiten mit vielen Anbietern, etwa Google, xAI, Mistral oder OpenRouter.',
+    '**Codex** (OpenAI), **Copilot** (GitHub), **OpenCode** und **Docker Agent**. OpenCode und Docker Agent arbeiten mit vielen Anbietern, etwa Google, xAI, Mistral oder OpenRouter.',
   'wiz.cred.b2': 'Unter **Zugänge** hinterlegst du API-Schlüssel. Der Agent bekommt sie nie zu sehen; der Proxy setzt sie beim Anbieter ein.',
   'wiz.cred.b3': 'Das Modell wählst du meist im Agent selbst (bei Claude Code mit `/model`) oder über **Agent mit Optionen starten**, etwa mit `--model`.',
   'plan.secrets': 'Nur für diese Sandbox hinterlegte Zugänge gehen verloren und müssen neu hinterlegt werden: {services}.',

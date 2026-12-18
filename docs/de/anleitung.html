@@ -126,7 +126,7 @@ sudo apt install docker-sbx</code></pre>
           <thead><tr><th>Feld</th><th>Bedeutung</th></tr></thead>
           <tbody>
             <tr><td>Name</td><td>2–63 Zeichen: Buchstaben, Ziffern, <code>-</code> und <code>.</code>.</td></tr>
-            <tr><td>Agent</td><td>Nur bei „Coding-Agent“: Claude Code, Codex, GitHub Copilot, Cursor, Devin, Docker Agent, Droid, Kiro oder OpenCode. Die App erklärt jeden Agent, welchen Zugang er braucht und ob dieser schon unter <a href="#access">Zugänge</a> hinterlegt ist (grüner Schlüssel).</td></tr>
+            <tr><td>Agent</td><td>Nur bei „Coding-Agent“: Claude Code, Codex, GitHub Copilot, Docker Agent oder OpenCode. Die App erklärt jeden Agent, welchen Zugang er braucht und ob dieser schon unter <a href="#access">Zugänge</a> hinterlegt ist (grüner Schlüssel).</td></tr>
             <tr><td>Workspace-Ordner</td><td>Ein Ordner deines Computers, den die Sandbox sieht. Änderungen darin landen direkt auf deinem Computer. Leer lassen für eine Sandbox ohne Host-Ordner.</td></tr>
             <tr><td>Weitere Workspaces</td><td>Zusätzliche Ordner, als <code>PFAD</code>, <code>PFAD:/ziel</code> oder mit <code>:ro</code> nur lesend.</td></tr>
             <tr><td>CPUs, RAM</td><td>Optional. Leer heißt: alle CPUs und 50 % des Arbeitsspeichers.</td></tr>
@@ -240,7 +240,7 @@ sudo apt install docker-sbx</code></pre>
           <li>Der Agent sieht hinterlegte Schlüssel nie selbst: Der Proxy von Docker Sandboxes setzt sie erst beim Aufruf des Anbieters ein.</li>
           <li>Die App gibt Schlüssel direkt an sbx weiter und speichert oder zeigt sie nirgends.</li>
           <li>Für Codex mit einem ChatGPT-Konto statt API-Schlüssel gibt es <strong>Bei OpenAI anmelden</strong>; die Anmeldung läuft im Browser.</li>
-          <li>Claude Code, Devin, Kiro und andere kannst du auch beim ersten Start im Terminal anmelden.</li>
+          <li>Claude Code und andere kannst du auch beim ersten Start im Terminal anmelden.</li>
         </ul>
       </section>
 

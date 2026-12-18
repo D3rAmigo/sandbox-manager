@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs'
 import { readFile, stat, writeFile } from 'node:fs/promises'
 import { homedir, release } from 'node:os'
 import { extname, join, resolve, sep } from 'node:path'
+import { HIDDEN_AGENTS, HIDDEN_SERVICES } from '@shared/agents'
 import { hostOf, type Lang, resolveLang, setHost } from '@shared/i18n'
 import { type Notices, parseNotices } from '@shared/notices'
 import { externalUrlAllowed } from '@shared/security'
@@ -303,10 +304,10 @@ function registerIpc(): void {
     )
   )
   handle('policy:init', (mode: unknown) => sbx.policyInit(mode))
-  handle('sbx:agents', () => sbx.agents())
+  handle('sbx:agents', async () => (await sbx.agents()).filter((a) => !HIDDEN_AGENTS.includes(a)))
   handle('sbx:templates', () => sbx.templates())
   handle('secret:list', () => sbx.secretList())
-  handle('secret:services', () => sbx.secretServices())
+  handle('secret:services', async () => (await sbx.secretServices()).filter((s) => !HIDDEN_SERVICES.includes(s)))
   handle('secret:set', (svc: string, value: string, s?: string, replace?: boolean) => sbx.secretSet(svc, value, s || undefined, !!replace))
   handle('secret:remove', (svc: string, s?: string) => sbx.secretRemove(svc, s || undefined))
 

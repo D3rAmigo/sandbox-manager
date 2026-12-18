@@ -32,7 +32,7 @@ Also gib ihm seinen eigenen kleinen Rechner zum Austoben. **Er bekommt dein Proj
 <table>
 <tr>
 <td align="center" width="25%"><h3>🛡️</h3><b>Eingesperrt</b><br><sub>Der Agent arbeitet in einer eigenen microVM, mit den Ordnern, die du wählst.</sub></td>
-<td align="center" width="25%"><h3>🤖</h3><b>Dein Agent</b><br><sub>Claude Code, Codex, Copilot, Cursor, OpenCode und mehr.</sub></td>
+<td align="center" width="25%"><h3>🤖</h3><b>Dein Agent</b><br><sub>Claude Code, Codex, Copilot, OpenCode und mehr.</sub></td>
 <td align="center" width="25%"><h3>🔑</h3><b>Deine Keys bleiben deine</b><br><sub>API-Schlüssel setzt der Proxy ein. Der Agent sieht sie nie.</sub></td>
 <td align="center" width="25%"><h3>🖱️</h3><b>Einfach klicken</b><br><sub>Keine sbx-Befehle lernen. Anlegen, Agent wählen, los.</sub></td>
 </tr>
@@ -83,8 +83,8 @@ Also gib ihm seinen eigenen kleinen Rechner zum Austoben. **Er bekommt dein Proj
 <summary><b>Sandboxes und Agents</b></summary>
 
 - **Übersicht** aller Sandboxes als Karten oder Liste, aktualisiert alle 4 Sekunden, mit Suche.
-- **Alle Agents von sbx**, nicht nur Claude: Codex (OpenAI), GitHub Copilot, Cursor, Devin, Docker
-  Agent, Droid (Factory), Kiro, OpenCode und eine Shell. Der Anlegen-Dialog erklärt jeden Agent und
+- **Die wichtigsten Agents von sbx**, nicht nur Claude: Codex (OpenAI), GitHub Copilot, Docker
+  Agent, OpenCode und eine Shell. Der Anlegen-Dialog erklärt jeden Agent und
   zeigt, welcher Zugang nötig und ob er schon hinterlegt ist. **Agent mit Optionen starten** übergibt
   Argumente nach `--`, etwa `--model opus` für Claude Code.
 - **Lebenszyklus**: Starten, Stoppen, Löschen (Name zur Bestätigung eintippen), Neu erstellen.

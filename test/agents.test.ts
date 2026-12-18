@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { AGENTS, agentLabel, agentsForService } from '../src/shared/agents'
+import { AGENTS, agentLabel, agentsForService, HIDDEN_AGENTS, HIDDEN_SERVICES } from '../src/shared/agents'
 import { de } from '../src/shared/i18n/de'
 
 vi.mock('@lydell/node-pty', () => ({ spawn: vi.fn() }))
@@ -17,6 +17,18 @@ describe('agent catalog', () => {
   it('labels known and unknown agents', () => {
     expect(agentLabel('codex')).toBe('Codex CLI')
     expect(agentLabel('something-new')).toBe('something-new')
+  })
+  it('leaves out the hidden agents and their services', () => {
+    for (const id of HIDDEN_AGENTS)
+      expect(
+        AGENTS.map((a) => a.id),
+        id
+      ).not.toContain(id)
+    for (const s of HIDDEN_SERVICES)
+      expect(
+        AGENTS.flatMap((a) => a.services),
+        s
+      ).not.toContain(s)
   })
   it('knows which agents use a service', () => {
     expect(agentsForService('openai').map((a) => a.id)).toEqual(expect.arrayContaining(['codex', 'opencode', 'docker-agent']))

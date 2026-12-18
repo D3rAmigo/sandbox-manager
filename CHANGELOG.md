@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.1.3] - 2026-12-18
+
+### Changed
+- The agent list in the new-sandbox dialog and the service list under “Access” no longer offer Cursor, Devin, Droid
+  and Kiro. sbx still supports them, and existing sandboxes with these agents keep working; stored keys for them
+  stay visible and can be removed.
+
 ## [2.1.2] - 2026-12-14
 
 ### Added
@@ -321,7 +328,8 @@ this update.
 - First version: overview, terminals, lifecycle, recreate, network rules, ports, approvals, policy
   log, activity log, setup checklist and installer step for Docker Sandboxes.
 
-[Unreleased]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.1.3...HEAD
+[2.1.3]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.1.2...v2.1.3
 [2.1.0]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.7...v2.1.0
 [2.0.7]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.6...v2.0.7
 [2.0.6]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.5...v2.0.6

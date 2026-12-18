@@ -213,8 +213,8 @@ function featureCards(lang) {
       'bot',
       en ? 'All agents' : 'Alle Agents',
       en
-        ? 'Claude Code, Codex, GitHub Copilot, Cursor, Devin, Docker Agent, Droid, Kiro, OpenCode or a plain shell.'
-        : 'Claude Code, Codex, GitHub Copilot, Cursor, Devin, Docker Agent, Droid, Kiro, OpenCode oder eine einfache Shell.'
+        ? 'Claude Code, Codex, GitHub Copilot, Docker Agent, OpenCode or a plain shell.'
+        : 'Claude Code, Codex, GitHub Copilot, Docker Agent, OpenCode oder eine einfache Shell.'
     ),
     c(
       'terminal',

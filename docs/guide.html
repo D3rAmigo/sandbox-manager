@@ -126,7 +126,7 @@ sudo apt install docker-sbx</code></pre>
           <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
           <tbody>
             <tr><td>Name</td><td>2–63 characters: letters, digits, <code>-</code> and <code>.</code>.</td></tr>
-            <tr><td>Agent</td><td>Coding agent only: Claude Code, Codex, GitHub Copilot, Cursor, Devin, Docker Agent, Droid, Kiro or OpenCode. The app explains each agent, which access it needs and whether that access is already stored under <a href="#access">Access</a> (green key).</td></tr>
+            <tr><td>Agent</td><td>Coding agent only: Claude Code, Codex, GitHub Copilot, Docker Agent or OpenCode. The app explains each agent, which access it needs and whether that access is already stored under <a href="#access">Access</a> (green key).</td></tr>
             <tr><td>Workspace folder</td><td>A folder on your computer that the sandbox sees. Changes in it land directly on your computer. Leave it empty for a sandbox without a host folder.</td></tr>
             <tr><td>Extra workspaces</td><td>More folders, as <code>PATH</code>, <code>PATH:/target</code> or with <code>:ro</code> read-only.</td></tr>
             <tr><td>CPUs, memory</td><td>Optional. Empty means all CPUs and 50 % of the memory.</td></tr>
@@ -240,7 +240,7 @@ sudo apt install docker-sbx</code></pre>
           <li>The agent never sees stored keys itself: the Docker Sandboxes proxy adds them only when it calls the provider.</li>
           <li>The app hands keys straight to sbx and never stores or shows them.</li>
           <li>For Codex with a ChatGPT account instead of an API key, use <strong>Sign in to OpenAI</strong>; the sign-in runs in your browser.</li>
-          <li>Claude Code, Devin, Kiro and others can also sign in in the terminal when they first start.</li>
+          <li>Claude Code and others can also sign in in the terminal when they first start.</li>
         </ul>
       </section>
 

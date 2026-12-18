@@ -678,13 +678,8 @@ export const en: Record<keyof typeof de, string> = {
   'agent.codex.desc':
     'OpenAI’s coding agent with the GPT models. Sign in with a ChatGPT account (under “Access”, in the browser) or use an API key. Choose the model at start with `--model`.',
   'agent.copilot.desc': 'GitHub Copilot in the terminal. Needs a GitHub token with Copilot access.',
-  'agent.cursor.desc': 'Cursor’s agent in the terminal (`cursor-agent`). With a Cursor API key or by signing in on first start.',
-  'agent.devin.desc': 'Devin in the terminal. You sign in on first start; sbx keeps the sign-in.',
   'agent.docker-agent.desc':
     'Docker’s agent that works with several providers (OpenAI, Anthropic, Google, xAI, Mistral, Nebius, OpenRouter). It uses whichever provider has a stored key.',
-  'agent.droid.desc': 'Factory’s coding agent. Needs a Factory account; models come through Factory, no provider keys needed.',
-  'agent.kiro.desc':
-    'Kiro in the terminal. On first start it shows a link and code to sign in in the browser. The sign-in lives in the sandbox and is gone after deleting it.',
   'agent.opencode.desc':
     'Open agent for many providers and models: OpenAI, Anthropic, Google, xAI, Groq, OpenRouter and the Copilot models through a GitHub token. Choose provider and model inside the agent or at start with `--model`.',
   'agent.shell.desc': 'No agent, just bash. Good for trying things out or installing another agent yourself.',
@@ -736,7 +731,7 @@ export const en: Record<keyof typeof de, string> = {
   'wiz.cred.title': 'Other agents and models',
   'wiz.cred.p1': 'Claude is just one of several agents. You pick the agent when you create a sandbox, and the app shows what access it needs.',
   'wiz.cred.b1':
-    '**Codex** (OpenAI), **Copilot** (GitHub), **Cursor**, **Devin**, **Droid** (Factory), **Kiro**, **OpenCode** and **Docker Agent**. OpenCode and Docker Agent work with many providers such as Google, xAI, Mistral or OpenRouter.',
+    '**Codex** (OpenAI), **Copilot** (GitHub), **OpenCode** and **Docker Agent**. OpenCode and Docker Agent work with many providers such as Google, xAI, Mistral or OpenRouter.',
   'wiz.cred.b2': 'Under **Access** you store API keys. The agent never sees them; the proxy adds them when calling the provider.',
   'wiz.cred.b3': 'You usually choose the model inside the agent (in Claude Code with `/model`) or with **Start agent with options**, for example `--model`.',
   'plan.secrets': 'Access stored only for this sandbox is lost and must be stored again: {services}.',

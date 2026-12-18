@@ -32,7 +32,7 @@ So give it its own little computer to play in. **It gets your project. It doesn'
 <table>
 <tr>
 <td align="center" width="25%"><h3>🛡️</h3><b>Locked in</b><br><sub>The agent works in its own microVM, with the folders you pick.</sub></td>
-<td align="center" width="25%"><h3>🤖</h3><b>Your agent</b><br><sub>Claude Code, Codex, Copilot, Cursor, OpenCode and more.</sub></td>
+<td align="center" width="25%"><h3>🤖</h3><b>Your agent</b><br><sub>Claude Code, Codex, Copilot, OpenCode and more.</sub></td>
 <td align="center" width="25%"><h3>🔑</h3><b>Your keys stay yours</b><br><sub>API keys are added by the proxy. The agent never sees them.</sub></td>
 <td align="center" width="25%"><h3>🖱️</h3><b>Just click</b><br><sub>No sbx commands to learn. Create, pick an agent, go.</sub></td>
 </tr>
@@ -93,8 +93,8 @@ So give it its own little computer to play in. **It gets your project. It doesn'
   last used), refreshed every 4 seconds without flicker, with search.
 - **New sandbox** dialog: first choose a coding agent, a shell or a Linux desktop, then name, agent, workspace folder, extra workspaces (read-only or with a target
   path), CPUs, memory, ports and an optional template.
-- **All sbx agents**, not just Claude: Codex (OpenAI), GitHub Copilot, Cursor, Devin, Docker Agent,
-  Droid (Factory), Kiro, OpenCode and a plain shell. The new-sandbox dialog explains each agent, which
+- **The main sbx agents**, not just Claude: Codex (OpenAI), GitHub Copilot, Docker Agent, OpenCode
+  and a plain shell. The new-sandbox dialog explains each agent, which
   access it needs and whether that access is already stored. **Start agent with options** passes
   arguments after `--`, for example `--model opus` for Claude Code.
 - **Lifecycle**: start, stop, delete (type the name to confirm) and recreate (reads the current
