@@ -747,7 +747,8 @@ export function NetworkPage() {
   const globalRules = rules.filter(isGlobal)
   const byVm = new Map<string, PolicyRule[]>()
   for (const r of rules.filter((r) => !isGlobal(r))) {
-    const k = r.sandbox_id ?? r.scope.replace(/^sandbox:/, '')
+    const fromScope = r.scope.startsWith('sandbox:') ? r.scope.replace(/^sandbox:/, '') : ''
+    const k = fromScope || (r.sandbox_id ? (sandboxes.find((s) => s.id === r.sandbox_id)?.name ?? r.sandbox_id) : r.scope)
     byVm.set(k, [...(byVm.get(k) ?? []), r])
   }
   return (

@@ -18,6 +18,7 @@ export const de = {
   'common.noOutput': '(keine Ausgabe)',
   'common.exitCode': 'Exit-Code: {code}',
   'common.auto': 'auto',
+  'common.yes': 'Ja',
   'lang.de': 'Deutsch',
   'lang.en': 'English',
 
@@ -632,6 +633,8 @@ export const de = {
   'plan.importLabel': '{name} anlegen',
   'plan.imported': '{name} angelegt',
   'plan.rulesLabel': 'Eigene Regeln',
+  'plan.templateLabel': 'Template',
+  'plan.desktopLabel': 'Desktop',
   'plan.exportTitle': 'Sandbox-Einstellungen speichern',
   'plan.importTitle': 'Sandbox-Einstellungen öffnen',
   'plan.tooBig': 'Die Datei ist zu groß für Sandbox-Einstellungen.',
@@ -862,6 +865,7 @@ export const de = {
   'changes.none': 'Keine Änderungen',
   'changes.noneHint': 'Der Arbeitsordner entspricht dem letzten Commit.',
   'changes.notRepo': 'Der Arbeitsordner ist kein git-Repository',
+  'changes.showAll': 'Alle {count} Zeilen anzeigen',
   'changes.truncated': 'Die Ansicht ist gekürzt, weil die Änderung sehr groß ist.',
   'detail.tabChanges': 'Änderungen',
   'detail.tabFiles': 'Dateien',
@@ -900,7 +904,6 @@ export const de = {
     'Trägt den Server mit einem Header ein, der nur auf den Token verweist. Meldet sbx „requires OAuth“, war der Token falsch: Schritt 1 wiederholen.',
   'mcp.tab.local': 'Lokal',
   'mcp.tab.remote': 'Remote',
-  'mcp.gw.title': 'Lokaler MCP-Server',
   'mcp.addButton': 'Hinzufügen',
   'mcp.addHint':
     'Die Anmeldung läuft in einem Terminal-Tab und öffnet bei Bedarf den Browser. Nur Server mit Adresse (**https://** oder **dhi.io/…**): Server, die als Befehl laufen, hätten volle Rechte auf deinem PC.',

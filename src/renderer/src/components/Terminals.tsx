@@ -21,7 +21,11 @@ const closed = new Set<string>()
 api.onTermData((id, data) => {
   const w = writers.get(id)
   if (w) w(data)
-  else if (!closed.has(id)) pending.set(id, [...(pending.get(id) ?? []), data])
+  else if (!closed.has(id)) {
+    const buf = pending.get(id)
+    if (buf) buf.push(data)
+    else pending.set(id, [data])
+  }
 })
 
 const MONO = '"Cascadia Mono", "Cascadia Code", Consolas, monospace'

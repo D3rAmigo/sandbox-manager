@@ -17,6 +17,7 @@ export const en: Record<keyof typeof de, string> = {
   'common.noOutput': '(no output)',
   'common.exitCode': 'Exit code: {code}',
   'common.auto': 'auto',
+  'common.yes': 'Yes',
   'lang.de': 'Deutsch',
   'lang.en': 'English',
 
@@ -623,6 +624,8 @@ export const en: Record<keyof typeof de, string> = {
   'plan.importLabel': 'Creating {name}',
   'plan.imported': '{name} created',
   'plan.rulesLabel': 'Own rules',
+  'plan.templateLabel': 'Template',
+  'plan.desktopLabel': 'Desktop',
   'plan.exportTitle': 'Save sandbox settings',
   'plan.importTitle': 'Open sandbox settings',
   'plan.tooBig': 'The file is too big for sandbox settings.',
@@ -848,6 +851,7 @@ export const en: Record<keyof typeof de, string> = {
   'changes.none': 'No changes',
   'changes.noneHint': 'The working folder matches the last commit.',
   'changes.notRepo': 'The working folder is not a git repository',
+  'changes.showAll': 'Show all {count} lines',
   'changes.truncated': 'The view is cut short because the change is very large.',
   'detail.tabChanges': 'Changes',
   'detail.tabFiles': 'Files',
@@ -885,7 +889,6 @@ export const en: Record<keyof typeof de, string> = {
   'mcp.gw.step2Hint': 'Registers the server with a header that only refers to the token. If sbx reports "requires OAuth", the token was wrong: repeat step 1.',
   'mcp.tab.local': 'Local',
   'mcp.tab.remote': 'Remote',
-  'mcp.gw.title': 'Local MCP server',
   'mcp.addButton': 'Add',
   'mcp.addHint':
     'Sign-in runs in a terminal tab and opens the browser if needed. Only servers with an address (**https://** or **dhi.io/…**): servers that run as a command would have full rights on your computer.',

@@ -167,7 +167,7 @@ function CreateDialog({ onClose }: { onClose: () => void }) {
     void api.desktopReady().then((r) => setDesktopReady(r === true))
   }, [])
 
-  const nameTaken = sandboxes.some((s) => s.name === name)
+  const nameTaken = sandboxes.some((s) => s.name === name.trim())
   const submit = async () => {
     setErr('')
     setBusy(true)
@@ -439,13 +439,24 @@ export function useImportPlan(): () => void {
   const { t } = useI18n()
   const dialogs = useDialogs()
   return () =>
-    void api.importPlan().then((r) => {
+    void (async () => {
+      const r = await api.importPlan()
       if (!r.ok || !r.plan) {
         if (!r.canceled) toast({ tone: 'bad', title: t('plan.importFailed'), body: r.error })
         return
       }
       const plan = r.plan
       const c = plan.create
+      const { home } = await api.appInfo()
+      const wsRisk = (p: string) => {
+        const risk = p.trim() && home ? workspaceRisk(p, home) : null
+        return risk ? `${p.trim()}: ${t(`risk.${risk}`)}` : null
+      }
+      const risks = [
+        ...(c.workspace ? [wsRisk(c.workspace)] : []),
+        ...c.extraWorkspaces.map(wsRisk),
+        ...c.ports.filter((p) => p.trim() && portExposed(p)).map((p) => t('risk.port', { spec: p.trim() }))
+      ].filter((x): x is string => !!x)
       dialogs.open({
         kind: 'confirm',
         title: t('plan.importConfirmTitle', { name: c.name }),
@@ -459,11 +470,30 @@ export function useImportPlan(): () => void {
               <dd>{c.agent}</dd>
               <dt className="text-muted">{t('detail.workdir')}</dt>
               <dd className="font-mono break-all">{c.workspace || '–'}</dd>
+              {c.extraWorkspaces.length > 0 && (
+                <>
+                  <dt className="text-muted">{t('recreate.extra')}</dt>
+                  <dd className="font-mono break-all whitespace-pre-wrap">{c.extraWorkspaces.join('\n')}</dd>
+                </>
+              )}
               <dt className="text-muted">{t('col.ports')}</dt>
               <dd>{c.ports.length ? c.ports.join(', ') : '–'}</dd>
+              {c.template && (
+                <>
+                  <dt className="text-muted">{t('plan.templateLabel')}</dt>
+                  <dd className="font-mono break-all">{c.template}</dd>
+                </>
+              )}
+              {c.desktop && (
+                <>
+                  <dt className="text-muted">{t('plan.desktopLabel')}</dt>
+                  <dd>{t('common.yes')}</dd>
+                </>
+              )}
               <dt className="text-muted">{t('plan.rulesLabel')}</dt>
               <dd>{plan.rules.length}</dd>
             </dl>
+            <RiskNote notes={risks} />
             {plan.notes.map((n) => (
               <div key={n} className="text-[12px] text-warn">
                 {n}
@@ -474,7 +504,7 @@ export function useImportPlan(): () => void {
         ),
         onConfirm: () => void act('create', t('plan.importLabel', { name: c.name }), () => api.createFromPlan(plan), t('plan.imported', { name: c.name }))
       })
-    })
+    })()
 }
 
 export function useStopSandbox(): (name: string) => void {

@@ -138,7 +138,7 @@ const LOOK_FILES: [string, string][] = [
 ]
 
 const LOOK_SCRIPT = [
-  'sudo mkdir -p /usr/share/backgrounds /usr/lib/firefox-esr/distribution ' + XFCONF_DIR,
+  `sudo mkdir -p /usr/share/backgrounds /usr/lib/firefox-esr/distribution ${XFCONF_DIR}`,
   ...LOOK_FILES.map(([path, text], i) => `sudo tee ${path} >/dev/null <<'SBXM_EOF_${i}'\n${text}\nSBXM_EOF_${i}`),
   // The dock's browser button shows Firefox itself, not the generic "web browser" entry.
   'sudo sed -i s/xfce4-web-browser.desktop/firefox-esr.desktop/ /etc/xdg/xfce4/panel/default.xml'
@@ -158,6 +158,23 @@ export function desktopUrl(port: number, password: string): string {
   if (!Number.isInteger(port) || port <= 0 || port >= 65536) throw new Error('port')
   if (!/^[A-Za-z0-9]{8}$/.test(password)) throw new Error('password')
   return `http://127.0.0.1:${port}/vnc.html#autoconnect=1&resize=scale&reconnect=1&password=${password}`
+}
+
+/**
+ * Loads noVNC's page into a desktop window. In a window that already shows it only the fragment
+ * (the new password) differs, which would not load the page again, so it is cleared first.
+ * Closing the window or opening it again while it loads is no error. Electron's own message is
+ * not passed on: it contains the URL and with it the password.
+ */
+export async function loadDesktopPage(w: { loadURL(url: string): Promise<void>; isDestroyed(): boolean }, url: string, reused: boolean): Promise<void> {
+  try {
+    if (reused) await w.loadURL('about:blank')
+    await w.loadURL(url)
+  } catch (e) {
+    const code = (e as { code?: string }).code
+    if (w.isDestroyed() || code === 'ERR_ABORTED') return
+    throw new Error(code ?? 'load failed')
+  }
 }
 
 /** VNC passwords count only their first 8 characters. */

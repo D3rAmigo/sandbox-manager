@@ -4,6 +4,7 @@
 
 import { existsSync, statSync } from 'node:fs'
 import { isAbsolute } from 'node:path'
+import { splitMountSpec } from '@shared/mount'
 import { mt } from './i18n'
 
 export class ValidationError extends Error {}
@@ -55,22 +56,10 @@ export function workspace(v: unknown): string {
 /** Extra workspace: PATH[:TARGET][:ro] with a host path (C:\… on Windows, /… elsewhere). */
 export function extraWorkspace(v: unknown): string {
   if (typeof v !== 'string' || !v.trim()) fail(mt('v.workspaceEmpty'))
-  let s = v.trim()
-  let suffix = ''
-  if (s.toLowerCase().endsWith(':ro')) {
-    suffix = ':ro'
-    s = s.slice(0, -3)
-  }
-  let target = ''
-  const idx = s.lastIndexOf(':/')
-  // On Windows the drive letter's colon (C:/) is not a target separator.
-  if (idx > (process.platform === 'win32' ? 2 : 0)) {
-    target = s.slice(idx + 1)
-    s = s.slice(0, idx)
-    if (!/^\/[^:]*$/.test(target)) fail(mt('v.badTarget', { target }))
-  }
-  existingDir(s)
-  return s + (target ? `:${target}` : '') + suffix
+  const { host, target, ro } = splitMountSpec(v, process.platform === 'win32')
+  if (target && !/^\/[^:]*$/.test(target)) fail(mt('v.badTarget', { target }))
+  existingDir(host)
+  return host + (target ? `:${target}` : '') + (ro ? ':ro' : '')
 }
 
 export function cpus(v: unknown): number | undefined {

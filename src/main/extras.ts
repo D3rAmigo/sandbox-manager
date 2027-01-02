@@ -4,6 +4,7 @@
 
 import { existsSync, statSync } from 'node:fs'
 import { posix } from 'node:path'
+import { splitMountSpec } from '@shared/mount'
 import { parseDfSandboxes, type StorageSandbox } from '@shared/storage'
 import type { ChangedFile, ChangesResult, CmdResult, FileEntry, FileListResult, McpServer, NamedList } from '@shared/types'
 import { mt } from './i18n'
@@ -77,10 +78,7 @@ export function gatewayUrl(port: unknown): string {
 
 /** The sandbox side of an `sbx ls` mount entry HOST:TARGET[:ro]. */
 export function mountTarget(entry: string | undefined): string | null {
-  if (!entry) return null
-  const e = entry.replace(/:ro$/i, '')
-  const i = e.lastIndexOf(':/')
-  return i > 1 ? e.slice(i + 1) : null
+  return entry ? splitMountSpec(entry).target : null
 }
 
 /** `ls -1Ap` output: one name per line, folders end with a slash. */

@@ -6,6 +6,29 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.1.5] - 2027-01-02
+
+### Added
+- Opening saved sandbox settings now shows everything the file would set up before anything is created: extra folders,
+  template and desktop, plus the same warnings as the new-sandbox dialog for risky folders and for ports open to the network.
+
+### Changed
+- Very long diffs in the “Changes” tab first show 3,000 lines; a button shows the rest. This keeps the window responsive.
+
+### Fixed
+- Opening the desktop of a sandbox again while its window was still open kept the old page with the old password. The
+  window now loads the page anew, and a page that cannot be loaded is reported.
+- The network page groups rules by the sandbox's name instead of its internal ID, so “Go to sandbox” and removing a
+  rule work there.
+- macOS and Linux: folders with a very short path, such as `/w:/work`, are split correctly, and folder names that differ
+  only in upper and lower case are no longer mixed up when recreating a sandbox.
+- New sandbox: a name that is already taken is also noticed when it has spaces around it.
+
+### Security
+- A template name in a settings file is checked before anything is created or deleted, and only known fields of the file
+  are used.
+- Pages in a desktop window can no longer open links in your browser, and the window gets no access to devices.
+
 ## [2.1.4] - 2026-12-18
 
 ### Added
@@ -334,7 +357,8 @@ this update.
 - First version: overview, terminals, lifecycle, recreate, network rules, ports, approvals, policy
   log, activity log, setup checklist and installer step for Docker Sandboxes.
 
-[Unreleased]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.1.4...HEAD
+[Unreleased]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.1.5...HEAD
+[2.1.5]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.1.4...v2.1.5
 [2.1.4]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.1.3...v2.1.4
 [2.1.3]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.1.2...v2.1.3
 [2.1.0]: https://github.com/D3rAmigo/sandbox-manager/compare/v2.0.7...v2.1.0

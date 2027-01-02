@@ -1,6 +1,6 @@
 import type { ChangedFile, CmdResult, Sandbox } from '@shared/types'
 import { ArrowUp, Download, File, FilePlus2, Folder, FolderOpen, FolderUp, GitBranch, GitCompare, Home, Play, RefreshCw, Upload } from 'lucide-react'
-import { type DragEvent, useEffect, useState } from 'react'
+import { type DragEvent, useEffect, useMemo, useState } from 'react'
 import { useI18n } from '../i18n'
 import { useStore } from '../store'
 import { api, resultText } from '../util'
@@ -186,25 +186,40 @@ function statusLetter(f: ChangedFile): string {
   return x || 'M'
 }
 
+const DIFF_INITIAL_LINES = 3000
+
 function DiffView({ text }: { text: string }) {
-  const lines = text.split('\n')
+  const { t } = useI18n()
+  const lines = useMemo(() => text.split('\n'), [text])
+  const [expandedFor, setExpandedFor] = useState<string | null>(null)
+  const clipped = expandedFor !== text && lines.length > DIFF_INITIAL_LINES
+  const shown = clipped ? lines.slice(0, DIFF_INITIAL_LINES) : lines
   return (
-    <pre className="selectable overflow-auto p-3 font-mono text-[12px] leading-[1.45]">
-      {lines.map((l, i) => (
-        <div
-          key={i}
-          className={cx(
-            'px-1 whitespace-pre',
-            l.startsWith('+') && !l.startsWith('+++') && 'bg-ok/10 text-ok',
-            l.startsWith('-') && !l.startsWith('---') && 'bg-bad/10 text-bad',
-            l.startsWith('@@') && 'text-accent',
-            (l.startsWith('diff ') || l.startsWith('index ') || l.startsWith('+++') || l.startsWith('---')) && 'text-muted'
-          )}
-        >
-          {l || ' '}
+    <>
+      <pre className="selectable overflow-auto p-3 font-mono text-[12px] leading-[1.45]">
+        {shown.map((l, i) => (
+          <div
+            key={i}
+            className={cx(
+              'px-1 whitespace-pre',
+              l.startsWith('+') && !l.startsWith('+++') && 'bg-ok/10 text-ok',
+              l.startsWith('-') && !l.startsWith('---') && 'bg-bad/10 text-bad',
+              l.startsWith('@@') && 'text-accent',
+              (l.startsWith('diff ') || l.startsWith('index ') || l.startsWith('+++') || l.startsWith('---')) && 'text-muted'
+            )}
+          >
+            {l || ' '}
+          </div>
+        ))}
+      </pre>
+      {clipped && (
+        <div className="border-t border-line px-4 py-2">
+          <Button size="sm" variant="subtle" onClick={() => setExpandedFor(text)}>
+            {t('changes.showAll', { count: lines.length })}
+          </Button>
         </div>
-      ))}
-    </pre>
+      )}
+    </>
   )
 }
 

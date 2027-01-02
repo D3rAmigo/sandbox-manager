@@ -6,7 +6,9 @@ import { DESKTOP_PORT, desktopPort } from '../src/shared/desktop'
 
 vi.mock('@lydell/node-pty', () => ({ spawn: vi.fn() }))
 vi.mock('electron', () => ({ app: { isPackaged: true, commandLine: { hasSwitch: () => false } } }))
-const { Desktop, DESKTOP_TEMPLATE, START_SCRIPT_TEXT, WALLPAPER, desktopUrl, freePort, newPassword, safeDir } = await import('../src/main/desktop')
+const { Desktop, DESKTOP_TEMPLATE, START_SCRIPT_TEXT, WALLPAPER, desktopUrl, freePort, loadDesktopPage, newPassword, safeDir } = await import(
+  '../src/main/desktop'
+)
 const { SbxService } = await import('../src/main/sbx')
 const { mt } = await import('../src/main/i18n')
 
@@ -74,6 +76,47 @@ describe('start script', () => {
   })
 })
 
+describe('loadDesktopPage', () => {
+  const url = 'http://127.0.0.1:51234/vnc.html#password=Ab3dEf7h'
+  const fails = (code: string) => Object.assign(new Error(`${code} (-2) loading '${url}'`), { code })
+  const windowWith = (loadURL: (u: string) => Promise<void>, destroyed = false) => ({ loadURL: vi.fn(loadURL), isDestroyed: () => destroyed })
+
+  it('clears a reused window first, since a new fragment alone does not load the page again', async () => {
+    const fresh = windowWith(async () => {})
+    await loadDesktopPage(fresh, url, false)
+    expect(fresh.loadURL.mock.calls).toEqual([[url]])
+    const reused = windowWith(async () => {})
+    await loadDesktopPage(reused, url, true)
+    expect(reused.loadURL.mock.calls).toEqual([['about:blank'], [url]])
+  })
+
+  it('reports a failed load without the password', async () => {
+    const err = await loadDesktopPage(
+      windowWith(async () => Promise.reject(fails('ERR_CONNECTION_REFUSED'))),
+      url,
+      false
+    ).catch((e: Error) => e)
+    expect((err as Error).message).toBe('ERR_CONNECTION_REFUSED')
+  })
+
+  it('treats closing or reopening the window while it loads as no error', async () => {
+    await expect(
+      loadDesktopPage(
+        windowWith(async () => Promise.reject(fails('ERR_FAILED')), true),
+        url,
+        false
+      )
+    ).resolves.toBeUndefined()
+    await expect(
+      loadDesktopPage(
+        windowWith(async () => Promise.reject(fails('ERR_ABORTED'))),
+        url,
+        true
+      )
+    ).resolves.toBeUndefined()
+  })
+})
+
 describe('safeDir', () => {
   it('lets absolute one-line paths through and drops everything else', () => {
     expect(safeDir('/c/Users/demo/My Project')).toBe('/c/Users/demo/My Project')
@@ -82,7 +125,7 @@ describe('safeDir', () => {
     expect(safeDir('/a\nb')).toBe('')
     expect(safeDir('/a\rb')).toBe('')
     expect(safeDir('/a\u0000b')).toBe('')
-    expect(safeDir('/' + 'x'.repeat(5000))).toBe('')
+    expect(safeDir(`/${'x'.repeat(5000)}`)).toBe('')
     expect(safeDir(null)).toBe('')
     expect(safeDir(undefined)).toBe('')
   })

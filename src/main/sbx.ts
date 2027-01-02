@@ -7,6 +7,7 @@ import { homedir } from 'node:os'
 import { delimiter, dirname, isAbsolute, join } from 'node:path'
 import { DESKTOP_PORT } from '@shared/desktop'
 import { type Host, hostOf } from '@shared/i18n'
+import { splitMountSpec } from '@shared/mount'
 import { NET_MODES, type NetMode, sandboxStarRules } from '@shared/netmode'
 import type {
   ActivityEntry,
@@ -535,10 +536,9 @@ export class SbxService {
     const ws = sb.workspaces.length ? sb.workspaces : d.workspace ? [String(d.workspace)] : []
     // sbx ls lists extra workspaces as PATH[:TARGET][:ro]; look the host path up in inspect.host_mounts.
     const mountSpec = (entry: string, primary: boolean): string => {
-      let host = entry.replace(/:ro$/i, '')
-      const t = host.lastIndexOf(':/')
-      if (t > 2) host = host.slice(0, t)
-      const m = mounts.find((x) => x.host_path.toLowerCase() === host.toLowerCase())
+      const { host } = splitMountSpec(entry)
+      const isWin = /^[A-Za-z]:/.test(host)
+      const m = mounts.find((x) => (isWin ? x.host_path.toLowerCase() === host.toLowerCase() : x.host_path === host))
       if (!m) return primary ? host : entry
       const def = defaultTarget(host)
       let spec = host
@@ -608,6 +608,7 @@ export class SbxService {
     for (const p of c.ports) v.portSpec(p)
     v.cpus(c.cpus)
     v.memory(c.memory)
+    v.template(c.template)
     for (const r of plan.rules) {
       if (!r || typeof r !== 'object') throw new v.ValidationError(mt('v.planShape'))
       v.decision(r.decision)

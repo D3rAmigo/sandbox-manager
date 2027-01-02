@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs'
 import { readFile, stat, writeFile } from 'node:fs/promises'
 import { homedir, release } from 'node:os'
-import { extname, join, resolve, sep } from 'node:path'
+import { extname, join, posix, resolve, sep } from 'node:path'
 import { HIDDEN_AGENTS, HIDDEN_SERVICES } from '@shared/agents'
 import { hostOf, type Lang, resolveLang, setHost } from '@shared/i18n'
 import { type Notices, parseNotices } from '@shared/notices'
@@ -23,8 +23,8 @@ import {
   systemPreferences
 } from 'electron'
 import { appUpdateCheck, installAppUpdate, latestSbxRelease } from './appUpdate'
-import { Desktop } from './desktop'
-import { Extras } from './extras'
+import { Desktop, loadDesktopPage } from './desktop'
+import { Extras, sandboxPath } from './extras'
 import { mt, setMainLang } from './i18n'
 import { PtyManager } from './pty'
 import { allowTestHooks, SbxService } from './sbx'
@@ -158,7 +158,7 @@ function hardenWebContents(): void {
   app.on('web-contents-created', (_e, contents) => {
     contents.on('will-attach-webview', (ev) => ev.preventDefault())
     contents.setWindowOpenHandler(({ url }) => {
-      if (externalUrlAllowed(url)) void shell.openExternal(url)
+      if (contents === win?.webContents && externalUrlAllowed(url)) void shell.openExternal(url)
       return { action: 'deny' }
     })
     const stay = (ev: Electron.Event, url: string) => {
@@ -199,14 +199,16 @@ const desktopWindows = new Map<string, BrowserWindow>()
  * without preload, permissions or new windows. Opening it again replaces the page, since every
  * opening sets a new password.
  */
-function openDesktopWindow(name: string, url: string): void {
+async function openDesktopWindow(name: string, url: string): Promise<void> {
   const u = new URL(url)
   if (u.protocol !== 'http:' || u.hostname !== '127.0.0.1' || u.pathname !== '/vnc.html') throw new Error('desktop url')
   let w = desktopWindows.get(name)
+  const reused = !!w && !w.isDestroyed()
   if (!w || w.isDestroyed()) {
     const ses = session.fromPartition(`sbxm-desktop-${name}`)
     ses.setPermissionRequestHandler((_wc, _p, cb) => cb(false))
     ses.setPermissionCheckHandler(() => false)
+    ses.setDevicePermissionHandler(() => false)
     w = new BrowserWindow({
       width: 1440,
       height: 900,
@@ -231,9 +233,9 @@ function openDesktopWindow(name: string, url: string): void {
     w.on('closed', () => desktopWindows.delete(name))
     desktopWindows.set(name, w)
   }
-  void w.loadURL(url)
   w.show()
   w.focus()
+  await loadDesktopPage(w, url, reused)
 }
 
 function registerIpc(): void {
@@ -276,11 +278,22 @@ function registerIpc(): void {
     try {
       const plan = JSON.parse(await readFile(file, 'utf8'))
       await sbx.validatePlan(plan)
+      const c = plan.create
       return {
         ok: true,
         plan: {
-          create: plan.create,
-          rules: plan.rules,
+          create: {
+            name: c.name,
+            agent: c.agent,
+            workspace: c.workspace,
+            extraWorkspaces: c.extraWorkspaces,
+            cpus: c.cpus,
+            memory: c.memory,
+            ports: c.ports,
+            template: c.template,
+            desktop: c.desktop === true
+          },
+          rules: plan.rules.map((r: { decision: 'allow' | 'deny'; resources: string }) => ({ decision: r.decision, resources: r.resources })),
           notes: Array.isArray(plan.notes) ? plan.notes.filter((x: unknown) => typeof x === 'string').slice(0, 20) : []
         }
       }
@@ -339,7 +352,7 @@ function registerIpc(): void {
   handle('desktop:open', async (n: string) => {
     const r = await desktop.start(n, await extras.workdir(n), (p) => send('desktop:progress', p))
     if (!r.ok) return r
-    openDesktopWindow(n, r.url)
+    await openDesktopWindow(n, r.url)
     return { ok: true }
   })
   // Download targets the user picked; only these may be shown in the file manager afterwards.
@@ -353,12 +366,13 @@ function registerIpc(): void {
   })
   handle('files:download', async (n: string, path: unknown) => {
     if (!win) return { ok: false, code: null, stdout: '', stderr: '', cancelled: true }
+    const norm = sandboxPath(path)
     const r = await dialog.showOpenDialog(win, { title: mt('files.saveTo'), properties: ['openDirectory', 'createDirectory'] })
     const dir = r.filePaths[0]
     if (r.canceled || !dir) return { ok: false, code: null, stdout: '', stderr: '', cancelled: true }
-    const res = await extras.download(n, path, dir)
-    const dest = join(dir, String(path).split('/').filter(Boolean).pop() ?? '')
-    if (res.ok) downloads.add(dest)
+    const res = await extras.download(n, norm, dir)
+    const dest = norm === '/' ? undefined : join(dir, posix.basename(norm))
+    if (res.ok && dest) downloads.add(dest)
     return { ...res, dest }
   })
   ipcMain.on('files:reveal', (e, dest: unknown) => {

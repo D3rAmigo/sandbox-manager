@@ -485,7 +485,7 @@ function desktopPage(lang) {
           <li>${en ? 'The desktop window has no access to the app and gets no permissions such as camera or microphone.' : 'Das Desktop-Fenster hat keinen Zugriff auf die App und bekommt keine Berechtigungen wie Kamera oder Mikrofon.'}</li>
           <li>${en ? 'Building the template allows <code>deb.debian.org</code> for the build sandbox only, and the build sandbox is deleted afterwards.' : 'Beim Bau der Vorlage ist <code>deb.debian.org</code> nur für die Bau-Sandbox erlaubt, und die Bau-Sandbox wird danach gelöscht.'}</li>
         </ul>
-        <div class="note">${en ? 'Like every sandbox, the desktop needs hardware virtualization (on Linux: KVM). Details and troubleshooting are in the <a href="' + link('guide', lang, '#desktop') + '">guide</a>.' : 'Wie jede Sandbox braucht der Desktop Hardware-Virtualisierung (unter Linux: KVM). Details und Fehlerbehebung stehen in der <a href="' + link('guide', lang, '#desktop') + '">Anleitung</a>.'}</div>
+        <div class="note">${en ? `Like every sandbox, the desktop needs hardware virtualization (on Linux: KVM). Details and troubleshooting are in the <a href="${link('guide', lang, '#desktop')}">guide</a>.` : `Wie jede Sandbox braucht der Desktop Hardware-Virtualisierung (unter Linux: KVM). Details und Fehlerbehebung stehen in der <a href="${link('guide', lang, '#desktop')}">Anleitung</a>.`}</div>
       </div>
     </section>`
   return page(lang, 'desktop', {
@@ -505,7 +505,7 @@ function downloadPage(lang) {
       <div class="wrap">
         <p class="eyebrow">Download</p>
         <h1>${en ? 'Get Sandbox Manager' : 'Sandbox Manager herunterladen'}</h1>
-        <p class="lead">${en ? 'Get the file for your system from the <a href="' + GH + '/releases/latest">latest release</a>. The app needs Docker Sandboxes (<code>sbx</code>), which it can install for you on Windows and macOS. A free Docker account is enough to sign in.' : 'Lade die Datei für dein System vom <a href="' + GH + '/releases/latest">neuesten Release</a> herunter. Die App braucht Docker Sandboxes (<code>sbx</code>), das sie unter Windows und macOS für dich installieren kann. Zum Anmelden reicht ein kostenloses Docker-Konto.'}</p>
+        <p class="lead">${en ? `Get the file for your system from the <a href="${GH}/releases/latest">latest release</a>. The app needs Docker Sandboxes (<code>sbx</code>), which it can install for you on Windows and macOS. A free Docker account is enough to sign in.` : `Lade die Datei für dein System vom <a href="${GH}/releases/latest">neuesten Release</a> herunter. Die App braucht Docker Sandboxes (<code>sbx</code>), das sie unter Windows und macOS für dich installieren kann. Zum Anmelden reicht ein kostenloses Docker-Konto.`}</p>
         <div class="buttons left"><a class="btn primary" href="${GH}/releases/latest">${icon('download')}${en ? 'Latest release on GitHub' : 'Neuester Release auf GitHub'}</a></div>
       </div>
     </section>
@@ -533,7 +533,7 @@ function downloadPage(lang) {
         <pre><code>curl -fsSL https://get.docker.com | sudo REPO_ONLY=1 sh
 sudo apt update
 sudo apt install docker-sbx</code></pre>
-        <p>${en ? 'On Debian, Kali, Mint and similar systems that script often sets up the wrong repository. Download the matching <code>DockerSandboxes-linux-&lt;arch&gt;-ubuntu2604.deb</code> from the <a href="' + SBX_RELEASES + '">Docker Sandboxes releases</a> and install it:' : 'Auf Debian, Kali, Mint und ähnlichen Systemen richtet dieses Skript oft das falsche Repository ein. Lade stattdessen die passende <code>DockerSandboxes-linux-&lt;arch&gt;-ubuntu2604.deb</code> aus den <a href="' + SBX_RELEASES + '">Docker-Sandboxes-Releases</a> herunter und installiere sie:'}</p>
+        <p>${en ? `On Debian, Kali, Mint and similar systems that script often sets up the wrong repository. Download the matching <code>DockerSandboxes-linux-&lt;arch&gt;-ubuntu2604.deb</code> from the <a href="${SBX_RELEASES}">Docker Sandboxes releases</a> and install it:` : `Auf Debian, Kali, Mint und ähnlichen Systemen richtet dieses Skript oft das falsche Repository ein. Lade stattdessen die passende <code>DockerSandboxes-linux-&lt;arch&gt;-ubuntu2604.deb</code> aus den <a href="${SBX_RELEASES}">Docker-Sandboxes-Releases</a> herunter und installiere sie:`}</p>
         <pre><code>sudo apt install ./DockerSandboxes-linux-amd64-ubuntu2604.deb</code></pre>
         <p>${en ? 'On an ARM computer use <code>arm64</code> instead of <code>amd64</code>. If that file does not fit, try the <code>ubuntu2404</code> one.' : 'Auf einem ARM-Computer nimm <code>arm64</code> statt <code>amd64</code>. Passt diese Datei nicht, probiere die <code>ubuntu2404</code>-Datei.'}</p>
         <h3>${en ? '3. Enable KVM' : '3. KVM aktivieren'}</h3>
@@ -550,7 +550,7 @@ sudo apt install docker-sbx</code></pre>
           <div class="card">${icon('diff')}<h3>${en ? 'Updates' : 'Updates'}</h3><p>${en ? 'A new release shows up in the status menu. The Windows installer and the Linux package install it on a click; nothing is downloaded before you click.' : 'Ein neuer Release erscheint im Statusmenü. Der Windows-Installer und das Linux-Paket installieren ihn mit einem Klick; vor deinem Klick wird nichts geladen.'}</p></div>
           <div class="card">${icon('lock')}<h3>${en ? 'Uninstall' : 'Deinstallieren'}</h3><p>${en ? 'Windows: Settings → Apps. macOS: move the app to the Trash. Linux: <code>sudo apt remove sandbox-manager</code>. Your sandboxes stay.' : 'Windows: Einstellungen → Apps. macOS: Ziehe die App in den Papierkorb. Linux: <code>sudo apt remove sandbox-manager</code>. Deine Sandboxes bleiben erhalten.'}</p></div>
         </div>
-        <p class="center">${en ? 'Next: the <a href="' + link('guide', lang, '#setup') + '">setup guide</a> walks you through the first start.' : 'Weiter geht es mit dem <a href="' + link('guide', lang, '#setup') + '">Einrichtungs-Assistenten</a> in der Anleitung.'}</p>
+        <p class="center">${en ? `Next: the <a href="${link('guide', lang, '#setup')}">setup guide</a> walks you through the first start.` : `Weiter geht es mit dem <a href="${link('guide', lang, '#setup')}">Einrichtungs-Assistenten</a> in der Anleitung.`}</p>
       </div>
     </section>`
   return page(lang, 'download', {
@@ -585,7 +585,7 @@ function securityPage(lang) {
           ${item('lock', en ? 'Warnings before risky choices' : 'Warnungen vor riskanten Entscheidungen', en ? 'Before mounting a whole drive, your user folder, system folders or folders such as <code>.ssh</code>, and before publishing a port on all network interfaces.' : 'Vor dem Einbinden eines ganzen Laufwerks, deines Benutzerordners, von Systemordnern oder Ordnern wie <code>.ssh</code> und vor dem Veröffentlichen eines Ports auf allen Netzwerkschnittstellen.')}
           ${item('download', en ? 'Updates only when you ask' : 'Updates nur auf Wunsch', en ? 'Nothing is downloaded before you click, an update is checked against its checksum, and the check can be switched off in the settings.' : 'Vor deinem Klick wird nichts geladen, ein Update wird gegen seine Prüfsumme geprüft, und die Suche lässt sich in den Einstellungen abschalten.')}
         </div>
-        <div class="note">${en ? 'Found a vulnerability? Please report it as described in the <a href="' + GH + '/blob/main/SECURITY.md">security policy</a>. The source code is open: <a href="' + GH + '">GitHub</a>.' : 'Eine Schwachstelle gefunden? Melde sie bitte wie in der <a href="' + GH + '/blob/main/SECURITY.md">Sicherheitsrichtlinie</a> beschrieben. Der Quellcode ist offen: <a href="' + GH + '">GitHub</a>.'}</div>
+        <div class="note">${en ? `Found a vulnerability? Please report it as described in the <a href="${GH}/blob/main/SECURITY.md">security policy</a>. The source code is open: <a href="${GH}">GitHub</a>.` : `Eine Schwachstelle gefunden? Melde sie bitte wie in der <a href="${GH}/blob/main/SECURITY.md">Sicherheitsrichtlinie</a> beschrieben. Der Quellcode ist offen: <a href="${GH}">GitHub</a>.`}</div>
       </div>
     </section>`
   return page(lang, 'security', {
@@ -641,7 +641,7 @@ function faqPage(lang) {
         ],
         [
           'Can I open a graphical program in a sandbox?',
-          'Yes: create a sandbox of the kind <strong>Linux desktop</strong>. See <a href="' + link('desktop', lang) + '">Linux desktop</a>.'
+          `Yes: create a sandbox of the kind <strong>Linux desktop</strong>. See <a href="${link('desktop', lang)}">Linux desktop</a>.`
         ],
         [
           'How do I remove everything?',
@@ -692,7 +692,7 @@ function faqPage(lang) {
         ],
         [
           'Kann ich ein grafisches Programm in einer Sandbox öffnen?',
-          'Ja: Lege eine Sandbox der Art <strong>Linux-Desktop</strong> an. Siehe <a href="' + link('desktop', lang) + '">Linux-Desktop</a>.'
+          `Ja: Lege eine Sandbox der Art <strong>Linux-Desktop</strong> an. Siehe <a href="${link('desktop', lang)}">Linux-Desktop</a>.`
         ],
         [
           'Wie entferne ich alles?',
@@ -704,13 +704,13 @@ function faqPage(lang) {
       <div class="wrap">
         <p class="eyebrow">FAQ</p>
         <h1>${en ? 'Frequently asked questions' : 'Häufige Fragen'}</h1>
-        <p class="lead">${en ? 'Short answers. For step-by-step help see the <a href="' + link('guide', lang) + '">guide</a>.' : 'Kurze Antworten. Hilfe Schritt für Schritt findest du in der <a href="' + link('guide', lang) + '">Anleitung</a>.'}</p>
+        <p class="lead">${en ? `Short answers. For step-by-step help see the <a href="${link('guide', lang)}">guide</a>.` : `Kurze Antworten. Hilfe Schritt für Schritt findest du in der <a href="${link('guide', lang)}">Anleitung</a>.`}</p>
       </div>
     </section>
     <section>
       <div class="wrap narrow">
         ${qa.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join('\n        ')}
-        <p class="center">${en ? 'Still stuck? <a href="' + GH + '/issues">Report a problem</a> on GitHub, ideally with the matching entry from <strong>Activity</strong>.' : 'Immer noch hängen geblieben? <a href="' + GH + '/issues">Melde ein Problem</a> auf GitHub, am besten mit dem passenden Eintrag aus <strong>Aktivität</strong>.'}</p>
+        <p class="center">${en ? `Still stuck? <a href="${GH}/issues">Report a problem</a> on GitHub, ideally with the matching entry from <strong>Activity</strong>.` : `Immer noch hängen geblieben? <a href="${GH}/issues">Melde ein Problem</a> auf GitHub, am besten mit dem passenden Eintrag aus <strong>Aktivität</strong>.`}</p>
       </div>
     </section>`
   const ld = {

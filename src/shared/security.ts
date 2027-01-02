@@ -1,6 +1,8 @@
 // Checks for settings that weaken the isolation a sandbox gives. They only warn: sbx allows
 // all of them, and there are good reasons for each, but nobody should pick them by accident.
 
+import { splitMountSpec } from './mount'
+
 export type WorkspaceRisk = 'root' | 'home' | 'system' | 'secrets'
 
 const norm = (p: string): string => p.trim().replace(/\//g, '\\').replace(/\\+$/, '').toLowerCase()
@@ -25,7 +27,7 @@ const SYSTEM_POSIX = /^\/(etc|usr|bin|sbin|lib|lib32|lib64|libx32|boot|dev|proc|
 export function workspaceRisk(path: string, home: string): WorkspaceRisk | null {
   if (home.startsWith('/')) return posixRisk(path, home)
   // Extra workspaces may carry :TARGET and :ro after the host path.
-  const host = path.replace(/:ro$/i, '').replace(/(?<=.{3}):\/.*$/, '')
+  const { host } = splitMountSpec(path, true)
   const p = norm(host)
   const h = norm(home)
   if (!p) return null
@@ -39,7 +41,7 @@ export function workspaceRisk(path: string, home: string): WorkspaceRisk | null 
 
 /** workspaceRisk for macOS and Linux, where the home folder is /Users/<name> or /home/<name>. */
 function posixRisk(path: string, home: string): WorkspaceRisk | null {
-  const p = normPosix(path.replace(/:ro$/i, '').replace(/(?<=.):\/.*$/, ''))
+  const p = normPosix(splitMountSpec(path, false).host)
   const h = normPosix(home)
   if (!p) return null
   if (p === '/') return 'root'

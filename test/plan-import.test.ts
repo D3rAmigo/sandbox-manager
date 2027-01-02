@@ -38,6 +38,11 @@ describe('validatePlan', () => {
     await expect(service().validatePlan(plan({ agent: 'nope' }))).rejects.toThrow()
     await expect(service().validatePlan(plan({ name: '../evil' }))).rejects.toThrow()
   })
+
+  it('validates template names and refuses flags', async () => {
+    await expect(service().validatePlan(plan({ template: 'my-tpl:1.0' }))).resolves.toBeUndefined()
+    await expect(service().validatePlan(plan({ template: '--privileged' }))).rejects.toThrow()
+  })
 })
 
 describe('createFromPlan', () => {
